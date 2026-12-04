@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DPR Sentinel v5.0 — Engineering Document Intelligence & Reconciliation Platform</title>
+  <meta name="description" content="DPR Sentinel v5.0 interactive prototype for NHAI Hackathon 8.0: Cross-document engineering reconciliation, IRC/MoRTH deterministic compliance, BOQ audit, and Evidence Graph traceability." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #0f172a;
+      --card: #111c33;
+      --sidebar: #0d1526;
+      --border: #1e293b;
+      --card-border: #1e293b;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+    }
+    .badge-err {
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+    }
+    .badge-warn {
+      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 38%, transparent);
+    }
+    .badge-ok {
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+    }
+    .badge-info {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-muted {
+      background: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+      color: var(--muted-foreground);
+      border: 1px solid color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+    }
+    .bbox-err {
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+      border: 2px solid var(--error);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--error) 12%, transparent);
+    }
+    .bbox-primary {
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+    }
+    .bbox-warn {
+      background: color-mix(in srgb, var(--warning) 15%, transparent);
+      border: 2px solid var(--warning);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 12%, transparent);
+    }
+    .tab-active {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+      font-weight: 600;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .animate-soft { animation: pulseRing 1.4s ease-in-out infinite; }
+    @media print {
+      aside, header, #pipelineBanner, #toast, #closePdfModal { display: none !important; }
+      #pdfModal { position: static !important; background: transparent !important; padding: 0 !important; }
+      #pdfModal > div { max-height: none !important; box-shadow: none !important; border: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased m-0 p-0 min-h-screen">
+  <div class="flex flex-col lg:flex-row min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-full lg:w-64 shrink-0 bg-[var(--sidebar)] border-b lg:border-b-0 lg:border-r border-[var(--border)] flex flex-col">
+      <!-- Brand -->
+      <div class="p-4 border-b border-[var(--border)] flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0 shadow-sm">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-sm tracking-tight truncate">DPR SENTINEL</span>
+            <span class="text-xs px-1.5 py-0.5 rounded badge-info font-mono">v5.0</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] truncate">NHAI Hackathon 8.0</div>
+        </div>
+      </div>
+
+      <!-- Project Switcher -->
+      <div class="p-3 border-b border-[var(--border)] space-y-1.5">
+        <label for="projectSelect" class="block text-xs font-medium text-[var(--muted-foreground)]">Active Highway Project</label>
+        <select id="projectSelect" class="w-full text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded-md px-2.5 py-2 focus:outline-none">
+          <option value="nh44">NH-44 4-Laning Pkg III (Rev R1)</option>
+          <option value="nh27">NH-27 6-Lane Bypass (Rev R0)</option>
+        </select>
+        <div id="projectMetaBadges" class="flex flex-wrap gap-1 pt-1"></div>
+      </div>
+
+      <!-- Navigation -->
+      <nav id="sidebarNav" class="p-2 flex flex-row lg:flex-col gap-1 overflow-x-auto lg:overflow-visible flex-1">
+        <button data-tab="overview" class="nav-btn tab-active flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-xs text-left whitespace-nowrap transition-colors">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Overview &amp; Quality Gate</span>
+        </button>
+        <button data-tab="findings" class="nav-btn flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-transparent text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-left whitespace-nowrap transition-colors">
+          <span class="flex items-center gap-2.5">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span>Findings Workbench</span>
+          </span>
+          <span id="navFindingsCount" class="px-1.5 py-0.5 rounded-full text-xs font-mono badge-err">0</span>
+        </button>
+        <button data-tab="evidence" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-left whitespace-nowrap transition-colors">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          <span>Evidence Viewer</span>
+        </button>
+        <button data-tab="boq" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-left whitespace-nowrap transition-colors">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <span>BOQ &amp; Cost Audit</span>
+        </button>
+        <button data-tab="audit" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-left whitespace-nowrap transition-colors">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"/><circle cx="12" cy="12" r="9"/></svg>
+          <span>Revision Diff &amp; Audit</span>
+        </button>
+        <button data-tab="benchmarks" class="nav-btn flex items-center gap-2.5 px-3 py-2 rounded-md border border-transparent text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] text-left whitespace-nowrap transition-colors">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Benchmarks &amp; Reports</span>
+        </button>
+      </nav>
+
+      <!-- Role / RBAC Footer -->
+      <div class="p-3 border-t border-[var(--border)] hidden lg:block">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-[var(--muted-foreground)]">Signed in (JWT + RBAC)</span>
+          <span class="badge-ok px-1.5 py-0.5 rounded font-mono">Active</span>
+        </div>
+        <select id="roleSelect" class="w-full text-xs bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] rounded px-2 py-1.5">
+          <option value="Lead Engineer (NHAI PIU)">Lead Engineer — NHAI PIU</option>
+          <option value="DPR Reviewer (Technical)">DPR Reviewer — Technical</option>
+          <option value="Viewer (Read-Only)">Viewer — Read-Only</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="px-5 py-3 bg-[var(--card)] border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 id="pageTitle" class="text-base font-bold tracking-tight">Overview &amp; Document Quality Gate</h1>
+          <p id="pageSubtitle" class="text-xs text-[var(--muted-foreground)]">Deterministic cross-document reconciliation with full Evidence Graph traceability</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="themeToggleBtn" title="Toggle Dark/Light Theme" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition-opacity">
+            🌙 Dark
+          </button>
+          <button id="runPipelineTopBtn" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity flex items-center gap-1.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Simulate Pipeline Run</span>
+          </button>
+          <button id="exportCsvTopBtn" class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition-opacity flex items-center gap-1.5">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Pipeline Banner -->
+      <div id="pipelineBanner" class="hidden px-5 py-3 bg-[var(--card)] border-b border-[var(--border)]">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <span class="w-2.5 h-2.5 rounded-full bg-[var(--primary)] animate-soft"></span>
+            <span id="pipelineStatusText">Celery Worker running Stage 1: Document Quality Gate &amp; OCR...</span>
+          </div>
+          <span id="pipelinePct" class="text-xs font-mono text-[var(--primary)]">0%</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="pipelineSteps">
+          <div data-step="0" class="p-2 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)]">1. Extraction &amp; OCR</div>
+          <div data-step="1" class="p-2 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)]">2. Entity &amp; Units</div>
+          <div data-step="2" class="p-2 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)]">3. Reconciliation</div>
+          <div data-step="3" class="p-2 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)]">4. IRC &amp; BOQ Rules</div>
+          <div data-step="4" class="p-2 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)]">5. Evidence Gate</div>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-lg bg-[var(--card)] border border-[var(--primary)] shadow-lg text-xs font-medium flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+        <span id="toastMsg">Saved</span>
+      </div>
+
+      <!-- View Container -->
+      <div class="p-5 flex-1 space-y-5 max-w-[1600px] w-full mx-auto">
+
+        <!-- ==================== TAB 1: OVERVIEW & QUALITY GATE ==================== -->
+        <section id="tab-overview" class="tab-panel space-y-5">
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-3" id="kpiCards"></div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="xl:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden shadow-sm">
+              <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold">Stage 1: Document Quality Gate &amp; Ingestion Registry</h2>
+                  <p class="text-xs text-[var(--muted-foreground)]">PDF integrity, scan DPI, missing pages, and SHA-256 version lock</p>
+                </div>
+                <span class="text-xs font-mono badge-info px-2 py-0.5 rounded">PyMuPDF + pdfplumber + PaddleOCR</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-[var(--sidebar)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                    <tr>
+                      <th class="px-3 py-2.5 font-medium">Document &amp; Type</th>
+                      <th class="px-3 py-2.5 font-medium">Ver.</th>
+                      <th class="px-3 py-2.5 font-medium">Pages</th>
+                      <th class="px-3 py-2.5 font-medium">Quality Gate</th>
+                      <th class="px-3 py-2.5 font-medium">OCR Conf.</th>
+                      <th class="px-3 py-2.5 font-medium">SHA-256</th>
+                    </tr>
+                  </thead>
+                  <tbody id="docTableBody" class="divide-y divide-[var(--border)]"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between gap-4 shadow-sm">
+              <div class="space-y-2">
+                <h2 class="text-sm font-semibold">Ingest New Document / Revision</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Test the Quality Gate by simulating a document upload (e.g., revised Schedule B or low-DPI scanned drawing).</p>
+                <div class="space-y-2 pt-2">
+                  <label class="block text-xs text-[var(--muted-foreground)]">Document Type</label>
+                  <select id="uploadDocType" class="w-full text-xs bg-[var(--background)] border border-[var(--border)] rounded px-2.5 py-2">
+                    <option value="SCHEDULE">Technical Schedule (Schedule B)</option>
+                    <option value="DRAWING">Engineering Drawing (Plan / TCS)</option>
+                    <option value="BOQ">Bill of Quantities (BOQ PDF)</option>
+                    <option value="DPR">Main DPR Report (Volume I)</option>
+                  </select>
+                  <label class="block text-xs text-[var(--muted-foreground)]">Simulated File Condition</label>
+                  <select id="uploadCondition" class="w-full text-xs bg-[var(--background)] border border-[var(--border)] rounded px-2.5 py-2">
+                    <option value="clean">Clean Vector PDF (300 DPI, Complete)</option>
+                    <option value="lowdpi">Scanned Drawing (145 DPI — Low Readability Warning)</option>
+                    <option value="missing">Truncated PDF (Missing Pages 18–19)</option>
+                  </select>
+                </div>
+              </div>
+              <button id="simulateUploadBtn" class="w-full py-2 px-3 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity">
+                Upload &amp; Run Quality Gate
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Core Engine — Cross-Document Reconciliation Matrix</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Click any pair to jump directly into its filtered findings</p>
+              </div>
+              <span class="text-xs text-[var(--muted-foreground)] font-mono">Unit Engine: SI Base (m, m², m³, INR)</span>
+            </div>
+            <div id="reconPairsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: FINDINGS WORKBENCH ==================== -->
+        <section id="tab-findings" class="tab-panel hidden space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 flex flex-wrap items-center gap-2.5 shadow-sm">
+            <input id="findingSearch" type="text" placeholder="Search chainage, structure ID, clause, or description..." class="flex-1 min-w-[200px] text-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-3 py-2 focus:outline-none" />
+            <select id="filterCategory" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-2">
+              <option value="ALL">All Categories</option>
+              <option value="DPR ↔ Schedule">DPR ↔ Schedule</option>
+              <option value="DPR ↔ Drawing">DPR ↔ Drawing</option>
+              <option value="BOQ ↔ Drawing">BOQ ↔ Drawing</option>
+              <option value="Schedule ↔ Schedule">Schedule ↔ Schedule</option>
+              <option value="IRC/MoRTH Compliance">IRC/MoRTH Compliance</option>
+              <option value="BOQ Validation">BOQ Validation</option>
+            </select>
+            <select id="filterClass" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-2">
+              <option value="ALL">All Classifications</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="POTENTIAL">Potential</option>
+              <option value="UNABLE_TO_VALIDATE">Unable to Validate</option>
+            </select>
+            <select id="filterDecision" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-2">
+              <option value="ALL">All Review States</option>
+              <option value="PENDING">Pending Review</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
+              <option value="MODIFIED">Modified</option>
+            </select>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden shadow-sm">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[var(--sidebar)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                  <tr>
+                    <th class="px-3 py-2.5 font-medium">ID &amp; Entity</th>
+                    <th class="px-3 py-2.5 font-medium">Category</th>
+                    <th class="px-3 py-2.5 font-medium">Observation Summary</th>
+                    <th class="px-3 py-2.5 font-medium">Classification</th>
+                    <th class="px-3 py-2.5 font-medium">Conf.</th>
+                    <th class="px-3 py-2.5 font-medium">Decision</th>
+                    <th class="px-3 py-2.5 font-medium text-right">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody id="findingsTableBody" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: SPLIT-SCREEN EVIDENCE VIEWER ==================== -->
+        <section id="tab-evidence" class="tab-panel hidden space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">Active Finding:</span>
+              <select id="evidenceFindingSelect" class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5 font-medium max-w-md"></select>
+              <span id="evClassBadge" class="text-xs px-2 py-0.5 rounded font-medium"></span>
+              <span id="evDecisionBadge" class="text-xs px-2 py-0.5 rounded font-medium"></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="prevFindingBtn" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">← Prev</button>
+              <button id="nextFindingBtn" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs hover:bg-[var(--secondary)]">Next →</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden flex flex-col shadow-sm">
+              <div class="px-3.5 py-2.5 bg-[var(--sidebar)] border-b border-[var(--border)] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div id="leftDocTitle" class="text-xs font-semibold truncate">DPR Report v1.2</div>
+                  <div id="leftDocMeta" class="text-xs text-[var(--muted-foreground)] font-mono">Page 42 • BBox [112, 248, 380, 46]</div>
+                </div>
+                <span id="leftDocConf" class="text-xs font-mono badge-ok px-2 py-0.5 rounded shrink-0">OCR 98.4%</span>
+              </div>
+              <div id="leftDocCanvas" class="p-4 bg-[var(--background)] flex-1 space-y-3 text-xs"></div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden flex flex-col shadow-sm">
+              <div class="px-3.5 py-2.5 bg-[var(--sidebar)] border-b border-[var(--border)] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div id="rightDocTitle" class="text-xs font-semibold truncate">Schedule B v1.0</div>
+                  <div id="rightDocMeta" class="text-xs text-[var(--muted-foreground)] font-mono">Page 11 • BBox [96, 184, 340, 38]</div>
+                </div>
+                <span id="rightDocConf" class="text-xs font-mono badge-info px-2 py-0.5 rounded shrink-0">Vector 99.6%</span>
+              </div>
+              <div id="rightDocCanvas" class="p-4 bg-[var(--background)] flex-1 space-y-3 text-xs"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3 shadow-sm">
+              <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Normalisation &amp; Deterministic Check</h3>
+              <div id="evNormDetails" class="space-y-2.5 text-xs"></div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2 shadow-sm">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Evidence Graph Traceability</h3>
+                <span class="text-xs badge-ok px-1.5 py-0.5 rounded font-mono">Sufficiency: PASS</span>
+              </div>
+              <div id="evidenceGraphContainer" class="w-full overflow-x-auto"></div>
+            </div>
+
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between gap-3 shadow-sm">
+              <div class="space-y-2.5">
+                <h3 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Stage 6: Engineer-in-the-Loop Decision</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Decisions are permanently recorded with timestamp, user role, and linked evidence anchors.</p>
+                <textarea id="decisionComment" rows="3" placeholder="Enter engineering justification / instruction to DPR consultant..." class="w-full text-xs bg-[var(--background)] border border-[var(--border)] rounded-md p-2.5 focus:outline-none"></textarea>
+                <div id="modifyValueWrap" class="hidden space-y-1">
+                  <label class="text-xs text-[var(--muted-foreground)]">Override / Verified Value</label>
+                  <input id="modifyValueInput" type="text" placeholder="e.g., Confirm 2 x 4.0 m per Hydrology Report" class="w-full text-xs bg-[var(--background)] border border-[var(--border)] rounded-md px-2.5 py-1.5" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button data-action="APPROVED" class="decision-btn py-2 px-2 rounded-md text-xs font-semibold badge-ok hover:opacity-85">✓ Approve</button>
+                <button data-action="REJECTED" class="decision-btn py-2 px-2 rounded-md text-xs font-semibold badge-err hover:opacity-85">✕ Reject</button>
+                <button id="toggleModifyBtn" class="py-2 px-2 rounded-md text-xs font-semibold badge-warn hover:opacity-85">✎ Modify</button>
+              </div>
+              <button id="submitModifyBtn" class="hidden w-full py-2 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Save Modified Value to Audit Trail</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: BOQ & COST AUDIT ==================== -->
+        <section id="tab-boq" class="tab-panel hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="boqSummaryCards"></div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden shadow-sm">
+            <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Deterministic BOQ &amp; Cost Verification Ledger</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Checks Qty × Rate = Amount, unit-rate consistency, subtotal rollups, duplicates, and BOQ ↔ Drawing quantities</p>
+              </div>
+              <span class="text-xs font-mono badge-warn px-2 py-0.5 rounded">Zero-LLM Deterministic Arithmetic</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[var(--sidebar)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                  <tr>
+                    <th class="px-3 py-2.5 font-medium">Item No.</th>
+                    <th class="px-3 py-2.5 font-medium">Description</th>
+                    <th class="px-3 py-2.5 font-medium">Unit</th>
+                    <th class="px-3 py-2.5 font-medium text-right">Qty</th>
+                    <th class="px-3 py-2.5 font-medium text-right">Rate (₹)</th>
+                    <th class="px-3 py-2.5 font-medium text-right">Stated Amt (₹)</th>
+                    <th class="px-3 py-2.5 font-medium text-right">Computed (₹)</th>
+                    <th class="px-3 py-2.5 font-medium">Check Result</th>
+                  </tr>
+                </thead>
+                <tbody id="boqTableBody" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 5: REVISION DIFF & AUDIT TRAIL ==================== -->
+        <section id="tab-audit" class="tab-panel hidden space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Document Revision Diff (Rev R0 → Rev R1)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Tracks consultant fixes and regressions across DPR submissions</p>
+              </div>
+              <div class="flex gap-2 text-xs">
+                <span class="badge-ok px-2 py-0.5 rounded font-mono">4 Resolved in R1</span>
+                <span class="badge-warn px-2 py-0.5 rounded font-mono">4 Still Open</span>
+                <span class="badge-err px-2 py-0.5 rounded font-mono">2 Newly Introduced</span>
+              </div>
+            </div>
+            <div id="revisionDiffList" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden shadow-sm">
+            <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold">Immutable Engineer Decision &amp; Verification Audit Trail</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Every action made in the Evidence Viewer appends live below</p>
+              </div>
+              <span id="auditCountBadge" class="text-xs font-mono badge-info px-2 py-0.5 rounded">0 events</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-[var(--sidebar)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                  <tr>
+                    <th class="px-3 py-2.5 font-medium">Timestamp</th>
+                    <th class="px-3 py-2.5 font-medium">User / Role</th>
+                    <th class="px-3 py-2.5 font-medium">Finding ID</th>
+                    <th class="px-3 py-2.5 font-medium">Action</th>
+                    <th class="px-3 py-2.5 font-medium">Rationale / Override</th>
+                  </tr>
+                </thead>
+                <tbody id="auditTableBody" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 6: BENCHMARKS & REPORTS ==================== -->
+        <section id="tab-benchmarks" class="tab-panel hidden space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold">Evaluation &amp; Benchmarking Harness (Golden DPR Dataset)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Evaluated against 6 manually verified NHAI DPR packages (184 annotated ground-truth findings)</p>
+              </div>
+              <span class="text-xs font-mono badge-ok px-2 py-0.5 rounded">Benchmark Suite v5.0.2 PASSED</span>
+            </div>
+            <div id="benchmarkCards" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3"></div>
+            <div class="space-y-2.5 pt-2 border-t border-[var(--border)]" id="benchmarkBars"></div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between gap-4 shadow-sm">
+              <div class="space-y-1.5">
+                <h3 class="text-sm font-semibold">Traceable Engineer Audit Report (PDF View)</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Generates an official NHAI verification summary with finding classifications, IRC/MoRTH clause citations, document version hashes, and engineer sign-offs.</p>
+              </div>
+              <button id="openPdfPreviewBtn" class="py-2 px-3 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90">
+                Preview Traceable PDF Report
+              </button>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between gap-4 shadow-sm">
+              <div class="space-y-1.5">
+                <h3 class="text-sm font-semibold">Reconciliation &amp; BOQ Audit Export (Excel / CSV)</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Downloads a structured spreadsheet containing all active findings, normalised values, bounding-box references, confidence scores, and live engineer decisions.</p>
+              </div>
+              <button id="exportCsvBtn2" class="py-2 px-3 rounded-md text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90">
+                Download Findings Audit CSV
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Printable PDF Report Preview Modal -->
+  <div id="pdfModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-3xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3 border-b border-[var(--border)] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold">DPR Sentinel v5.0 — Traceable Engineering Verification Report</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">Generated deterministically from Evidence Graph snapshot</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-3 py-1.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">Print / Save PDF</button>
+          <button id="closePdfModal" class="px-2.5 py-1.5 rounded text-xs border border-[var(--border)]">Close</button>
+        </div>
+      </div>
+      <div id="pdfModalBody" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== THEME TOGGLE ====================
+    const themeBtn = document.getElementById("themeToggleBtn");
+    function setTheme(isDark) {
+      document.documentElement.classList.toggle("dark", isDark);
+      themeBtn.textContent = isDark ? "☀ Light" : "🌙 Dark";
+      try { localStorage.setItem("dpr_sentinel_theme", isDark ? "dark" : "light"); } catch (_) {}
+    }
+    const savedTheme = (() => { try { return localStorage.getItem("dpr_sentinel_theme"); } catch (_) { return null; } })();
+    setTheme(savedTheme === "dark");
+    themeBtn.addEventListener("click", () => setTheme(!document.documentElement.classList.contains("dark")));
+
+    // ==================== STATE & REALISTIC NHAI DATA ====================
+    const PROJECTS = {
+      nh44: {
+        name: "NH-44 4-Laning Package III (Km 0+000 to Km 45+200)",
+        codePack: "IRC:SP:84-2019",
+        morth: "MoRTH 5th Rev",
+        revision: "Rev R1",
+        mode: "EPC Mode",
+        documents: [
+          { id: "DOC-01", name: "Main_DPR_Report_Vol1_R1.pdf", type: "DPR", version: "v1.2 (R1)", pages: 312, gate: "PASS", gateNote: "Vector PDF • 0 blank pages", ocr: "99.1%", sha: "a84f2c...91d0" },
+          { id: "DOC-02", name: "Schedule_B_Scope_of_Project_R1.pdf", type: "SCHEDULE", version: "v1.1 (R1)", pages: 64, gate: "PASS", gateNote: "Clean tables • Headers intact", ocr: "98.8%", sha: "7c19be...40a2" },
+          { id: "DOC-03", name: "GAD_Drawings_Culverts_Bridges.pdf", type: "DRAWING", version: "v1.0 (R1)", pages: 48, gate: "WARN", gateNote: "Sheet 14 scanned at 185 DPI", ocr: "91.4%", sha: "e30d11...5b7f" },
+          { id: "DOC-04", name: "Bill_of_Quantities_Cost_Est_R1.pdf", type: "BOQ", version: "v1.2 (R1)", pages: 96, gate: "PASS", gateNote: "All 14 bills parsed cleanly", ocr: "99.4%", sha: "44b89c...2e11" },
+          { id: "DOC-05", name: "Schedule_C_Project_Facilities.pdf", type: "SCHEDULE", version: "v1.0 (R0)", pages: 28, gate: "PASS", gateNote: "Carried over from R0", ocr: "98.2%", sha: "9f03aa...77c8" }
+        ],
+        findings: [
+          {
+            id: "FND-101",
+            entityId: "BC-14",
+            entityLabel: "Box Culvert BC-14 (Ch. 14+200)",
+            category: "DPR ↔ Schedule",
+            classification: "CONFIRMED",
+            confidence: 97,
+            decision: "PENDING",
+            summary: "Box Culvert span mismatch: DPR states 2×4.0 m whereas Schedule B lists 2×3.0 m (-25% waterway opening).",
+            leftDoc: {
+              title: "Main_DPR_Report_Vol1_R1.pdf",
+              meta: "Page 42 • Table 4.3 (Cross Drainage Structures) • BBox [84, 192, 418, 42]",
+              conf: "Vector 99.1%",
+              header: "CHAPTER 4: HYDROLOGY & CROSS-DRAINAGE DESIGN",
+              before: "Based on 50-year return period flood discharge (Q = 48.6 m³/s) computed under IRC:SP:13, adequate ventway is proposed at the seasonal nallah crossing.",
+              highlight: "Sl. 14 | Structure ID: BC-14 | Ch. 14+200 km | Type: RCC Box Culvert | Proposed Span: 2 × 4.0 m × 3.0 m | Skew: 0°",
+              after: "Wing walls and apron protection shall conform to MoRTH Section 2500.",
+              bboxClass: "bbox-primary"
+            },
+            rightDoc: {
+              title: "Schedule_B_Scope_of_Project_R1.pdf",
+              meta: "Page 11 • Annex-I (Culvert Schedule) • BBox [76, 214, 412, 38]",
+              conf: "Table 98.8%",
+              header: "SCHEDULE-B: DEVELOPMENT OF THE PROJECT HIGHWAY (ANNEX-I)",
+              before: "The Concessionaire / Contractor shall reconstruct/widen all box culverts listed in Table B-4 to full 4-lane formation width (24.0 m).",
+              highlight: "14 | Ch. 14+200 | BC-14 | Box Culvert (New) | Span Arrangement: 2 × 3.0 m × 3.0 m | Formation Width: 24.0 m",
+              after: "Any increase in ventway required at site shall be subject to Authority Engineer approval.",
+              bboxClass: "bbox-err"
+            },
+            norm: {
+              entityMatch: "Hierarchical L1 Exact ID (BC-14) + L2 Chainage (14,200.0 m Δ 0.0 m)",
+              leftRaw: "2 × 4.0 m (span = 8.0 m total)",
+              rightRaw: "2 × 3.0 m (span = 6.0 m total)",
+              delta: "-2.0 m (-25.0% hydraulic ventway reduction)",
+              rule: "Cross-Doc Tolerance: 0% allowed for structural span",
+              sufficiency: "2/2 Evidence Anchors + Bounding Boxes Verified"
+            }
+          },
+          {
+            id: "FND-102",
+            entityId: "TCS-02",
+            entityLabel: "Typical Cross Section TCS-02 (Km 18+000 – 26+500)",
+            category: "IRC/MoRTH Compliance",
+            classification: "CONFIRMED",
+            confidence: 96,
+            decision: "PENDING",
+            summary: "Paved shoulder width on 4-lane rural section is 1.25 m in Drawing TCS-02, violating IRC:SP:84-2019 minimum 1.50 m.",
+            leftDoc: {
+              title: "GAD_Drawings_Culverts_Bridges.pdf (TCS-02)",
+              meta: "Page 8 • Drawing Sheet TCS-02 • BBox [130, 165, 360, 54]",
+              conf: "CAD Vector 96.8%",
+              header: "TYPICAL CROSS SECTION — 4-LANE DIVIDED RURAL (OPEN COUNTRY)",
+              before: "Carriageway: 2 × 7.00 m | Median (Raised): 4.50 m | Earthen Shoulder: 2.00 m each side",
+              highlight: "Paved Shoulder Width (LHS & RHS) = 1250 mm (1.25 m) | Camber = 2.5% | ROW = 45.0 m",
+              after: "Note: All dimensions in millimetres unless specified otherwise.",
+              bboxClass: "bbox-err"
+            },
+            rightDoc: {
+              title: "IRC:SP:84-2019 — Manual for 4-Laning",
+              meta: "Clause 2.6.1 • Table 2.2 (Cross-Sectional Elements) • Revision 2019",
+              conf: "Rule Pack v5.0",
+              header: "SECTION 2: GEOMETRIC DESIGN & GENERAL FEATURES",
+              before: "Applicable Project Profile: 4-Lane Divided National Highway, Plain/Rolling Terrain, Open Country.",
+              highlight: "Clause 2.6.1: Minimum Paved Shoulder width on either side of 4-lane divided carriageway shall be 1.50 m (1500 mm).",
+              after: "Reduced paved shoulder is permitted only in built-up sections with service roads and kerb-drainage.",
+              bboxClass: "bbox-primary"
+            },
+            norm: {
+              entityMatch: "Segment Entity TCS-02 (18,000 m to 26,500 m • Length 8,500 m)",
+              leftRaw: "1250 mm → Normalised: 1.25 m",
+              rightRaw: "IRC Minimum → Normalised: 1.50 m",
+              delta: "-0.25 m below mandatory IRC:SP:84-2019 Clause 2.6.1 floor",
+              rule: "IRC:SP:84-2019 Cl. 2.6.1 (Deterministic Threshold Check)",
+              sufficiency: "Drawing Anchor + Applicable IRC Clause Verified"
+            }
+          },
+          {
+            id: "FND-103",
+            entityId: "BOQ-4.08",
+            entityLabel: "BOQ Bill 4 Item 4.08 — DBM Grade II",
+            category: "BOQ Validation",
+            classification: "CONFIRMED",
+            confidence: 99,
+            decision: "APPROVED",
+            summary: "Arithmetic error in BOQ Item 4.08: 18,450 m³ × ₹7,850/m³ = ₹14,48,32,500, but stated amount is ₹15,48,32,500 (+₹1.00 Cr overstatement).",
+            leftDoc: {
+              title: "Bill_of_Quantities_Cost_Est_R1.pdf",
+              meta: "Page 34 • Bill No. 4 (Bituminous Courses) • BBox [62, 240, 448, 36]",
+              conf: "Table 99.4%",
+              header: "BILL NO. 4 — BITUMINOUS COURSES (MoRTH Section 500)",
+              before: "4.07 | Tack Coat over granular base (RS-1) | Sqm | 3,12,000 | 18.50 | 57,72,000",
+              highlight: "4.08 | Dense Bituminous Macadam (DBM) Grading II with VG-30 | Cum | 18,450 | 7,850.00 | 15,48,32,500.00",
+              after: "4.09 | Bituminous Concrete (BC) Grading II (40 mm thick) | Cum | 12,480 | 9,120.00 | 11,38,17,600.00",
+              bboxClass: "bbox-err"
+            },
+            rightDoc: {
+              title: "Deterministic BOQ Calculator (Stage 4 Engine)",
+              meta: "Rule BOQ-MATH-01 • Zero-Tolerance Row Arithmetic Check",
+              conf: "Deterministic 100%",
+              header: "DETERMINISTIC VERIFICATION TRACE",
+              before: "Parsed Quantity: 18,450.00 m³ (Cum) | Parsed Unit Rate: ₹7,850.00 / m³",
+              highlight: "Expected = 18,450 × 7,850.00 = ₹14,48,32,500.00 | Stated = ₹15,48,32,500.00 | Variance = +₹1,00,00,000.00 (+₹1.00 Cr)",
+              after: "Subtotal Impact: Propagates into Bill 4 Subtotal and Grand Civil Cost (+18% GST impact: +₹1.18 Cr).",
+              bboxClass: "bbox-primary"
+            },
+            norm: {
+              entityMatch: "BOQ Line Item ID BOQ-4.08 (Bill 4: Bituminous Courses)",
+              leftRaw: "Stated Amount: ₹15,48,32,500 INR",
+              rightRaw: "Computed Qty × Rate: ₹14,48,32,500 INR",
+              delta: "+₹1,00,00,000 INR (+₹1.00 Crore overstatement)",
+              rule: "BOQ-MATH-01 (Row Arithmetic Tolerance ≤ ₹1.00)",
+              sufficiency: "BOQ Cell Anchor + Deterministic Proof Verified"
+            }
+          },
+          {
+            id: "FND-104",
+            entityId: "MNB-04",
+            entityLabel: "Minor Bridge MNB-04 (Ch. 29+650)",
+            category: "BOQ ↔ Drawing",
+            classification: "CONFIRMED",
+            confidence: 93,
+            decision: "PENDING",
+            summary: "M35 Structural Concrete in BOQ Bill 6 (1,420 m³) exceeds GAD Drawing quantity schedule (1,185 m³) by +19.8%.",
+            leftDoc: {
+              title: "Bill_of_Quantities_Cost_Est_R1.pdf",
+              meta: "Page 58 • Bill No. 6 (Bridges & Structures) • BBox [64, 198, 444, 38]",
+              conf: "Table 99.2%",
+              header: "BILL NO. 6 — MINOR BRIDGES (SUBSTRUCTURE & SUPERSTRUCTURE)",
+              before: "6.03 | RCC M30 in Abutment & Pier Shafts (MNB-04) | Cum | 640 | 8,900.00 | 56,96,000",
+              highlight: "6.04 | RCC M35 in Superstructure Deck Slab & Girders (MNB-04, Ch. 29+650) | Cum | 1,420 | 10,450.00 | 1,48,39,000",
+              after: "6.05 | HYSD Fe500D Reinforcement Steel | MT | 168 | 74,500.00 | 1,25,16,000",
+              bboxClass: "bbox-err"
+            },
+            rightDoc: {
+              title: "GAD_Drawings_Culverts_Bridges.pdf",
+              meta: "Page 14 • Sheet GAD-MNB-04 Quantity Table • BBox [210, 290, 285, 52]",
+              conf: "PaddleOCR 91.4%",
+              header: "GENERAL ARRANGEMENT DRAWING — MINOR BRIDGE MNB-04 (3 × 15.0 m)",
+              before: "Location: Ch. 29+650 | Skew: 12° | Overall Deck Width: 2 × 12.0 m",
+              highlight: "ABSTRACT OF QUANTITIES (SUPERSTRUCTURE): M35 Concrete = 1,185.0 cum | Fe500D Steel = 166.5 MT",
+              after: "Checked by: Structural Design Lead | Rev: R1",
+              bboxClass: "bbox-primary"
+            },
+            norm: {
+              entityMatch: "L1 ID (MNB-04) + L2 Chainage (29,650 m) + L3 Type (Minor Bridge)",
+              leftRaw: "BOQ Quantity: 1,420.0 m³",
+              rightRaw: "Drawing Schedule: 1,185.0 m³",
+              delta: "+235.0 m³ (+19.83% excess • Cost impact ₹24.56 Lakhs)",
+              rule: "BOQ-DRW-02 (Quantity Reconciliation Tolerance ±5%)",
+              sufficiency: "Both Anchors Verified (Drawing DPI Warning Noted)"
+            }
+          },
+          {
+            id: "FND-105",
+            entityId: "VUP-02",
+            entityLabel: "Vehicular Underpass VUP-02 (Ch. 36+100)",
+            category: "DPR ↔ Drawing",
+            classification: "POTENTIAL",
+            confidence: 82,
+            decision: "PENDING",
+            summary: "Vertical clearance annotated as 5.2 m on scanned Drawing Sheet 27 vs. 5.5 m in DPR Report (OCR conf. 82% due to low scan DPI).",
+            leftDoc: {
+              title: "Main_DPR_Report_Vol1_R1.pdf",
+              meta: "Page 118 • Section 6.4 (Grade Separators) • BBox [92, 180, 410, 44]",
+              conf: "Vector 99.0%",
+              header: "SECTION 6.4 — VEHICULAR UNDERPASSES (VUP)",
+              before: "All VUPs along the NH-44 corridor are designed in accordance with IRC:SP:84-2019 Clause 2.10.",
+              highlight: "VUP-02 at Ch. 36+100 (Village Junction): Clear Span 20.0 m, Minimum Vertical Clearance = 5.50 m.",
+              after: "Service roads of 7.0 m width provided on both approaches.",
+              bboxClass: "bbox-primary"
+            },
+            rightDoc: {
+              title: "GAD_Drawings_Culverts_Bridges.pdf",
+              meta: "Page 27 • Scanned Section A-A • BBox [168, 224, 240, 36]",
+              conf: "PaddleOCR 82.1%",
+              header: "SECTION A-A — VUP-02 ELEVATION (SCANNED SHEET 185 DPI)",
+              before: "FRL: 248.650 m | Bottom of Girder: 247.150 m | Cross-Road FRL: 241.950 m",
+              highlight: "CLEAR HEADROOM = 5.20 m (OCR Note: digit '2' vs '5' borderline confidence 0.82)",
+              after: "⚠ Stage 5 Evidence Gate: Classified POTENTIAL — requires visual engineer confirmation.",
+              bboxClass: "bbox-warn"
+            },
+            norm: {
+              entityMatch: "L1 ID (VUP-02) + L2 Chainage (36,100 m)",
+              leftRaw: "DPR Vertical Clearance: 5.50 m",
+              rightRaw: "Drawing OCR Readout: 5.20 m (FRL diff confirms 5.20 m!)",
+              delta: "-0.30 m (Also violates IRC:SP:84 min 5.50 m if confirmed)",
+              rule: "Evidence Gate: Conf 0.82 < 0.85 → Tagged POTENTIAL",
+              sufficiency: "Both Anchors Present • Visual Verification Recommended"
+            }
+          },
+          {
+            id: "FND-106",
+            entityId: "TOLL-01",
+            entityLabel: "Toll Plaza TP-01 (Ch. 41+800)",
+            category: "Schedule ↔ Schedule",
+            classification: "UNABLE_TO_VALIDATE",
+            confidence: 64,
+            decision: "PENDING",
+            summary: "Schedule C specifies 10-lane FASTag Toll Plaza at Ch. 41+800, but Schedule B land acquisition & layout annexure is missing.",
+            leftDoc: {
+              title: "Schedule_C_Project_Facilities.pdf",
+              meta: "Page 6 • Clause 2.1 (Toll Plaza) • BBox [88, 174, 420, 46]",
+              conf: "Vector 98.2%",
+              header: "SCHEDULE-C: PROJECT FACILITIES — TOLL PLAZA",
+              before: "One Toll Plaza shall be constructed at Km 41+800 with dedicated FASTag & oversized vehicle lanes.",
+              highlight: "Toll Plaza TP-01 | Ch. 41+800 | Configuration: 5 + 5 = 10 Lanes | Extra ROW required: 90 m × 400 m",
+              after: "Refer Schedule B Annex-IV for Toll Plaza pavement crust and canopy specifications.",
+              bboxClass: "bbox-primary"
+            },
+            rightDoc: {
+              title: "Schedule_B_Scope_of_Project_R1.pdf",
+              meta: "Missing Counterpart Reference • Annex-IV Not Found",
+              conf: "Missing Evidence",
+              header: "EVIDENCE SUFFICIENCY GATE — MISSING COUNTERPART",
+              before: "Searched Schedule_B_Scope_of_Project_R1.pdf (64 pages) for Entity TOLL-01 / Ch. 41+800 / Annex-IV.",
+              highlight: "UNABLE TO VALIDATE: Referenced 'Annex-IV (Toll Plaza Scope)' is absent from uploaded Schedule B R1.",
+              after: "Action: Request consultant to upload missing Schedule B Annex-IV before final sign-off.",
+              bboxClass: "bbox-warn"
+            },
+            norm: {
+              entityMatch: "Entity TOLL-01 (Ch. 41,800 m) — Orphan in Schedule B",
+              leftRaw: "Schedule C: 10-lane Toll Plaza + 90 m ROW",
+              rightRaw: "Schedule B: Not Present (Missing Annexure)",
+              delta: "Counterpart document evidence missing",
+              rule: "Stage 5 Evidence Sufficiency Gate (Missing Counterpart)",
+              sufficiency: "1/2 Anchors Found → Auto-classified UNABLE TO VALIDATE"
+            }
+          }
+        ],
+        boqItems: [
+          { item: "2.01", desc: "Clearing and Grubbing Road Land (Heavy Jungle)", unit: "Ha", qty: 84.5, rate: 58400, stated: 4934800, status: "OK", note: "Exact match" },
+          { item: "3.04", desc: "Embankment Construction with Approved Borrow Earth", unit: "Cum", qty: 425000, rate: 310, stated: 131750000, status: "OK", note: "Exact match" },
+          { item: "4.08", desc: "Dense Bituminous Macadam (DBM) Grading II (VG-30)", unit: "Cum", qty: 18450, rate: 7850, stated: 154832500, status: "ERR_MATH", note: "Math error (+₹1.00 Cr)", findingId: "FND-103" },
+          { item: "4.12", desc: "Prime Coat over WMM (SS-1 Emulsion)", unit: "Sqm", qty: 312000, rate: 38.5, stated: 12012000, status: "OK", note: "Exact match" },
+          { item: "6.04", desc: "RCC M35 Superstructure Deck & Girders (MNB-04)", unit: "Cum", qty: 1420, rate: 10450, stated: 14839000, status: "WARN_DRW", note: "+19.8% vs GAD Drawing", findingId: "FND-104" },
+          { item: "7.09", desc: "Thermoplastic Road Marking (2.5 mm thick) — Dup Check", unit: "Sqm", qty: 14800, rate: 620, stated: 9176000, status: "ERR_DUP", note: "Duplicate of Item 8.03 (Bill 8)" },
+          { item: "8.03", desc: "Road Marking with Hot Applied Thermoplastic Paint", unit: "Sqm", qty: 14800, rate: 620, stated: 9176000, status: "ERR_DUP", note: "Duplicate of Item 7.09 (+₹91.76 L)" },
+          { item: "9.02", desc: "W-Beam Metal Crash Barrier (MoRTH Cl. 811)", unit: "Rm", qty: 16400, rate: 3450, stated: 56580000, status: "OK", note: "Exact match" }
+        ],
+        revisionDiff: [
+          { group: "Resolved in Rev R1", badge: "badge-ok", items: ["MNB-01 abutment concrete grade updated M25 → M30", "BOQ Bill 2 subtotal formula mismatch fixed (₹14.2 L)", "Chainage gap Km 22+400 – 22+600 closed in Alignment Table", "IRC:SP:84 median width corrected 3.5 m → 4.5 m"] },
+          { group: "Still Open from R0", badge: "badge-warn", items: ["FND-101: Box Culvert BC-14 span 2×4.0 m vs 2×3.0 m", "FND-102: TCS-02 paved shoulder 1.25 m (< 1.50 m)", "FND-105: VUP-02 vertical clearance scan ambiguity", "FND-106: Missing Schedule B Annex-IV for Toll Plaza"] },
+          { group: "Newly Introduced in R1", badge: "badge-err", items: ["FND-103: BOQ Item 4.08 DBM arithmetic error (+₹1.00 Cr)", "FND-104: MNB-04 M35 qty revised up in BOQ without updating GAD"] }
+        ]
+      },
+      nh27: {
+        name: "NH-27 6-Lane Bypass Corridor (Km 112+000 to Km 138+500)",
+        codePack: "IRC:SP:87-2019",
+        morth: "MoRTH 5th Rev",
+        revision: "Rev R0",
+        mode: "HAM Mode",
+        documents: [
+          { id: "DOC-21", name: "NH27_DPR_Main_Report_R0.pdf", type: "DPR", version: "v1.0 (R0)", pages: 248, gate: "PASS", gateNote: "Vector PDF • Complete", ocr: "99.3%", sha: "d211fa...8c40" },
+          { id: "DOC-22", name: "NH27_Schedule_B_R0.pdf", type: "SCHEDULE", version: "v1.0 (R0)", pages: 52, gate: "PASS", gateNote: "Structured tables verified", ocr: "98.6%", sha: "1a98cc...03f9" },
+          { id: "DOC-23", name: "NH27_BOQ_Abstract_R0.pdf", type: "BOQ", version: "v1.0 (R0)", pages: 74, gate: "PASS", gateNote: "11 bills parsed", ocr: "99.0%", sha: "6b72de...51a4" }
+        ],
+        findings: [
+          {
+            id: "FND-201",
+            entityId: "MJB-01",
+            entityLabel: "Major Bridge MJB-01 (Ch. 124+300)",
+            category: "DPR ↔ Schedule",
+            classification: "CONFIRMED",
+            confidence: 98,
+            decision: "PENDING",
+            summary: "Major Bridge span count mismatch: DPR specifies 4×30.0 m (120 m) while Schedule B lists 3×30.0 m (90 m).",
+            leftDoc: {
+              title: "NH27_DPR_Main_Report_R0.pdf",
+              meta: "Page 79 • Table 5.1 (Major Bridges) • BBox [80, 200, 420, 40]",
+              conf: "Vector 99.3%",
+              header: "CHAPTER 5: BRIDGE & STRUCTURE INVENTORY",
+              before: "Major river crossing at Ch. 124+300 requires 120 m linear waterway per hydraulic model.",
+              highlight: "MJB-01 | Ch. 124+300 | PSC I-Girder Major Bridge | Span: 4 × 30.0 m (120.0 m) | 6-Lane Twin Deck",
+              after: "Foundation: 1.2 m dia bored cast-in-situ RCC piles.",
+              bboxClass: "bbox-primary"
+            },
+            rightDoc: {
+              title: "NH27_Schedule_B_R0.pdf",
+              meta: "Page 19 • Table B-2 • BBox [74, 188, 418, 38]",
+              conf: "Table 98.6%",
+              header: "SCHEDULE-B: MAJOR BRIDGES",
+              before: "Structures to be constructed under HAM concession scope:",
+              highlight: "MJB-01 | Ch. 124+300 | Major Bridge (New) | Span Arrangement: 3 × 30.0 m (90.0 m)",
+              after: "Deck width: 2 × 16.0 m including crash barriers.",
+              bboxClass: "bbox-err"
+            },
+            norm: {
+              entityMatch: "L1 ID (MJB-01) + L2 Chainage (124,300 m)",
+              leftRaw: "4 × 30.0 m → 120.0 m",
+              rightRaw: "3 × 30.0 m → 90.0 m",
+              delta: "-30.0 m (-25.0% bridge length discrepancy)",
+              rule: "Cross-Doc Tolerance: 0% for Major Bridge spans",
+              sufficiency: "2/2 Evidence Anchors Verified"
+            }
+          },
+          {
+            id: "FND-202",
+            entityId: "CURVE-09",
+            entityLabel: "Horizontal Curve HC-09 (Ch. 119+400)",
+            category: "IRC/MoRTH Compliance",
+            classification: "CONFIRMED",
+            confidence: 97,
+            decision: "PENDING",
+            summary: "Horizontal curve radius R = 360 m for 100 km/h design speed violates IRC:SP:87-2019 ruling minimum radius (400 m).",
+            leftDoc: {
+              title: "NH27_DPR_Main_Report_R0.pdf",
+              meta: "Page 31 • Table 3.4 (Horizontal Alignment) • BBox [86, 210, 412, 38]",
+              conf: "Vector 99.3%",
+              header: "CHAPTER 3: GEOMETRIC DESIGN — HORIZONTAL ALIGNMENT",
+              before: "Ruling Design Speed for 6-Lane Plain Terrain Bypass = 100 km/h.",
+              highlight: "Curve HC-09 | Ch. 119+400 | Radius R = 360.0 m | Superelevation e = 5.0% | Transition L = 75 m",
+              after: "Bypass alignment avoids built-up market area.",
+              bboxClass: "bbox-err"
+            },
+            rightDoc: {
+              title: "IRC:SP:87-2019 — Manual for 6-Laning",
+              meta: "Clause 2.9.2 • Table 2.5 (Horizontal Curves)",
+              conf: "Rule Pack v5.0",
+              header: "GEOMETRIC STANDARDS FOR 6-LANE HIGHWAYS",
+              before: "Plain & Rolling Terrain (Design Speed V = 100 km/h, e_max = 5%):",
+              highlight: "Clause 2.9.2: Ruling Minimum Radius = 400 m (Absolute minimum 250 m only with documented speed restriction).",
+              after: "No design speed exception is recorded in DPR Section 3.1.",
+              bboxClass: "bbox-primary"
+            },
+            norm: {
+              entityMatch: "Curve HC-09 (Ch. 119,400 m) • Design Speed 100 km/h",
+              leftRaw: "Proposed Radius: 360.0 m",
+              rightRaw: "IRC Ruling Min: 400.0 m",
+              delta: "-40.0 m below ruling minimum radius",
+              rule: "IRC:SP:87-2019 Cl. 2.9.2",
+              sufficiency: "DPR Table Anchor + IRC Clause Verified"
+            }
+          }
+        ],
+        boqItems: [
+          { item: "3.01", desc: "Earthwork in Excavation in Ordinary Soil", unit: "Cum", qty: 190000, rate: 215, stated: 40850000, status: "OK", note: "Exact match" },
+          { item: "5.02", desc: "Granular Sub-Base (GSB Grading V)", unit: "Cum", qty: 68500, rate: 1680, stated: 118080000, status: "ERR_MATH", note: "Math error (+₹30.00 L)" }
+        ],
+        revisionDiff: [
+          { group: "Baseline Submission (Rev R0)", badge: "badge-info", items: ["Initial automated baseline audit complete", "2 Confirmed discrepancies flagged for consultant response", "1 BOQ arithmetic overstatement (+₹30.00 L)"] },
+          { group: "Pending Consultant Action", badge: "badge-warn", items: ["Reconcile MJB-01 span (4×30 m vs 3×30 m)", "Justify or increase Curve HC-09 radius to ≥ 400 m"] },
+          { group: "Next Revision Gate", badge: "badge-ok", items: ["Awaiting Rev R1 upload to generate automated diff"] }
+        ]
+      }
+    };
+
+    const AUDIT_LOG = [
+      { time: "2026-12-04 18:42", user: "Lead Engineer (NHAI PIU)", findingId: "FND-103", action: "APPROVED", note: "Confirmed ₹1.00 Cr overstatement in Bill 4 DBM; issued correction notice to DPR consultant." },
+      { time: "2026-12-04 16:15", user: "DPR Reviewer (Technical)", findingId: "SYSTEM-R1", action: "INGESTED", note: "Uploaded Rev R1 package (5 documents). Quality Gate passed with 1 low-DPI scan warning on Sheet 14." }
+    ];
+
+    let currentProjectKey = "nh44";
+    let activeTab = "overview";
+    let activeFindingId = "FND-101";
+
+    const fmtINR = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    const getProj = () => PROJECTS[currentProjectKey];
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function classBadgeHTML(cls) {
+      if (cls === "CONFIRMED") return `<span class="badge-err px-2 py-0.5 rounded font-mono text-xs">Confirmed</span>`;
+      if (cls === "POTENTIAL") return `<span class="badge-warn px-2 py-0.5 rounded font-mono text-xs">Potential</span>`;
+      return `<span class="badge-muted px-2 py-0.5 rounded font-mono text-xs">Unable to Validate</span>`;
+    }
+
+    function decisionBadgeHTML(dec) {
+      if (dec === "APPROVED") return `<span class="badge-ok px-2 py-0.5 rounded text-xs font-medium">Approved</span>`;
+      if (dec === "REJECTED") return `<span class="badge-err px-2 py-0.5 rounded text-xs font-medium">Rejected</span>`;
+      if (dec === "MODIFIED") return `<span class="badge-warn px-2 py-0.5 rounded text-xs font-medium">Modified</span>`;
+      return `<span class="badge-muted px-2 py-0.5 rounded text-xs">Pending</span>`;
+    }
+
+    const TAB_META = {
+      overview: ["Overview & Document Quality Gate", "Project health, Stage 1 PDF integrity gate, and cross-document reconciliation overview"],
+      findings: ["Findings Workbench", "Search, filter, and triage deterministic reconciliation, IRC/MoRTH, and BOQ findings"],
+      evidence: ["Split-Screen Evidence Viewer", "Inspect side-by-side bounding-box proof, Evidence Graph trace, and record engineer decisions"],
+      boq: ["BOQ & Cost Audit Ledger", "Deterministic arithmetic, subtotal rollup, unit-rate, and duplicate item verification"],
+      audit: ["Revision Diff & Immutable Audit Trail", "Compare R0 → R1 progress and review signed engineer-in-the-loop decisions"],
+      benchmarks: ["Benchmarks & Traceable Reports", "Precision, Recall, F1 metrics on golden DPR dataset and PDF/CSV export center"]
+    };
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle("tab-active", isActive);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !isActive);
+      });
+      document.getElementById("pageTitle").textContent = TAB_META[tab][0];
+      document.getElementById("pageSubtitle").textContent = TAB_META[tab][1];
+      renderAll();
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function renderHeaderMeta() {
+      const p = getProj();
+      document.getElementById("projectMetaBadges").innerHTML = `
+        <span class="badge-info px-1.5 py-0.5 rounded text-xs font-mono">${p.codePack}</span>
+        <span class="badge-muted px-1.5 py-0.5 rounded text-xs font-mono">${p.morth}</span>
+        <span class="badge-ok px-1.5 py-0.5 rounded text-xs font-mono">${p.mode}</span>
+      `;
+      const pendingCount = p.findings.filter(f => f.decision === "PENDING").length;
+      document.getElementById("navFindingsCount").textContent = pendingCount;
+    }
+
+    function renderOverview() {
+      const p = getProj();
+      const confirmed = p.findings.filter(f => f.classification === "CONFIRMED").length;
+      const potential = p.findings.filter(f => f.classification === "POTENTIAL").length;
+      const unable = p.findings.filter(f => f.classification === "UNABLE_TO_VALIDATE").length;
+      const boqVariance = p.boqItems.reduce((acc, it) => acc + Math.max(0, it.stated - Math.round(it.qty * it.rate)), 0) +
+        (p.boqItems.some(i => i.status === "ERR_DUP") ? 9176000 : 0);
+
+      document.getElementById("kpiCards").innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">Confirmed Findings</div>
+          <div class="text-2xl font-bold mt-1 text-[var(--error)] font-mono">${confirmed}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">100% evidence-anchored</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">Potential (Review Needed)</div>
+          <div class="text-2xl font-bold mt-1 text-[var(--warning)] font-mono">${potential}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Borderline OCR / tolerance</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">Unable to Validate</div>
+          <div class="text-2xl font-bold mt-1 text-[var(--muted-foreground)] font-mono">${unable}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Missing annexure / scan gate</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">Flagged BOQ Leakage</div>
+          <div class="text-2xl font-bold mt-1 text-[var(--primary)] font-mono">${fmtINR(boqVariance)}</div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">Math + Duplicate BOQ items</div>
+        </div>
+      `;
+
+      document.getElementById("docTableBody").innerHTML = p.documents.map(d => {
+        const gBadge = d.gate === "PASS" ? "badge-ok" : d.gate === "WARN" ? "badge-warn" : "badge-err";
+        return `
+          <tr class="hover:bg-[var(--sidebar)]">
+            <td class="px-3 py-2.5">
+              <div class="font-medium">${d.name}</div>
+              <div class="text-xs text-[var(--muted-foreground)]">${d.type} • ${d.gateNote}</div>
+            </td>
+            <td class="px-3 py-2.5 font-mono">${d.version}</td>
+            <td class="px-3 py-2.5 font-mono">${d.pages}</td>
+            <td class="px-3 py-2.5"><span class="${gBadge} px-2 py-0.5 rounded font-mono">${d.gate}</span></td>
+            <td class="px-3 py-2.5 font-mono">${d.ocr}</td>
+            <td class="px-3 py-2.5 font-mono text-[var(--muted-foreground)]">${d.sha}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const pairs = ["DPR ↔ Schedule", "DPR ↔ Drawing", "BOQ ↔ Drawing", "Schedule ↔ Schedule"];
+      document.getElementById("reconPairsGrid").innerHTML = pairs.map(pair => {
+        const count = p.findings.filter(f => f.category === pair).length;
+        const badge = count > 0 ? "badge-err" : "badge-ok";
+        return `
+          <button onclick="jumpToCategory('${pair}')" class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-left transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">${pair}</span>
+              <span class="${badge} px-2 py-0.5 rounded font-mono text-xs">${count} issue${count === 1 ? "" : "s"}</span>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-1.5">Click to inspect findings →</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.jumpToCategory = function(cat) {
+      document.getElementById("filterCategory").value = cat;
+      switchTab("findings");
+    };
+
+    function renderFindings() {
+      const p = getProj();
+      const q = document.getElementById("findingSearch").value.trim().toLowerCase();
+      const cat = document.getElementById("filterCategory").value;
+      const cls = document.getElementById("filterClass").value;
+      const dec = document.getElementById("filterDecision").value;
+
+      const filtered = p.findings.filter(f => {
+        if (cat !== "ALL" && f.category !== cat) return false;
+        if (cls !== "ALL" && f.classification !== cls) return false;
+        if (dec !== "ALL" && f.decision !== dec) return false;
+        if (q && !(f.id + " " + f.entityLabel + " " + f.summary + " " + f.category).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("findingsTableBody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-[var(--muted-foreground)]">No findings match the current filter criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(f => `
+        <tr class="hover:bg-[var(--sidebar)] cursor-pointer" onclick="openEvidence('${f.id}')">
+          <td class="px-3 py-2.5">
+            <div class="font-mono font-semibold text-[var(--primary)]">${f.id}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${f.entityLabel}</div>
+          </td>
+          <td class="px-3 py-2.5 whitespace-nowrap"><span class="badge-info px-2 py-0.5 rounded text-xs">${f.category}</span></td>
+          <td class="px-3 py-2.5 max-w-md">${f.summary}</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${classBadgeHTML(f.classification)}</td>
+          <td class="px-3 py-2.5 font-mono">${f.confidence}%</td>
+          <td class="px-3 py-2.5 whitespace-nowrap">${decisionBadgeHTML(f.decision)}</td>
+          <td class="px-3 py-2.5 text-right">
+            <button class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium">Inspect →</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.openEvidence = function(id) {
+      activeFindingId = id;
+      switchTab("evidence");
+    };
+
+    function renderDocCanvas(containerId, doc) {
+      document.getElementById(containerId).innerHTML = `
+        <div class="border border-[var(--border)] rounded-md p-3.5 bg-[var(--card)] space-y-2.5 font-mono">
+          <div class="text-xs font-bold tracking-wide pb-1.5 border-b border-[var(--border)] text-[var(--foreground)]">${doc.header}</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${doc.before}</p>
+          <div class="p-2.5 rounded ${doc.bboxClass} text-xs font-semibold text-[var(--foreground)] leading-relaxed relative">
+            <span class="inline-block text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] mb-1">Extracted Evidence Anchor</span>
+            <div>${doc.highlight}</div>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${doc.after}</p>
+        </div>
+      `;
+    }
+
+    function renderEvidenceGraph(f) {
+      const nodes = [
+        { x: 165, y: 88, label: f.id, sub: f.classification, fill: "var(--primary)", fg: "var(--primary-foreground)" },
+        { x: 52, y: 28, label: "Source Doc", sub: "Anchor A", fill: "var(--card)", fg: "var(--foreground)" },
+        { x: 278, y: 28, label: "Counterpart", sub: "Anchor B", fill: "var(--card)", fg: "var(--foreground)" },
+        { x: 52, y: 146, label: f.entityId, sub: "Entity", fill: "var(--card)", fg: "var(--foreground)" },
+        { x: 165, y: 158, label: f.decision, sub: "Decision", fill: "var(--card)", fg: "var(--foreground)" },
+        { x: 278, y: 146, label: "Rule/Check", sub: f.confidence + "% conf", fill: "var(--card)", fg: "var(--foreground)" }
+      ];
+      const edges = [[0,1],[0,2],[0,3],[0,4],[0,5]];
+      const edgeSvg = edges.map(([a,b]) => `<line x1="${nodes[a].x}" y1="${nodes[a].y}" x2="${nodes[b].x}" y2="${nodes[b].y}" stroke="var(--border)" stroke-width="1.6" stroke-dasharray="3,2"/>`).join("");
+      const nodeSvg = nodes.map((n, idx) => idx === 0
+        ? `<g>
+            <circle cx="${n.x}" cy="${n.y}" r="30" fill="${n.fill}" />
+            <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="${n.fg}" font-size="11" font-weight="700">${n.label}</text>
+            <text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="${n.fg}" font-size="9">${n.sub.slice(0,11)}</text>
+          </g>`
+        : `<g>
+            <rect x="${n.x - 46}" y="${n.y - 17}" width="92" height="34" rx="6" fill="${n.fill}" stroke="var(--border)" stroke-width="1.2"/>
+            <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="${n.fg}" font-size="10" font-weight="600">${n.label}</text>
+            <text x="${n.x}" y="${n.y + 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="9">${n.sub}</text>
+          </g>`
+      ).join("");
+
+      document.getElementById("evidenceGraphContainer").innerHTML = `
+        <svg viewBox="0 0 330 185" class="w-full h-auto">
+          ${edgeSvg}
+          ${nodeSvg}
+        </svg>
+      `;
+    }
+
+    function renderEvidenceViewer() {
+      const p = getProj();
+      const select = document.getElementById("evidenceFindingSelect");
+      select.innerHTML = p.findings.map(f => `<option value="${f.id}">${f.id} — ${f.entityLabel} (${f.category})</option>`).join("");
+      if (!p.findings.some(f => f.id === activeFindingId)) activeFindingId = p.findings[0].id;
+      select.value = activeFindingId;
+
+      const f = p.findings.find(item => item.id === activeFindingId);
+      document.getElementById("evClassBadge").outerHTML = `<span id="evClassBadge">${classBadgeHTML(f.classification)}</span>`;
+      document.getElementById("evDecisionBadge").outerHTML = `<span id="evDecisionBadge">${decisionBadgeHTML(f.decision)}</span>`;
+
+      document.getElementById("leftDocTitle").textContent = f.leftDoc.title;
+      document.getElementById("leftDocMeta").textContent = f.leftDoc.meta;
+      document.getElementById("leftDocConf").textContent = f.leftDoc.conf;
+      renderDocCanvas("leftDocCanvas", f.leftDoc);
+
+      document.getElementById("rightDocTitle").textContent = f.rightDoc.title;
+      document.getElementById("rightDocMeta").textContent = f.rightDoc.meta;
+      document.getElementById("rightDocConf").textContent = f.rightDoc.conf;
+      renderDocCanvas("rightDocCanvas", f.rightDoc);
+
+      document.getElementById("evNormDetails").innerHTML = `
+        <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]"><span class="text-[var(--muted-foreground)] block">Entity Resolution:</span><span class="font-medium">${f.norm.entityMatch}</span></div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]"><span class="text-[var(--muted-foreground)] block">Left Normalised:</span><span class="font-mono font-semibold">${f.norm.leftRaw}</span></div>
+          <div class="p-2 rounded bg-[var(--background)] border border-[var(--border)]"><span class="text-[var(--muted-foreground)] block">Right Normalised:</span><span class="font-mono font-semibold">${f.norm.rightRaw}</span></div>
+        </div>
+        <div class="p-2 rounded badge-err"><span class="block font-semibold">Discrepancy / Variance:</span><span>${f.norm.delta}</span></div>
+        <div class="text-xs text-[var(--muted-foreground)]"><strong>Rule Applied:</strong> ${f.norm.rule}</div>
+        <div class="text-xs text-[var(--muted-foreground)]"><strong>Evidence Gate:</strong> ${f.norm.sufficiency}</div>
+      `;
+
+      renderEvidenceGraph(f);
+    }
+
+    function renderBoq() {
+      const p = getProj();
+      let statedTotal = 0, computedTotal = 0, dupTotal = 0;
+      p.boqItems.forEach(it => {
+        statedTotal += it.stated;
+        computedTotal += Math.round(it.qty * it.rate);
+      });
+      if (p.boqItems.some(i => i.status === "ERR_DUP")) dupTotal = 9176000;
+      const netVerified = computedTotal - dupTotal;
+      const savings = statedTotal - netVerified;
+
+      document.getElementById("boqSummaryCards").innerHTML = `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">Stated BOQ Total (Sampled Bills)</div>
+          <div class="text-xl font-bold font-mono mt-1">${fmtINR(statedTotal)}</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">Verified Deterministic Total</div>
+          <div class="text-xl font-bold font-mono mt-1 text-[var(--success)]">${fmtINR(netVerified)}</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 shadow-sm">
+          <div class="text-xs text-[var(--muted-foreground)]">Potential Overstatement Flagged</div>
+          <div class="text-xl font-bold font-mono mt-1 text-[var(--error)]">${fmtINR(savings)}</div>
+        </div>
+      `;
+
+      document.getElementById("boqTableBody").innerHTML = p.boqItems.map(it => {
+        const comp = Math.round(it.qty * it.rate);
+        const badge = it.status === "OK" ? "badge-ok" : it.status === "WARN_DRW" ? "badge-warn" : "badge-err";
+        const clickAttr = it.findingId ? `onclick="openEvidence('${it.findingId}')" class="hover:bg-[var(--sidebar)] cursor-pointer"` : `class="hover:bg-[var(--sidebar)]"`;
+        return `
+          <tr ${clickAttr}>
+            <td class="px-3 py-2.5 font-mono font-semibold">${it.item}</td>
+            <td class="px-3 py-2.5">${it.desc}</td>
+            <td class="px-3 py-2.5 font-mono">${it.unit}</td>
+            <td class="px-3 py-2.5 font-mono text-right">${it.qty.toLocaleString("en-IN")}</td>
+            <td class="px-3 py-2.5 font-mono text-right">${it.rate.toLocaleString("en-IN")}</td>
+            <td class="px-3 py-2.5 font-mono text-right">${fmtINR(it.stated)}</td>
+            <td class="px-3 py-2.5 font-mono text-right">${fmtINR(comp)}</td>
+            <td class="px-3 py-2.5"><span class="${badge} px-2 py-0.5 rounded">${it.note}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAudit() {
+      const p = getProj();
+      document.getElementById("revisionDiffList").innerHTML = p.revisionDiff.map(col => `
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-2">
+          <span class="${col.badge} px-2 py-0.5 rounded font-semibold inline-block">${col.group}</span>
+          <ul class="space-y-1.5 text-xs text-[var(--foreground)] list-disc pl-4">
+            ${col.items.map(i => `<li>${i}</li>`).join("")}
+          </ul>
+        </div>
+      `).join("");
+
+      document.getElementById("auditCountBadge").textContent = `${AUDIT_LOG.length} events`;
+      document.getElementById("auditTableBody").innerHTML = AUDIT_LOG.map(ev => {
+        const badge = ev.action === "APPROVED" ? "badge-ok" : ev.action === "REJECTED" ? "badge-err" : ev.action === "MODIFIED" ? "badge-warn" : "badge-info";
+        return `
+          <tr>
+            <td class="px-3 py-2.5 font-mono whitespace-nowrap">${ev.time}</td>
+            <td class="px-3 py-2.5 whitespace-nowrap">${ev.user}</td>
+            <td class="px-3 py-2.5 font-mono font-semibold">${ev.findingId}</td>
+            <td class="px-3 py-2.5"><span class="${badge} px-2 py-0.5 rounded font-mono">${ev.action}</span></td>
+            <td class="px-3 py-2.5">${ev.note}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderBenchmarks() {
+      const metrics = [
+        { label: "Precision", val: "94.2%", cls: "text-[var(--success)]" },
+        { label: "Recall", val: "91.8%", cls: "text-[var(--primary)]" },
+        { label: "F1 Score", val: "93.0%", cls: "text-[var(--primary)]" },
+        { label: "False-Positive Rate", val: "4.1%", cls: "text-[var(--success)]" },
+        { label: "Extraction Accuracy", val: "96.7%", cls: "text-[var(--foreground)]" },
+        { label: "Entity Matching", val: "95.4%", cls: "text-[var(--foreground)]" }
+      ];
+      document.getElementById("benchmarkCards").innerHTML = metrics.map(m => `
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--background)]">
+          <div class="text-xs text-[var(--muted-foreground)]">${m.label}</div>
+          <div class="text-xl font-bold font-mono mt-1 ${m.cls}">${m.val}</div>
+        </div>
+      `).join("");
+
+      const bars = [
+        { name: "BOQ Arithmetic & Rollup Checks", pct: 99.6 },
+        { name: "IRC / MoRTH Deterministic Compliance Rules", pct: 96.2 },
+        { name: "DPR ↔ Technical Schedule Reconciliation", pct: 94.8 },
+        { name: "BOQ ↔ Engineering Drawing Quantity Match", pct: 89.5 }
+      ];
+      document.getElementById("benchmarkBars").innerHTML = `
+        <div class="text-xs font-semibold">F1 Accuracy Breakdown by Verification Module</div>
+        ${bars.map(b => `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span>${b.name}</span>
+              <span class="font-mono font-semibold">${b.pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--sidebar)] overflow-hidden">
+              <div class="h-full rounded-full bg-[var(--primary)]" style="width:${b.pct}%"></div>
+            </div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    function renderAll() {
+      renderHeaderMeta();
+      renderOverview();
+      renderFindings();
+      renderEvidenceViewer();
+      renderBoq();
+      renderAudit();
+      renderBenchmarks();
+    }
+
+    document.getElementById("projectSelect").addEventListener("change", (e) => {
+      currentProjectKey = e.target.value;
+      activeFindingId = getProj().findings[0].id;
+      renderAll();
+      showToast(`Switched to ${getProj().name}`);
+    });
+
+    ["findingSearch", "filterCategory", "filterClass", "filterDecision"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderFindings);
+      document.getElementById(id).addEventListener("change", renderFindings);
+    });
+
+    document.getElementById("evidenceFindingSelect").addEventListener("change", (e) => {
+      activeFindingId = e.target.value;
+      renderEvidenceViewer();
+    });
+
+    document.getElementById("prevFindingBtn").addEventListener("click", () => {
+      const list = getProj().findings;
+      const idx = list.findIndex(f => f.id === activeFindingId);
+      activeFindingId = list[(idx - 1 + list.length) % list.length].id;
+      renderEvidenceViewer();
+    });
+
+    document.getElementById("nextFindingBtn").addEventListener("click", () => {
+      const list = getProj().findings;
+      const idx = list.findIndex(f => f.id === activeFindingId);
+      activeFindingId = list[(idx + 1) % list.length].id;
+      renderEvidenceViewer();
+    });
+
+    function recordDecision(action, overrideText) {
+      const role = document.getElementById("roleSelect").value;
+      if (role.includes("Read-Only")) {
+        showToast("Blocked by RBAC: Switch role to Reviewer or Lead Engineer to sign off.");
+        return;
+      }
+      const p = getProj();
+      const f = p.findings.find(item => item.id === activeFindingId);
+      const comment = document.getElementById("decisionComment").value.trim() ||
+        (action === "APPROVED" ? "Verified against source evidence anchors." : action === "REJECTED" ? "Marked as false positive after engineering review." : "Value updated.");
+      f.decision = action;
+      const now = new Date().toISOString().replace("T", " ").slice(0, 16);
+      AUDIT_LOG.unshift({
+        time: now,
+        user: role,
+        findingId: f.id,
+        action,
+        note: overrideText ? `[Override: ${overrideText}] ${comment}` : comment
+      });
+      document.getElementById("decisionComment").value = "";
+      document.getElementById("modifyValueInput").value = "";
+      document.getElementById("modifyValueWrap").classList.add("hidden");
+      document.getElementById("submitModifyBtn").classList.add("hidden");
+      renderAll();
+      showToast(`${f.id} marked ${action} & recorded in Audit Trail`);
+    }
+
+    document.querySelectorAll(".decision-btn").forEach(btn => {
+      btn.addEventListener("click", () => recordDecision(btn.dataset.action));
+    });
+
+    document.getElementById("toggleModifyBtn").addEventListener("click", () => {
+      document.getElementById("modifyValueWrap").classList.toggle("hidden");
+      document.getElementById("submitModifyBtn").classList.toggle("hidden");
+    });
+
+    document.getElementById("submitModifyBtn").addEventListener("click", () => {
+      const val = document.getElementById("modifyValueInput").value.trim();
+      if (!val) {
+        showToast("Please enter an override / verified value first.");
+        return;
+      }
+      recordDecision("MODIFIED", val);
+    });
+
+    document.getElementById("simulateUploadBtn").addEventListener("click", () => {
+      const type = document.getElementById("uploadDocType").value;
+      const cond = document.getElementById("uploadCondition").value;
+      const p = getProj();
+      const id = "DOC-" + (p.documents.length + 10);
+      const doc = {
+        id,
+        name: `Uploaded_${type}_RevNext.pdf`,
+        type,
+        version: "v1.3 (New)",
+        pages: cond === "missing" ? 41 : 56,
+        gate: cond === "clean" ? "PASS" : cond === "lowdpi" ? "WARN" : "FAIL",
+        gateNote: cond === "clean" ? "Vector PDF • 300 DPI • Complete" : cond === "lowdpi" ? "Scanned at 145 DPI — OCR review required" : "Missing Pages 18–19 detected by Quality Gate",
+        ocr: cond === "clean" ? "99.2%" : cond === "lowdpi" ? "84.6%" : "N/A",
+        sha: Math.random().toString(16).slice(2, 8) + "..." + Math.random().toString(16).slice(2, 6)
+      };
+      p.documents.unshift(doc);
+      AUDIT_LOG.unshift({
+        time: new Date().toISOString().replace("T", " ").slice(0, 16),
+        user: document.getElementById("roleSelect").value,
+        findingId: id,
+        action: doc.gate === "FAIL" ? "REJECTED" : "INGESTED",
+        note: `Quality Gate ${doc.gate}: ${doc.name} (${doc.gateNote})`
+      });
+      renderAll();
+      showToast(`Quality Gate ${doc.gate}: ${doc.name}`);
+    });
+
+    document.getElementById("runPipelineTopBtn").addEventListener("click", () => {
+      const banner = document.getElementById("pipelineBanner");
+      const statusText = document.getElementById("pipelineStatusText");
+      const pctEl = document.getElementById("pipelinePct");
+      const steps = Array.from(document.querySelectorAll("#pipelineSteps > div"));
+      const msgs = [
+        "Stage 1: Running PyMuPDF, pdfplumber & PaddleOCR with bounding-box extraction...",
+        "Stage 2: Resolving hierarchical entities & normalising chainages/units to SI...",
+        "Stage 3: Executing Cross-Document Reconciliation (DPR ↔ Schedule ↔ Drawing ↔ BOQ)...",
+        "Stage 4: Evaluating IRC/MoRTH rules & deterministic BOQ arithmetic checks...",
+        "Stage 5: Applying Evidence Sufficiency Gate & building PostgreSQL Evidence Graph..."
+      ];
+      banner.classList.remove("hidden");
+      steps.forEach(s => { s.className = "p-2 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)]"; });
+      let i = 0;
+      const tick = () => {
+        if (i < steps.length) {
+          statusText.textContent = msgs[i];
+          pctEl.textContent = `${(i + 1) * 20}%`;
+          if (i > 0) steps[i - 1].className = "p-2 rounded border text-xs badge-ok font-medium";
+          steps[i].className = "p-2 rounded border text-xs badge-info font-semibold";
+          i++;
+          setTimeout(tick, 650);
+        } else {
+          steps[steps.length - 1].className = "p-2 rounded border text-xs badge-ok font-medium";
+          statusText.textContent = "Pipeline complete! All findings verified & linked in Evidence Graph.";
+          showToast("5-Stage Verification Pipeline finished successfully");
+          setTimeout(() => banner.classList.add("hidden"), 2200);
+        }
+      };
+      tick();
+    });
+
+    function downloadCsv() {
+      const p = getProj();
+      const headers = ["Finding_ID", "Entity", "Category", "Classification", "Confidence_Pct", "Decision", "Summary", "Left_Source", "Right_Source", "Rule_Applied"];
+      const rows = p.findings.map(f => [
+        f.id, f.entityLabel, f.category, f.classification, f.confidence, f.decision,
+        f.summary, `${f.leftDoc.title} (${f.leftDoc.meta})`, `${f.rightDoc.title} (${f.rightDoc.meta})`, f.norm.rule
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `DPR_Sentinel_v5_Audit_${currentProjectKey}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded traceable Audit CSV");
+    }
+
+    document.getElementById("exportCsvTopBtn").addEventListener("click", downloadCsv);
+    document.getElementById("exportCsvBtn2").addEventListener("click", downloadCsv);
+
+    document.getElementById("openPdfPreviewBtn").addEventListener("click", () => {
+      const p = getProj();
+      document.getElementById("pdfModalBody").innerHTML = `
+        <div class="p-3 rounded bg-[var(--background)] border border-[var(--border)] flex flex-wrap justify-between gap-2">
+          <div>
+            <div class="font-bold text-sm">${p.name}</div>
+            <div class="text-[var(--muted-foreground)]">${p.codePack} • ${p.morth} • ${p.revision} (${p.mode})</div>
+          </div>
+          <div class="font-mono text-right">
+            <div>Findings: ${p.findings.length}</div>
+            <div>Approved: ${p.findings.filter(f => f.decision === "APPROVED").length} | Pending: ${p.findings.filter(f => f.decision === "PENDING").length}</div>
+          </div>
+        </div>
+        <div class="space-y-2.5">
+          ${p.findings.map(f => `
+            <div class="p-3 rounded border border-[var(--border)] space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono font-bold">${f.id} — ${f.entityLabel}</span>
+                <span>${classBadgeHTML(f.classification)} ${decisionBadgeHTML(f.decision)}</span>
+              </div>
+              <div>${f.summary}</div>
+              <div class="text-[var(--muted-foreground)] font-mono">Source A: ${f.leftDoc.title} (${f.leftDoc.meta})</div>
+              <div class="text-[var(--muted-foreground)] font-mono">Source B: ${f.rightDoc.title} (${f.rightDoc.meta})</div>
+              <div class="text-[var(--muted-foreground)]">Rule: ${f.norm.rule} • Delta: ${f.norm.delta}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("pdfModal").classList.remove("hidden");
+    });
+
+    document.getElementById("closePdfModal").addEventListener("click", () => {
+      document.getElementById("pdfModal").classList.add("hidden");
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
