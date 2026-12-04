@@ -113,8 +113,35 @@ class AuditEvent(Base):
     project_id = Column(Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True)
     finding_code = Column(String(64), nullable=False)
     actor = Column(String(128), nullable=False)
-    action = Column(String(32), nullable=False)  # INGESTED | PIPELINE_RUN | APPROVED | REJECTED | MODIFIED
+    action = Column(String(32), nullable=False)  # INGESTED | PIPELINE_RUN | APPROVED | REJECTED | MODIFIED | EMAIL_SENT
     note = Column(Text, nullable=False)
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     project = relationship("Project", back_populates="audit_events")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    full_name = Column(String(128), nullable=False)
+    role = Column(String(32), default="VIEWER", nullable=False)  # ADMIN | LEAD_ENGINEER | REVIEWER | VIEWER
+    is_verified = Column(Boolean, default=True)
+    last_login_at = Column(DateTime(timezone=True), default=utcnow)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class OtpToken(Base):
+    __tablename__ = "otp_tokens"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), index=True, nullable=False)
+    requested_name = Column(String(128), nullable=True)
+    requested_role = Column(String(32), default="REVIEWER", nullable=False)
+    otp_hash = Column(String(64), nullable=False)
+    attempts = Column(Integer, default=0)
+    used = Column(Boolean, default=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+

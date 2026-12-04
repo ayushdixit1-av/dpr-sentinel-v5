@@ -2,7 +2,8 @@ import csv
 import io
 import os
 import re
-from typing import List, Optional
+from datetime import datetime, timedelta, timezone
+from typing import Optional
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,23 +12,34 @@ from openpyxl import Workbook
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from .auth import (
+    ROLE_LABELS,
+    VALID_ROLES,
+    build_audit_summary_email_html,
+    build_otp_email_html,
+    create_access_token,
+    format_actor,
+    generate_otp,
+    get_optional_user,
+    hash_otp,
+    require_roles,
+    send_brevo_email,
+    serialize_user,
+)
 from .db import Base, engine, get_db
-from .models import AuditEvent, BoqItem, Document, DocumentBlob, Finding, Project
+from .models import AuditEvent, BoqItem, Document, DocumentBlob, Finding, OtpToken, Project, User
 from .pipeline import extract_pdf_intelligence, run_project_pipeline
 from .sample_generator import generate_sample_nh44_pdfs
 
 app = FastAPI(
     title="DPR Sentinel v5.0 API",
-    version="5.0.0",
-    description="Engineering Document Intelligence, Cross-Document Reconciliation, IRC/MoRTH & BOQ Verification backed by Neon PostgreSQL.",
+    version="5.1.0",
+    description="Engineering Document Intelligence, Cross-Document Reconciliation, IRC/MoRTH & BOQ Verification with Brevo Email OTP + JWT RBAC.",
 )
 
-# CORS for GitHub Pages + localhost
-cors_env = os.getenv("CORS_ORIGINS", "*")
-allow_origins = [o.strip() for o in cors_env.split(",") if o.strip()] if cors_env != "*" else ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Public hackathon demo API (stateless JWT/RBAC ready)
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -40,6 +52,21 @@ def on_startup():
 
 
 # ==================== SCHEMAS ====================
+class OtpRequestPayload(BaseModel):
+    email: str
+    full_name: str = ""
+    role: str = "REVIEWER"  # ADMIN | LEAD_ENGINEER | REVIEWER | VIEWER
+
+
+class OtpVerifyPayload(BaseModel):
+    email: str
+    otp: str
+
+
+class RoleUpdatePayload(BaseModel):
+    role: str
+
+
 class ProjectCreate(BaseModel):
     name: str
     code_pack: str = "IRC:SP:84-2019"
@@ -50,9 +77,12 @@ class ProjectCreate(BaseModel):
 
 class DecisionRequest(BaseModel):
     action: str  # APPROVED | REJECTED | MODIFIED
-    actor: str = "Lead Engineer (NHAI PIU)"
     comment: str = ""
     override_value: Optional[str] = None
+
+
+class EmailSummaryRequest(BaseModel):
+    recipient_email: str
 
 
 # ==================== SERIALIZERS ====================
@@ -156,13 +186,189 @@ def serialize_project_detail(db: Session, project: Project) -> dict:
     }
 
 
-# ==================== ENDPOINTS ====================
+# ==================== HEALTH ====================
 @app.get("/api/health")
 def health(db: Session = Depends(get_db)):
-    count = db.query(Project).count()
-    return {"status": "ok", "service": "DPR Sentinel v5.0", "database": "connected", "projects": count}
+    brevo_configured = bool((os.getenv("BREVO_API_KEY") or "").strip() and (os.getenv("BREVO_SENDER_EMAIL") or "").strip())
+    return {
+        "status": "ok",
+        "service": "DPR Sentinel v5.0",
+        "database": "connected",
+        "brevoConfigured": brevo_configured,
+        "projects": db.query(Project).count(),
+        "users": db.query(User).count(),
+    }
 
 
+# ==================== BREVO EMAIL OTP AUTH & JWT ====================
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+@app.post("/api/auth/request-otp")
+async def request_email_otp(payload: OtpRequestPayload, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+
+    role = payload.role.strip().upper()
+    if role not in VALID_ROLES:
+        raise HTTPException(status_code=400, detail=f"Invalid role. Choose from: {', '.join(sorted(VALID_ROLES))}")
+
+    display_name = payload.full_name.strip() or email.split("@")[0].replace(".", " ").title()
+    otp = generate_otp()
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
+
+    # Invalidate older unused OTPs for this email
+    db.query(OtpToken).filter(OtpToken.email == email, OtpToken.used == False).update({"used": True})
+    db.add(OtpToken(
+        email=email,
+        requested_name=display_name,
+        requested_role=role,
+        otp_hash=hash_otp(email, otp),
+        attempts=0,
+        used=False,
+        expires_at=expires_at,
+    ))
+    db.commit()
+
+    html = build_otp_email_html(otp=otp, role=role, recipient_name=display_name)
+    delivery = await send_brevo_email(
+        to_email=email,
+        to_name=display_name,
+        subject=f"DPR Sentinel v5.0 — Your Sign-In Code ({otp})",
+        html_content=html,
+    )
+
+    if delivery.get("sent"):
+        return {
+            "status": "sent",
+            "provider": "brevo",
+            "email": email,
+            "role": role,
+            "roleLabel": ROLE_LABELS[role],
+            "expiresInMinutes": 10,
+            "message": f"6-digit verification code sent to {email} via Brevo.",
+        }
+
+    # Graceful sandbox response only when BREVO_API_KEY / BREVO_SENDER_EMAIL are not configured yet
+    return {
+        "status": "sandbox",
+        "provider": "brevo_unconfigured",
+        "email": email,
+        "role": role,
+        "roleLabel": ROLE_LABELS[role],
+        "sandboxOtp": otp,
+        "expiresInMinutes": 10,
+        "message": "Brevo API key not set in Render yet — use the sandbox OTP below, or add BREVO_API_KEY + BREVO_SENDER_EMAIL in Render for real inbox delivery.",
+    }
+
+
+@app.post("/api/auth/verify-otp")
+def verify_email_otp(payload: OtpVerifyPayload, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    otp = payload.otp.strip()
+    if len(otp) != 6 or not otp.isdigit():
+        raise HTTPException(status_code=400, detail="Enter the 6-digit numeric verification code.")
+
+    token_row = (
+        db.query(OtpToken)
+        .filter(OtpToken.email == email, OtpToken.used == False)
+        .order_by(OtpToken.id.desc())
+        .first()
+    )
+    if not token_row:
+        raise HTTPException(status_code=400, detail="No active OTP found for this email. Request a new code.")
+
+    now = datetime.now(timezone.utc)
+    exp = token_row.expires_at
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if now > exp:
+        token_row.used = True
+        db.commit()
+        raise HTTPException(status_code=400, detail="OTP has expired. Please request a fresh code.")
+
+    if token_row.attempts >= 5:
+        token_row.used = True
+        db.commit()
+        raise HTTPException(status_code=429, detail="Too many failed attempts. Please request a new code.")
+
+    if token_row.otp_hash != hash_otp(email, otp):
+        token_row.attempts += 1
+        db.commit()
+        raise HTTPException(status_code=401, detail="Invalid 6-digit code. Please check your email and retry.")
+
+    token_row.used = True
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        user = User(
+            email=email,
+            full_name=token_row.requested_name or email.split("@")[0].title(),
+            role=token_row.requested_role,
+            is_verified=True,
+            last_login_at=now,
+        )
+        db.add(user)
+    else:
+        if token_row.requested_name:
+            user.full_name = token_row.requested_name
+        # Allow switching role via email OTP verification during hackathon/testing
+        user.role = token_row.requested_role
+        user.is_verified = True
+        user.last_login_at = now
+
+    db.commit()
+    db.refresh(user)
+
+    access_token = create_access_token(user)
+    return {
+        "accessToken": access_token,
+        "tokenType": "bearer",
+        "user": serialize_user(user),
+    }
+
+
+@app.get("/api/auth/me")
+def get_me(user: Optional[User] = Depends(get_optional_user)):
+    if not user:
+        return {"authenticated": False, "user": None}
+    return {"authenticated": True, "user": serialize_user(user)}
+
+
+# ==================== ADMIN RBAC MANAGEMENT (ADMIN ONLY) ====================
+@app.get("/api/admin/users")
+def list_users(
+    admin: User = Depends(require_roles({"ADMIN"})),
+    db: Session = Depends(get_db),
+):
+    users = db.query(User).order_by(User.id.desc()).all()
+    return [serialize_user(u) for u in users]
+
+
+@app.patch("/api/admin/users/{user_id}/role")
+def update_user_role(
+    user_id: int,
+    payload: RoleUpdatePayload,
+    admin: User = Depends(require_roles({"ADMIN"})),
+    db: Session = Depends(get_db),
+):
+    new_role = payload.role.strip().upper()
+    if new_role not in VALID_ROLES:
+        raise HTTPException(status_code=400, detail=f"Invalid role: {new_role}")
+    target = db.query(User).filter(User.id == user_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="User not found.")
+    old_role = target.role
+    target.role = new_role
+    db.commit()
+    db.refresh(target)
+    return {
+        "message": f"Updated {target.email} role from {old_role} to {new_role}.",
+        "user": serialize_user(target),
+    }
+
+
+# ==================== PROJECTS ====================
 @app.get("/api/projects")
 def list_projects(db: Session = Depends(get_db)):
     projects = db.query(Project).order_by(Project.id.desc()).all()
@@ -182,7 +388,11 @@ def list_projects(db: Session = Depends(get_db)):
 
 
 @app.post("/api/projects")
-def create_project(payload: ProjectCreate, db: Session = Depends(get_db)):
+def create_project(
+    payload: ProjectCreate,
+    user: User = Depends(require_roles({"ADMIN", "LEAD_ENGINEER"})),
+    db: Session = Depends(get_db),
+):
     base_slug = re.sub(r"[^a-z0-9]+", "-", payload.name.lower()).strip("-")[:50] or "project"
     slug = base_slug
     idx = 1
@@ -204,7 +414,7 @@ def create_project(payload: ProjectCreate, db: Session = Depends(get_db)):
     db.add(AuditEvent(
         project_id=proj.id,
         finding_code="PROJECT",
-        actor="Lead Engineer (NHAI PIU)",
+        actor=format_actor(user),
         action="INGESTED",
         note=f"Created project '{proj.name}' ({proj.code_pack}, {proj.mode}).",
     ))
@@ -213,12 +423,38 @@ def create_project(payload: ProjectCreate, db: Session = Depends(get_db)):
     return serialize_project_detail(db, proj)
 
 
+@app.delete("/api/projects/{project_id}")
+def delete_project(
+    project_id: int,
+    admin: User = Depends(require_roles({"ADMIN"})),
+    db: Session = Depends(get_db),
+):
+    proj = db.query(Project).filter(Project.id == project_id).first()
+    if not proj:
+        raise HTTPException(status_code=404, detail="Project not found")
+    name = proj.name
+    db.delete(proj)
+    db.commit()
+    return {"deleted": True, "name": name}
+
+
 @app.post("/api/projects/seed-sample")
-def seed_sample_project(force_reset: bool = False, db: Session = Depends(get_db)):
-    """Creates (or resets) a real NH-44 sample project with 5 real generated PDFs stored in Neon and verified by the real 5-stage pipeline."""
+def seed_sample_project(
+    force_reset: bool = False,
+    user: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+):
     existing = db.query(Project).filter(Project.slug == "nh44-sample-package").first()
     if existing and not force_reset:
         return serialize_project_detail(db, existing)
+
+    if force_reset:
+        if not user or user.role not in {"ADMIN", "LEAD_ENGINEER", "REVIEWER"}:
+            raise HTTPException(
+                status_code=403,
+                detail="RBAC Forbidden: Sign in as Admin, Lead Engineer, or DPR Reviewer to reset sample project data.",
+            )
+
     if existing and force_reset:
         db.delete(existing)
         db.commit()
@@ -260,16 +496,17 @@ def seed_sample_project(force_reset: bool = False, db: Session = Depends(get_db)
             data=pdf_bytes,
         ))
 
+    actor = format_actor(user) if user else "DPR Sentinel Sample Seeder"
     db.add(AuditEvent(
         project_id=proj.id,
         finding_code="SAMPLE-R1",
-        actor="DPR Sentinel Sample Seeder",
+        actor=actor,
         action="INGESTED",
         note="Generated 5 real NHAI sample PDFs (DPR, Schedule B, GAD Drawings, BOQ, Schedule C) and persisted blobs in Neon PostgreSQL.",
     ))
     db.commit()
 
-    run_project_pipeline(db, proj, actor="DPR Sentinel Pipeline (Neon Live)")
+    run_project_pipeline(db, proj, actor=actor)
     db.refresh(proj)
     return serialize_project_detail(db, proj)
 
@@ -282,13 +519,14 @@ def get_project_detail(project_id: int, db: Session = Depends(get_db)):
     return serialize_project_detail(db, proj)
 
 
+# ==================== DOCUMENTS & PIPELINE (ADMIN / LEAD / REVIEWER) ====================
 @app.post("/api/projects/{project_id}/documents")
 async def upload_document(
     project_id: int,
     doc_type: str = Form(...),
     version: str = Form("v1.0"),
-    actor: str = Form("Lead Engineer (NHAI PIU)"),
     file: UploadFile = File(...),
+    user: User = Depends(require_roles({"ADMIN", "LEAD_ENGINEER", "REVIEWER"})),
     db: Session = Depends(get_db),
 ):
     proj = db.query(Project).filter(Project.id == project_id).first()
@@ -301,6 +539,7 @@ async def upload_document(
     if len(pdf_bytes) > 25 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="PDF exceeds 25 MB upload limit.")
 
+    actor = format_actor(user)
     intel = extract_pdf_intelligence(pdf_bytes, file.filename, doc_type.upper())
     doc_count = db.query(Document).filter(Document.project_id == proj.id).count()
     doc_row = Document(
@@ -333,7 +572,6 @@ async def upload_document(
     ))
     db.commit()
 
-    # Automatically re-run deterministic pipeline upon new document upload
     if intel["quality_gate"] != "FAIL":
         run_project_pipeline(db, proj, actor=actor)
 
@@ -342,11 +580,15 @@ async def upload_document(
 
 
 @app.post("/api/projects/{project_id}/run")
-def trigger_pipeline(project_id: int, actor: str = "Lead Engineer (NHAI PIU)", db: Session = Depends(get_db)):
+def trigger_pipeline(
+    project_id: int,
+    user: User = Depends(require_roles({"ADMIN", "LEAD_ENGINEER", "REVIEWER"})),
+    db: Session = Depends(get_db),
+):
     proj = db.query(Project).filter(Project.id == project_id).first()
     if not proj:
         raise HTTPException(status_code=404, detail="Project not found")
-    summary = run_project_pipeline(db, proj, actor=actor)
+    summary = run_project_pipeline(db, proj, actor=format_actor(user))
     db.refresh(proj)
     return {"summary": summary, "project": serialize_project_detail(db, proj)}
 
@@ -363,10 +605,14 @@ def get_document_pdf(document_id: int, db: Session = Depends(get_db)):
     )
 
 
+# ==================== ENGINEER SIGN-OFF (ADMIN / LEAD / REVIEWER) ====================
 @app.post("/api/findings/{finding_db_id}/decision")
-def decide_finding(finding_db_id: int, payload: DecisionRequest, db: Session = Depends(get_db)):
-    if "read-only" in payload.actor.lower():
-        raise HTTPException(status_code=403, detail="RBAC: Read-Only role cannot sign off findings.")
+def decide_finding(
+    finding_db_id: int,
+    payload: DecisionRequest,
+    user: User = Depends(require_roles({"ADMIN", "LEAD_ENGINEER", "REVIEWER"})),
+    db: Session = Depends(get_db),
+):
     finding = db.query(Finding).filter(Finding.id == finding_db_id).first()
     if not finding:
         raise HTTPException(status_code=404, detail="Finding not found")
@@ -386,7 +632,7 @@ def decide_finding(finding_db_id: int, payload: DecisionRequest, db: Session = D
     db.add(AuditEvent(
         project_id=finding.project_id,
         finding_code=finding.code,
-        actor=payload.actor,
+        actor=format_actor(user),
         action=action,
         note=note,
     ))
@@ -395,6 +641,51 @@ def decide_finding(finding_db_id: int, payload: DecisionRequest, db: Session = D
     return serialize_project_detail(db, proj)
 
 
+# ==================== BREVO EMAIL AUDIT REPORT (ADMIN / LEAD ENGINEER) ====================
+@app.post("/api/projects/{project_id}/email-summary")
+async def email_project_summary(
+    project_id: int,
+    payload: EmailSummaryRequest,
+    user: User = Depends(require_roles({"ADMIN", "LEAD_ENGINEER"})),
+    db: Session = Depends(get_db),
+):
+    recipient = payload.recipient_email.strip().lower()
+    if not EMAIL_RE.match(recipient):
+        raise HTTPException(status_code=400, detail="Enter a valid recipient email address.")
+
+    proj = db.query(Project).filter(Project.id == project_id).first()
+    if not proj:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    detail = serialize_project_detail(db, proj)
+    actor = format_actor(user)
+    html = build_audit_summary_email_html(
+        project_name=proj.name,
+        code_pack=f"{proj.code_pack} · {proj.morth_rev}",
+        findings=detail["findings"],
+        sender_actor=actor,
+    )
+    delivery = await send_brevo_email(
+        to_email=recipient,
+        to_name=recipient.split("@")[0],
+        subject=f"DPR Sentinel v5.0 Verification Brief — {proj.name}",
+        html_content=html,
+    )
+    if not delivery.get("sent"):
+        raise HTTPException(status_code=400, detail=str(delivery.get("reason")))
+
+    db.add(AuditEvent(
+        project_id=proj.id,
+        finding_code="EMAIL",
+        actor=actor,
+        action="EMAIL_SENT",
+        note=f"Sent traceable verification brief ({len(detail['findings'])} findings) via Brevo to {recipient}.",
+    ))
+    db.commit()
+    return {"sent": True, "recipient": recipient, "messageId": delivery.get("messageId")}
+
+
+# ==================== EXPORTS ====================
 @app.get("/api/projects/{project_id}/export.csv")
 def export_csv(project_id: int, db: Session = Depends(get_db)):
     proj = db.query(Project).filter(Project.id == project_id).first()

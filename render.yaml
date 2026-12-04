@@ -14,5 +14,13 @@ services:
         sync: false
       - key: DATABASE_URL_POOLED
         sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: "DPR Sentinel v5.0"
       - key: CORS_ORIGINS
         value: "https://ayushdixit1-av.github.io"
