@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -21,6 +22,9 @@
         }
       }
     };
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
   </script>
   <style>
     :root {
@@ -93,7 +97,7 @@
       background: var(--surface);
       border-radius: 12px;
       box-shadow: var(--shadow-card);
-      transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease, background 160ms ease;
+      transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease;
     }
     .card-interactive:hover {
       transform: translateY(-1px);
@@ -103,7 +107,6 @@
     .hairline { border-color: var(--border); }
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* Minimalist Status Pills */
     .pill {
       display: inline-flex;
       align-items: center;
@@ -127,7 +130,6 @@
     .pill-info { background: var(--accent-soft); color: var(--accent); }
     .pill-muted { background: var(--surface-subtle); color: var(--fg-muted); }
 
-    /* Form Controls */
     .input-clean {
       background: var(--surface);
       color: var(--fg);
@@ -141,7 +143,6 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    /* Buttons */
     .btn-primary {
       background: var(--cta-bg);
       color: var(--cta-fg);
@@ -158,14 +159,13 @@
       border: 1px solid var(--border-strong);
       border-radius: 8px;
       font-weight: 500;
-      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+      transition: background 140ms ease, color 140ms ease;
     }
     .btn-ghost:hover {
       background: var(--surface-subtle);
       color: var(--fg);
     }
 
-    /* Navigation Item */
     .nav-item {
       position: relative;
       display: flex;
@@ -179,15 +179,8 @@
       transition: background 140ms ease, color 140ms ease;
       white-space: nowrap;
     }
-    .nav-item:hover {
-      background: var(--surface-subtle);
-      color: var(--fg);
-    }
-    .nav-item.active {
-      background: var(--surface-subtle);
-      color: var(--fg);
-      font-weight: 600;
-    }
+    .nav-item:hover { background: var(--surface-subtle); color: var(--fg); }
+    .nav-item.active { background: var(--surface-subtle); color: var(--fg); font-weight: 600; }
     .nav-item.active::before {
       content: "";
       position: absolute;
@@ -199,7 +192,6 @@
       background: var(--accent);
     }
 
-    /* Annotated Bounding Boxes (Figma / Linear Precision Style) */
     .doc-sheet {
       background: var(--surface);
       border: 1px solid var(--border-strong);
@@ -210,22 +202,33 @@
       position: relative;
       border-radius: 8px;
       padding: 12px 14px;
-      transition: box-shadow 180ms ease;
     }
-    .bbox-err {
-      background: var(--err-soft);
-      border: 1.5px solid var(--err);
+    .bbox-err { background: var(--err-soft); border: 1.5px solid var(--err); }
+    .bbox-primary { background: var(--accent-soft); border: 1.5px solid var(--accent); }
+    .bbox-warn { background: var(--warn-soft); border: 1.5px solid var(--warn); }
+
+    /* Live PDF.js overlay box */
+    .pdf-bbox-overlay {
+      position: absolute;
+      border-radius: 4px;
+      pointer-events: none;
     }
-    .bbox-primary {
-      background: var(--accent-soft);
-      border: 1.5px solid var(--accent);
+    .pdf-bbox-err {
+      border: 2px solid #dc2626;
+      background: rgba(220, 38, 38, 0.16);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
     }
-    .bbox-warn {
-      background: var(--warn-soft);
-      border: 1.5px solid var(--warn);
+    .pdf-bbox-primary {
+      border: 2px solid #2563eb;
+      background: rgba(37, 99, 235, 0.15);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .pdf-bbox-warn {
+      border: 2px solid #d97706;
+      background: rgba(217, 119, 6, 0.18);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
     }
 
-    /* Subtle Fade Animation */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
@@ -238,7 +241,6 @@
     }
     .pulse-dot { animation: pulseDot 1.3s ease-in-out infinite; }
 
-    /* Custom Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
@@ -254,7 +256,7 @@
   <div class="flex flex-col lg:flex-row min-h-screen">
 
     <!-- ==================== SIDEBAR ==================== -->
-    <aside class="w-full lg:w-[252px] shrink-0 bg-[var(--surface)] border-b lg:border-b-0 lg:border-r hairline flex flex-col">
+    <aside class="w-full lg:w-[258px] shrink-0 bg-[var(--surface)] border-b lg:border-b-0 lg:border-r hairline flex flex-col">
       <!-- Brand -->
       <div class="px-4 h-14 border-b hairline flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -264,24 +266,29 @@
               <path d="M9 12l2 2 4-4"/>
             </svg>
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="font-semibold text-[13.5px] tracking-tight truncate">DPR Sentinel</span>
-              <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">v5.0</span>
-            </div>
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="font-semibold text-[13.5px] tracking-tight truncate">DPR Sentinel</span>
+            <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">v5.0</span>
           </div>
         </div>
-        <span class="text-[10.5px] font-mono text-[var(--fg-muted)] hidden sm:inline">NHAI 8.0</span>
+        <button id="openApiModalBtn" title="Backend Connection Settings" class="pill pill-muted font-mono text-[10.5px] cursor-pointer hover:opacity-80">
+          <span id="connDot" class="pill-dot" style="background:var(--warn)"></span>
+          <span id="connLabel">Demo</span>
+        </button>
       </div>
 
-      <!-- Project Switcher -->
-      <div class="p-3.5 border-b hairline space-y-2">
-        <label for="projectSelect" class="block text-[11px] font-medium uppercase tracking-wider text-[var(--fg-muted)]">Project Package</label>
-        <select id="projectSelect" class="input-clean w-full text-xs px-2.5 py-2 font-medium cursor-pointer">
-          <option value="nh44">NH-44 4-Laning Pkg III · Rev R1</option>
-          <option value="nh27">NH-27 6-Lane Bypass · Rev R0</option>
-        </select>
-        <div id="projectMetaBadges" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+      <!-- Project Switcher + Sample Data Option -->
+      <div class="p-3.5 border-b hairline space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="projectSelect" class="text-[11px] font-medium uppercase tracking-wider text-[var(--fg-muted)]">Project Package</label>
+          <button id="openNewProjectBtn" class="text-[11px] font-medium text-[var(--accent)] hover:underline">+ New</button>
+        </div>
+        <select id="projectSelect" class="input-clean w-full text-xs px-2.5 py-2 font-medium cursor-pointer"></select>
+        <div id="projectMetaBadges" class="flex flex-wrap gap-1.5"></div>
+        <button id="loadSampleBtn" class="btn-ghost w-full py-1.5 px-2.5 text-[11.5px] flex items-center justify-center gap-1.5">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>Load Sample NHAI Data</span>
+        </button>
       </div>
 
       <!-- Navigation -->
@@ -319,8 +326,8 @@
       <div class="p-3.5 border-t hairline hidden lg:block space-y-2">
         <div class="flex items-center justify-between text-[11px]">
           <span class="text-[var(--fg-muted)] font-medium">Session · JWT RBAC</span>
-          <span class="inline-flex items-center gap-1.5 text-[var(--ok)] font-mono">
-            <span class="w-1.5 h-1.5 rounded-full" style="background:var(--ok)"></span>Live
+          <span id="dbStatusBadge" class="inline-flex items-center gap-1.5 text-[var(--fg-muted)] font-mono">
+            <span class="w-1.5 h-1.5 rounded-full" style="background:var(--warn)"></span>Local
           </span>
         </div>
         <select id="roleSelect" class="input-clean w-full text-xs px-2.5 py-1.5 cursor-pointer">
@@ -333,7 +340,6 @@
 
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="flex-1 min-w-0 flex flex-col">
-      <!-- Sticky Glass Header -->
       <header class="sticky top-0 z-30 h-14 px-6 border-b hairline flex items-center justify-between gap-4 backdrop-blur-md" style="background:var(--glass);">
         <div class="min-w-0 flex items-center gap-2.5">
           <h1 id="pageTitle" class="text-[14.5px] font-semibold tracking-tight truncate">Overview</h1>
@@ -348,7 +354,7 @@
           </button>
           <button id="exportCsvTopBtn" class="btn-ghost h-8 px-3 text-xs inline-flex items-center gap-1.5">
             <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span class="hidden sm:inline">Export CSV</span>
+            <span class="hidden sm:inline">Export</span>
           </button>
           <button id="runPipelineTopBtn" class="btn-primary h-8 px-3.5 text-xs inline-flex items-center gap-1.5">
             <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
@@ -363,7 +369,7 @@
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-xs font-medium">
               <span class="w-2 h-2 rounded-full pulse-dot" style="background:var(--accent)"></span>
-              <span id="pipelineStatusText">Initializing Celery worker...</span>
+              <span id="pipelineStatusText">Running verification pipeline...</span>
             </div>
             <span id="pipelinePct" class="text-xs font-mono tabular text-[var(--fg-muted)]">0%</span>
           </div>
@@ -380,21 +386,18 @@
         </div>
       </div>
 
-      <!-- Floating Toast -->
+      <!-- Toast -->
       <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] text-xs font-medium flex items-center gap-2.5" style="box-shadow:var(--shadow-float);">
         <span class="w-2 h-2 rounded-full" style="background:var(--ok)"></span>
         <span id="toastMsg">Saved</span>
       </div>
 
-      <!-- Workspace Canvas -->
       <div class="p-6 flex-1 max-w-[1380px] w-full mx-auto space-y-6">
 
         <!-- ==================== TAB 1: OVERVIEW ==================== -->
         <section id="tab-overview" class="tab-panel panel-enter space-y-6">
-          <!-- KPI Row -->
           <div class="grid grid-cols-2 xl:grid-cols-4 gap-4" id="kpiCards"></div>
 
-          <!-- Quality Gate & Ingestion -->
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
             <div class="xl:col-span-2 card overflow-hidden">
               <div class="px-5 py-4 border-b hairline flex flex-wrap items-center justify-between gap-2">
@@ -402,7 +405,7 @@
                   <h2 class="text-[13.5px] font-semibold tracking-tight">Document Quality Gate</h2>
                   <p class="text-xs text-[var(--fg-muted)] mt-0.5">PDF integrity, scan DPI check, missing-page detection, and immutable SHA-256 versioning</p>
                 </div>
-                <span class="font-mono text-[11px] text-[var(--fg-muted)] bg-[var(--surface-subtle)] px-2.5 py-1 rounded-md">PyMuPDF · pdfplumber · PaddleOCR</span>
+                <span class="font-mono text-[11px] text-[var(--fg-muted)] bg-[var(--surface-subtle)] px-2.5 py-1 rounded-md">PyMuPDF · pdfplumber · Neon DB</span>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left">
@@ -421,25 +424,33 @@
               </div>
             </div>
 
-            <!-- Upload Simulator -->
-            <div class="card p-5 flex flex-col justify-between gap-5">
-              <div class="space-y-4">
+            <!-- Real PDF Upload + Simulated Fallback -->
+            <div class="card p-5 flex flex-col justify-between gap-4">
+              <div class="space-y-3.5">
                 <div>
-                  <h2 class="text-[13.5px] font-semibold tracking-tight">Ingest Revision</h2>
-                  <p class="text-xs text-[var(--fg-muted)] mt-0.5">Simulate Stage 1 upload and watch the Quality Gate classify document health.</p>
+                  <h2 class="text-[13.5px] font-semibold tracking-tight">Upload Project PDF</h2>
+                  <p id="uploadCardSub" class="text-xs text-[var(--fg-muted)] mt-0.5">Upload a real DPR, Schedule, Drawing, or BOQ PDF to run Stage 1–5 verification.</p>
                 </div>
                 <div class="space-y-3">
-                  <div class="space-y-1.5">
+                  <div class="space-y-1">
                     <label class="block text-[11px] font-medium text-[var(--fg-muted)]">Document Category</label>
                     <select id="uploadDocType" class="input-clean w-full text-xs px-3 py-2 cursor-pointer">
-                      <option value="SCHEDULE">Technical Schedule (Schedule B)</option>
-                      <option value="DRAWING">Engineering Drawing (Plan / TCS)</option>
-                      <option value="BOQ">Bill of Quantities (BOQ PDF)</option>
                       <option value="DPR">Main DPR Report (Volume I)</option>
+                      <option value="SCHEDULE">Technical Schedule (Schedule B/C)</option>
+                      <option value="DRAWING">Engineering Drawing (Plan / TCS / GAD)</option>
+                      <option value="BOQ">Bill of Quantities (BOQ PDF)</option>
                     </select>
                   </div>
-                  <div class="space-y-1.5">
-                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">Simulated Input Profile</label>
+
+                  <!-- Live Real File Picker -->
+                  <div id="liveUploadBox" class="space-y-1.5">
+                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">PDF File (max 25 MB)</label>
+                    <input id="pdfFileInput" type="file" accept=".pdf" class="input-clean w-full text-xs p-2 cursor-pointer" />
+                  </div>
+
+                  <!-- Offline Simulation Profile (shown only if no file chosen in demo mode) -->
+                  <div id="demoUploadBox" class="space-y-1 hidden">
+                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">Demo Quality Profile (Offline Mode)</label>
                     <select id="uploadCondition" class="input-clean w-full text-xs px-3 py-2 cursor-pointer">
                       <option value="clean">Clean Vector PDF · 300 DPI · Complete</option>
                       <option value="lowdpi">Scanned Drawing · 145 DPI (Warning)</option>
@@ -448,8 +459,8 @@
                   </div>
                 </div>
               </div>
-              <button id="simulateUploadBtn" class="btn-primary w-full py-2.5 px-4 text-xs">
-                Run Quality Gate Check
+              <button id="uploadDocBtn" class="btn-primary w-full py-2.5 px-4 text-xs">
+                Upload &amp; Verify Document
               </button>
             </div>
           </div>
@@ -518,9 +529,8 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 3: EVIDENCE VIEWER ==================== -->
+        <!-- ==================== TAB 3: EVIDENCE VIEWER (REAL PDF.js + FALLBACK) ==================== -->
         <section id="tab-evidence" class="tab-panel panel-enter hidden space-y-5">
-          <!-- Inspector Bar -->
           <div class="card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 flex-wrap min-w-0">
               <select id="evidenceFindingSelect" class="input-clean text-xs px-3 py-1.5 font-medium max-w-md cursor-pointer"></select>
@@ -533,7 +543,6 @@
             </div>
           </div>
 
-          <!-- Dual Split-Screen Document Inspector -->
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
             <div class="card overflow-hidden flex flex-col">
               <div class="px-4 py-3 border-b hairline flex items-center justify-between gap-3">
@@ -546,7 +555,7 @@
                 </div>
                 <span id="leftDocConf" class="pill pill-ok font-mono shrink-0">99.1%</span>
               </div>
-              <div id="leftDocCanvas" class="p-5 bg-[var(--bg)] flex-1"></div>
+              <div id="leftDocCanvas" class="p-4 bg-[var(--bg)] flex-1"></div>
             </div>
 
             <div class="card overflow-hidden flex flex-col">
@@ -560,19 +569,16 @@
                 </div>
                 <span id="rightDocConf" class="pill pill-info font-mono shrink-0">98.8%</span>
               </div>
-              <div id="rightDocCanvas" class="p-5 bg-[var(--bg)] flex-1"></div>
+              <div id="rightDocCanvas" class="p-4 bg-[var(--bg)] flex-1"></div>
             </div>
           </div>
 
-          <!-- Lower 3-Column Evidence Deck -->
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
-            <!-- Normalisation -->
             <div class="card p-5 space-y-3.5">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Normalisation &amp; Deterministic Rule</h3>
               <div id="evNormDetails" class="space-y-3 text-xs"></div>
             </div>
 
-            <!-- Live Evidence Graph -->
             <div class="card p-5 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Evidence Graph</h3>
@@ -581,12 +587,11 @@
               <div id="evidenceGraphContainer" class="w-full overflow-x-auto pt-1"></div>
             </div>
 
-            <!-- Engineer Decision -->
             <div class="card p-5 flex flex-col justify-between gap-4">
               <div class="space-y-3">
                 <div>
                   <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Engineer Sign-Off</h3>
-                  <p class="text-xs text-[var(--fg-muted)] mt-1">Recorded immutably with role, timestamp, and linked evidence anchors.</p>
+                  <p class="text-xs text-[var(--fg-muted)] mt-1">Persisted immutably to Neon PostgreSQL with role, timestamp, and evidence anchors.</p>
                 </div>
                 <textarea id="decisionComment" rows="3" placeholder="Add verification rationale or instruction to DPR consultant..." class="input-clean w-full text-xs p-3 resize-none"></textarea>
                 <div id="modifyValueWrap" class="hidden space-y-1.5">
@@ -658,7 +663,7 @@
             <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-[13.5px] font-semibold tracking-tight">Immutable Audit Trail</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Append-only decision log updated live from the Evidence Viewer</p>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Append-only decision log persisted in Neon PostgreSQL</p>
               </div>
               <span id="auditCountBadge" class="pill pill-muted font-mono tabular">0 events</span>
             </div>
@@ -705,12 +710,13 @@
             </div>
             <div class="card p-5 flex flex-col justify-between gap-5">
               <div class="space-y-1.5">
-                <h3 class="text-[13.5px] font-semibold tracking-tight">Reconciliation &amp; BOQ Spreadsheet</h3>
-                <p class="text-xs text-[var(--fg-muted)] leading-relaxed">Structured CSV / Excel-compatible export with normalised values, confidence scores, source anchors, and live engineer review states.</p>
+                <h3 class="text-[13.5px] font-semibold tracking-tight">Reconciliation &amp; BOQ Export (Excel / CSV)</h3>
+                <p class="text-xs text-[var(--fg-muted)] leading-relaxed">Downloads a multi-sheet Excel workbook (live backend) or structured CSV with normalised values, confidence scores, and review decisions.</p>
               </div>
-              <button id="exportCsvBtn2" class="btn-ghost py-2.5 px-4 text-xs self-start">
-                Download Audit CSV
-              </button>
+              <div class="flex flex-wrap gap-2">
+                <button id="exportXlsxBtn" class="btn-primary py-2.5 px-4 text-xs">Download Excel (.xlsx)</button>
+                <button id="exportCsvBtn2" class="btn-ghost py-2.5 px-4 text-xs">Download CSV</button>
+              </div>
             </div>
           </div>
         </section>
@@ -719,8 +725,67 @@
     </main>
   </div>
 
+  <!-- Backend Connection Settings Modal -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div class="card max-w-md w-full p-5 space-y-4" style="box-shadow:var(--shadow-float);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Render Backend + Neon DB Connection</h3>
+        <button id="closeApiModal" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]">✕</button>
+      </div>
+      <p class="text-xs text-[var(--fg-muted)] leading-relaxed">
+        Paste your deployed Render backend URL (e.g. <code class="font-mono">https://dpr-sentinel-v5-api.onrender.com</code>) or <code class="font-mono">http://localhost:8000</code> for local testing.
+      </p>
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-medium text-[var(--fg-muted)]">Backend API Base URL</label>
+        <input id="apiUrlInput" type="url" placeholder="https://dpr-sentinel-v5-api.onrender.com" class="input-clean w-full text-xs px-3 py-2 font-mono" />
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="useOfflineModeBtn" class="btn-ghost px-3 py-1.5 text-xs">Use Offline Demo</button>
+        <button id="saveApiUrlBtn" class="btn-primary px-4 py-1.5 text-xs">Connect Live API</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Project Modal -->
+  <div id="newProjectModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div class="card max-w-md w-full p-5 space-y-4" style="box-shadow:var(--shadow-float);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-semibold">Create New Highway Project</h3>
+        <button id="closeNewProjModal" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div class="space-y-1">
+          <label class="text-[11px] font-medium text-[var(--fg-muted)]">Project Name</label>
+          <input id="newProjName" type="text" placeholder="NH-19 6-Laning Package IV (Km 0+000 to Km 38+400)" class="input-clean w-full text-xs px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="space-y-1">
+            <label class="text-[11px] font-medium text-[var(--fg-muted)]">IRC Standard</label>
+            <select id="newProjCode" class="input-clean w-full text-xs px-2.5 py-2">
+              <option value="IRC:SP:84-2019">IRC:SP:84-2019 (4-Lane)</option>
+              <option value="IRC:SP:87-2019">IRC:SP:87-2019 (6-Lane)</option>
+              <option value="IRC:SP:73-2018">IRC:SP:73-2018 (2-Lane)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[11px] font-medium text-[var(--fg-muted)]">Contract Mode</label>
+            <select id="newProjMode" class="input-clean w-full text-xs px-2.5 py-2">
+              <option value="EPC">EPC</option>
+              <option value="HAM">HAM</option>
+              <option value="BOT">BOT (Toll)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="cancelNewProjBtn" class="btn-ghost px-3 py-1.5 text-xs">Cancel</button>
+        <button id="createProjSubmitBtn" class="btn-primary px-4 py-1.5 text-xs">Create in Neon DB</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Printable PDF Modal -->
-  <div id="pdfModal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="pdfModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
     <div class="card max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden" style="box-shadow:var(--shadow-float);">
       <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-3">
         <div>
@@ -737,11 +802,10 @@
   </div>
 
   <script>
-    // ==================== THEME TOGGLE ====================
+    // ==================== THEME ====================
     const themeBtn = document.getElementById("themeToggleBtn");
     const themeLabel = document.getElementById("themeLabel");
     const themeIcon = document.getElementById("themeIcon");
-
     function setTheme(isDark) {
       document.documentElement.classList.toggle("dark", isDark);
       themeLabel.textContent = isDark ? "Light" : "Dark";
@@ -754,410 +818,199 @@
     setTheme(savedTheme === "dark");
     themeBtn.addEventListener("click", () => setTheme(!document.documentElement.classList.contains("dark")));
 
-    // ==================== DATA ====================
-    const PROJECTS = {
-      nh44: {
+    // ==================== BACKEND CONNECTION STATE ====================
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("api")) {
+      try { localStorage.setItem("dpr_sentinel_api_url", params.get("api").replace(/\/+$/, "")); } catch (_) {}
+    }
+    const defaultApi = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+      ? "http://localhost:8000"
+      : "https://dpr-sentinel-v5-api.onrender.com";
+
+    let API_BASE = (() => {
+      try { return (localStorage.getItem("dpr_sentinel_api_url") || defaultApi).replace(/\/+$/, ""); }
+      catch (_) { return defaultApi; }
+    })();
+    let IS_LIVE_API = false;
+
+    // ==================== OFFLINE FALLBACK DEMO DATA ====================
+    const DEMO_PROJECTS = [
+      {
+        id: "demo-nh44",
+        slug: "nh44-demo",
         name: "NH-44 4-Laning Package III (Km 0+000 to Km 45+200)",
         codePack: "IRC:SP:84-2019",
         morth: "MoRTH 5th Rev",
         revision: "Rev R1",
         mode: "EPC",
+        isSample: true,
         documents: [
-          { id: "DOC-01", name: "Main_DPR_Report_Vol1_R1.pdf", type: "DPR", version: "v1.2", pages: 312, gate: "PASS", gateNote: "Vector PDF · 0 blank pages", ocr: "99.1%", sha: "a84f2c…91d0" },
-          { id: "DOC-02", name: "Schedule_B_Scope_of_Project_R1.pdf", type: "SCHEDULE", version: "v1.1", pages: 64, gate: "PASS", gateNote: "Clean tables · Headers intact", ocr: "98.8%", sha: "7c19be…40a2" },
-          { id: "DOC-03", name: "GAD_Drawings_Culverts_Bridges.pdf", type: "DRAWING", version: "v1.0", pages: 48, gate: "WARN", gateNote: "Sheet 14 scanned at 185 DPI", ocr: "91.4%", sha: "e30d11…5b7f" },
-          { id: "DOC-04", name: "Bill_of_Quantities_Cost_Est_R1.pdf", type: "BOQ", version: "v1.2", pages: 96, gate: "PASS", gateNote: "All 14 bills parsed cleanly", ocr: "99.4%", sha: "44b89c…2e11" },
-          { id: "DOC-05", name: "Schedule_C_Project_Facilities.pdf", type: "SCHEDULE", version: "v1.0", pages: 28, gate: "PASS", gateNote: "Carried over from R0", ocr: "98.2%", sha: "9f03aa…77c8" }
+          { id: null, docCode: "DOC-01", name: "Main_DPR_Report_Vol1_R1.pdf", type: "DPR", version: "v1.2", pages: 2, gate: "PASS", gateNote: "Vector PDF · 0 blank pages", ocr: "99.1%", sha: "a84f2c…91d0" },
+          { id: null, docCode: "DOC-02", name: "Schedule_B_Scope_of_Project_R1.pdf", type: "SCHEDULE", version: "v1.1", pages: 1, gate: "PASS", gateNote: "Clean tables · Headers intact", ocr: "98.8%", sha: "7c19be…40a2" },
+          { id: null, docCode: "DOC-03", name: "GAD_Drawings_Culverts_Bridges.pdf", type: "DRAWING", version: "v1.0", pages: 3, gate: "WARN", gateNote: "Page 3 flagged as low-DPI scan (185 DPI)", ocr: "91.4%", sha: "e30d11…5b7f" },
+          { id: null, docCode: "DOC-04", name: "Bill_of_Quantities_Cost_Est_R1.pdf", type: "BOQ", version: "v1.2", pages: 1, gate: "PASS", gateNote: "All BOQ items parsed cleanly", ocr: "99.4%", sha: "44b89c…2e11" },
+          { id: null, docCode: "DOC-05", name: "Schedule_C_Project_Facilities.pdf", type: "SCHEDULE", version: "v1.0", pages: 1, gate: "PASS", gateNote: "Vector PDF · Complete", ocr: "98.2%", sha: "9f03aa…77c8" }
         ],
         findings: [
           {
-            id: "FND-101",
-            entityId: "BC-14",
-            entityLabel: "Box Culvert BC-14 · Ch. 14+200",
-            category: "DPR ↔ Schedule",
-            classification: "CONFIRMED",
-            confidence: 97,
-            decision: "PENDING",
-            summary: "Box Culvert span mismatch: DPR states 2×4.0 m whereas Schedule B lists 2×3.0 m (−25% waterway opening).",
-            leftDoc: {
-              title: "Main_DPR_Report_Vol1_R1.pdf",
-              meta: "Page 42 · Table 4.3 · BBox [84, 192, 418, 42]",
-              conf: "Vector 99.1%",
-              tag: "ANCHOR A · SOURCE",
-              header: "CHAPTER 4 — HYDROLOGY & CROSS-DRAINAGE DESIGN",
-              before: "Based on 50-year return period flood discharge (Q = 48.6 m³/s) computed under IRC:SP:13, adequate ventway is proposed at the seasonal nallah crossing.",
-              highlight: "Sl. 14 | Structure ID: BC-14 | Ch. 14+200 km | Type: RCC Box Culvert | Proposed Span: 2 × 4.0 m × 3.0 m | Skew: 0°",
-              after: "Wing walls and apron protection shall conform to MoRTH Section 2500.",
-              bboxClass: "bbox-primary"
-            },
-            rightDoc: {
-              title: "Schedule_B_Scope_of_Project_R1.pdf",
-              meta: "Page 11 · Annex-I · BBox [76, 214, 412, 38]",
-              conf: "Table 98.8%",
-              tag: "ANCHOR B · CONFLICT (−25%)",
-              header: "SCHEDULE-B — DEVELOPMENT OF PROJECT HIGHWAY (ANNEX-I)",
-              before: "The Contractor shall reconstruct/widen all box culverts listed in Table B-4 to full 4-lane formation width (24.0 m).",
-              highlight: "14 | Ch. 14+200 | BC-14 | Box Culvert (New) | Span Arrangement: 2 × 3.0 m × 3.0 m | Formation Width: 24.0 m",
-              after: "Any increase in ventway required at site shall be subject to Authority Engineer approval.",
-              bboxClass: "bbox-err"
-            },
-            norm: {
-              entityMatch: "L1 Exact ID (BC-14) + L2 Chainage (14,200.0 m · Δ 0 m)",
-              leftRaw: "2 × 4.0 m (8.0 m)",
-              rightRaw: "2 × 3.0 m (6.0 m)",
-              delta: "−2.0 m (−25.0% hydraulic ventway reduction)",
-              rule: "Cross-Doc Tolerance: 0% for structural span",
-              sufficiency: "2/2 evidence anchors & bounding boxes verified"
-            }
+            id: "FND-101", entityId: "BC-14", entityLabel: "Structure BC-14 · Ch. 14+200", category: "DPR ↔ Schedule",
+            classification: "CONFIRMED", confidence: 97, decision: "PENDING",
+            summary: "Structural span mismatch for BC-14: DPR specifies 2 x 4.0 m (8.0 m) vs. Schedule 2 x 3.0 m (6.0 m) (−25.0%).",
+            leftDoc: { title: "Main_DPR_Report_Vol1_R1.pdf", meta: "Page 1 · BBox [51, 148, 420, 14]", conf: "OCR 99.1%", tag: "ANCHOR A · DPR", header: "CHAPTER 4: HYDROLOGY & CROSS-DRAINAGE DESIGN", before: "Adequate waterway ventway is proposed at the seasonal nallah crossing.", highlight: "Sl. 14 | Structure ID: BC-14 | Ch. 14+200 km | Type: RCC Box Culvert | Proposed Span: 2 x 4.0 m x 3.0 m", after: "Wing walls and apron protection shall conform to MoRTH Section 2500.", bboxClass: "bbox-primary" },
+            rightDoc: { title: "Schedule_B_Scope_of_Project_R1.pdf", meta: "Page 1 · BBox [51, 118, 412, 14]", conf: "OCR 98.8%", tag: "ANCHOR B · CONFLICT (−25%)", header: "SCHEDULE-B: DEVELOPMENT OF THE PROJECT HIGHWAY", before: "The EPC Contractor shall construct all new box culverts to full 4-lane formation width.", highlight: "Sl. 14 | Ch. 14+200 | BC-14 | Box Culvert (New) | Span Arrangement: 2 x 3.0 m x 3.0 m", after: "Any modification in ventway required at site shall be subject to Authority Engineer approval.", bboxClass: "bbox-err" },
+            norm: { entityMatch: "L1 Exact ID (BC-14) + L2 Chainage (14,200.0 m)", leftRaw: "2 x 4.0 m → 8.0 m", rightRaw: "2 x 3.0 m → 6.0 m", delta: "−2.0 m (−25.0% hydraulic ventway reduction)", rule: "Cross-Doc Tolerance: 0% allowed for structural span", sufficiency: "2/2 evidence anchors verified" }
           },
           {
-            id: "FND-102",
-            entityId: "TCS-02",
-            entityLabel: "Cross Section TCS-02 · Km 18+000–26+500",
-            category: "IRC/MoRTH Compliance",
-            classification: "CONFIRMED",
-            confidence: 96,
-            decision: "PENDING",
-            summary: "Paved shoulder width on 4-lane rural section is 1.25 m in Drawing TCS-02, violating IRC:SP:84-2019 minimum 1.50 m.",
-            leftDoc: {
-              title: "GAD_Drawings_Culverts_Bridges.pdf",
-              meta: "Page 8 · Sheet TCS-02 · BBox [130, 165, 360, 54]",
-              conf: "CAD Vector 96.8%",
-              tag: "DRAWING ANCHOR · NON-COMPLIANT",
-              header: "TYPICAL CROSS SECTION — 4-LANE DIVIDED RURAL (OPEN COUNTRY)",
-              before: "Carriageway: 2 × 7.00 m | Median (Raised): 4.50 m | Earthen Shoulder: 2.00 m each side",
-              highlight: "Paved Shoulder Width (LHS & RHS) = 1250 mm (1.25 m) | Camber = 2.5% | ROW = 45.0 m",
-              after: "Note: All dimensions in millimetres unless specified otherwise.",
-              bboxClass: "bbox-err"
-            },
-            rightDoc: {
-              title: "IRC:SP:84-2019 — Manual for 4-Laning",
-              meta: "Clause 2.6.1 · Table 2.2 · Rev 2019",
-              conf: "Rule Pack v5.0",
-              tag: "APPLICABLE IRC CLAUSE",
-              header: "SECTION 2 — GEOMETRIC DESIGN & GENERAL FEATURES",
-              before: "Applicable Project Profile: 4-Lane Divided National Highway, Plain/Rolling Terrain, Open Country.",
-              highlight: "Clause 2.6.1: Minimum Paved Shoulder width on either side of 4-lane divided carriageway shall be 1.50 m (1500 mm).",
-              after: "Reduced paved shoulder is permitted only in built-up sections with service roads and kerb-drainage.",
-              bboxClass: "bbox-primary"
-            },
-            norm: {
-              entityMatch: "Segment TCS-02 (18,000 m → 26,500 m · 8.5 km)",
-              leftRaw: "1250 mm → 1.25 m",
-              rightRaw: "IRC Min → 1.50 m",
-              delta: "−0.25 m below mandatory IRC:SP:84-2019 Cl. 2.6.1 floor",
-              rule: "IRC:SP:84-2019 Cl. 2.6.1 (Deterministic Check)",
-              sufficiency: "Drawing anchor & IRC rule applicability verified"
-            }
+            id: "FND-102", entityId: "TCS-02", entityLabel: "Cross Section TCS-02 · Paved Shoulder", category: "IRC/MoRTH Compliance",
+            classification: "CONFIRMED", confidence: 96, decision: "PENDING",
+            summary: "Paved shoulder width is 1.25 m (1250 mm), violating IRC:SP:84-2019 Cl. 2.6.1 minimum of 1.50 m.",
+            leftDoc: { title: "GAD_Drawings_Culverts_Bridges.pdf", meta: "Page 1 · Sheet TCS-02 · BBox [51, 112, 390, 14]", conf: "OCR 96.8%", tag: "NON-COMPLIANT DIMENSION", header: "ENGINEERING DRAWINGS — TYPICAL CROSS SECTION (TCS-02)", before: "Carriageway: 2 x 7.00 m | Raised Median: 4.50 m | Earthen Shoulder: 2.00 m", highlight: "Sheet TCS-02 | Paved Shoulder Width (LHS & RHS): 1250 mm | Camber: 2.5% | ROW: 45.0 m", after: "All cross-sectional dimensions are shown in millimetres.", bboxClass: "bbox-err" },
+            rightDoc: { title: "IRC:SP:84-2019 — Highway Manual", meta: "Clause 2.6.1 · Table 2.2", conf: "Rule Engine 100%", tag: "APPLICABLE IRC CLAUSE", header: "SECTION 2 — GEOMETRIC DESIGN & CROSS-SECTIONAL ELEMENTS", before: "Applicable Profile: IRC:SP:84-2019 (EPC Mode), Open Country Terrain.", highlight: "Clause 2.6.1: Minimum Paved Shoulder width on either side of divided carriageway shall be 1.50 m (1500 mm).", after: "Deterministic floor check triggered upon SI unit normalisation.", bboxClass: "bbox-primary" },
+            norm: { entityMatch: "Cross-Section Entity TCS-02", leftRaw: "1250 mm → 1.25 m", rightRaw: "IRC Min → 1.50 m", delta: "−0.25 m below mandatory clause floor", rule: "IRC:SP:84-2019 Cl. 2.6.1", sufficiency: "Drawing anchor + IRC rule verified" }
           },
           {
-            id: "FND-103",
-            entityId: "BOQ-4.08",
-            entityLabel: "BOQ Bill 4 Item 4.08 · DBM Grade II",
-            category: "BOQ Validation",
-            classification: "CONFIRMED",
-            confidence: 99,
-            decision: "APPROVED",
-            summary: "Arithmetic error in BOQ Item 4.08: 18,450 m³ × ₹7,850/m³ = ₹14,48,32,500, stated as ₹15,48,32,500 (+₹1.00 Cr).",
-            leftDoc: {
-              title: "Bill_of_Quantities_Cost_Est_R1.pdf",
-              meta: "Page 34 · Bill No. 4 · BBox [62, 240, 448, 36]",
-              conf: "Table 99.4%",
-              tag: "BOQ ROW · +₹1.00 CR VARIANCE",
-              header: "BILL NO. 4 — BITUMINOUS COURSES (MoRTH SECTION 500)",
-              before: "4.07 | Tack Coat over granular base (RS-1) | Sqm | 3,12,000 | 18.50 | 57,72,000",
-              highlight: "4.08 | Dense Bituminous Macadam (DBM) Grading II with VG-30 | Cum | 18,450 | 7,850.00 | 15,48,32,500.00",
-              after: "4.09 | Bituminous Concrete (BC) Grading II (40 mm thick) | Cum | 12,480 | 9,120.00 | 11,38,17,600.00",
-              bboxClass: "bbox-err"
-            },
-            rightDoc: {
-              title: "Deterministic BOQ Calculator (Stage 4)",
-              meta: "Rule BOQ-MATH-01 · Zero-Tolerance Check",
-              conf: "Deterministic 100%",
-              tag: "ARITHMETIC PROOF",
-              header: "DETERMINISTIC VERIFICATION TRACE",
-              before: "Parsed Quantity: 18,450.00 m³ (Cum) | Parsed Unit Rate: ₹7,850.00 / m³",
-              highlight: "Expected = 18,450 × 7,850 = ₹14,48,32,500 | Stated = ₹15,48,32,500 | Variance = +₹1,00,00,000 (+₹1.00 Cr)",
-              after: "Subtotal Impact: Propagates into Bill 4 Subtotal and Grand Civil Cost (+18% GST impact: +₹1.18 Cr).",
-              bboxClass: "bbox-primary"
-            },
-            norm: {
-              entityMatch: "BOQ Line Item BOQ-4.08 (Bill 4: Bituminous Courses)",
-              leftRaw: "₹15,48,32,500",
-              rightRaw: "₹14,48,32,500",
-              delta: "+₹1,00,00,000 (+₹1.00 Crore overstatement)",
-              rule: "BOQ-MATH-01 (Row tolerance ≤ ₹1.00)",
-              sufficiency: "BOQ table anchor & deterministic math verified"
-            }
+            id: "FND-103", entityId: "BOQ-4.08", entityLabel: "BOQ Item 4.08 · DBM Grading II", category: "BOQ Validation",
+            classification: "CONFIRMED", confidence: 99, decision: "APPROVED",
+            summary: "BOQ arithmetic error in Item 4.08: 18,450 × ₹7,850 = ₹14,48,32,500, stated as ₹15,48,32,500 (+₹1,00,00,000).",
+            leftDoc: { title: "Bill_of_Quantities_Cost_Est_R1.pdf", meta: "Page 1 · Row 4.08 · BBox [51, 184, 488, 22]", conf: "OCR 99.4%", tag: "BOQ ROW · ARITHMETIC ERROR", header: "BILL OF QUANTITIES & COST ABSTRACT", before: "3.04 | Embankment Construction | Cum | 4,25,000 | 310 | 13,17,50,000", highlight: "4.08 | Dense Bituminous Macadam (DBM) Grading II VG-30 | Cum | 18,450 | 7,850 | 15,48,32,500", after: "4.12 | Prime Coat over WMM | Sqm | 3,12,000 | 38.50 | 1,20,12,000", bboxClass: "bbox-err" },
+            rightDoc: { title: "Deterministic BOQ Calculator (Stage 4)", meta: "Rule BOQ-MATH-01 · Zero-LLM Proof", conf: "Deterministic 100%", tag: "ARITHMETIC PROOF", header: "DETERMINISTIC VERIFICATION TRACE", before: "Parsed Qty: 18,450 Cum | Parsed Rate: ₹7,850 / Cum", highlight: "Expected = ₹14,48,32,500 | Stated = ₹15,48,32,500 | Variance = +₹1,00,00,000 (+₹1.00 Cr)", after: "Flagged under BOQ-MATH-01 (tolerance ≤ ₹1.00).", bboxClass: "bbox-primary" },
+            norm: { entityMatch: "BOQ Line Item 4.08", leftRaw: "₹15,48,32,500", rightRaw: "₹14,48,32,500", delta: "+₹1,00,00,000 overstatement", rule: "BOQ-MATH-01", sufficiency: "BOQ row anchor + math proof verified" }
           },
           {
-            id: "FND-104",
-            entityId: "MNB-04",
-            entityLabel: "Minor Bridge MNB-04 · Ch. 29+650",
-            category: "BOQ ↔ Drawing",
-            classification: "CONFIRMED",
-            confidence: 93,
-            decision: "PENDING",
-            summary: "M35 Structural Concrete in BOQ Bill 6 (1,420 m³) exceeds GAD Drawing schedule (1,185 m³) by +19.8%.",
-            leftDoc: {
-              title: "Bill_of_Quantities_Cost_Est_R1.pdf",
-              meta: "Page 58 · Bill No. 6 · BBox [64, 198, 444, 38]",
-              conf: "Table 99.2%",
-              tag: "BOQ QUANTITY · +19.8% EXCESS",
-              header: "BILL NO. 6 — MINOR BRIDGES (SUBSTRUCTURE & SUPERSTRUCTURE)",
-              before: "6.03 | RCC M30 in Abutment & Pier Shafts (MNB-04) | Cum | 640 | 8,900.00 | 56,96,000",
-              highlight: "6.04 | RCC M35 in Superstructure Deck Slab & Girders (MNB-04, Ch. 29+650) | Cum | 1,420 | 10,450.00 | 1,48,39,000",
-              after: "6.05 | HYSD Fe500D Reinforcement Steel | MT | 168 | 74,500.00 | 1,25,16,000",
-              bboxClass: "bbox-err"
-            },
-            rightDoc: {
-              title: "GAD_Drawings_Culverts_Bridges.pdf",
-              meta: "Page 14 · Sheet GAD-MNB-04 · BBox [210, 290, 285, 52]",
-              conf: "PaddleOCR 91.4%",
-              tag: "GAD QUANTITY SCHEDULE",
-              header: "GENERAL ARRANGEMENT DRAWING — MNB-04 (3 × 15.0 m)",
-              before: "Location: Ch. 29+650 | Skew: 12° | Overall Deck Width: 2 × 12.0 m",
-              highlight: "ABSTRACT OF QUANTITIES (SUPERSTRUCTURE): M35 Concrete = 1,185.0 cum | Fe500D Steel = 166.5 MT",
-              after: "Checked by: Structural Design Lead | Rev: R1",
-              bboxClass: "bbox-primary"
-            },
-            norm: {
-              entityMatch: "L1 ID (MNB-04) + L2 Chainage (29,650 m) + L3 Type",
-              leftRaw: "BOQ: 1,420.0 m³",
-              rightRaw: "GAD: 1,185.0 m³",
-              delta: "+235.0 m³ (+19.83% · Cost impact ₹24.56 Lakhs)",
-              rule: "BOQ-DRW-02 (Quantity tolerance ±5%)",
-              sufficiency: "Both anchors verified (185 DPI note attached)"
-            }
+            id: "FND-104", entityId: "MNB-04", entityLabel: "Structure MNB-04 · M35 Concrete Qty", category: "BOQ ↔ Drawing",
+            classification: "CONFIRMED", confidence: 93, decision: "PENDING",
+            summary: "BOQ Item 6.04 (1,420.0 Cum) exceeds Drawing MNB-04 schedule (1,185.0 cum) by +19.8% (cost impact ₹24,55,750).",
+            leftDoc: { title: "Bill_of_Quantities_Cost_Est_R1.pdf", meta: "Page 1 · Row 6.04 · BBox [51, 228, 488, 22]", conf: "OCR 99.2%", tag: "BOQ QTY · +19.8%", header: "BILL OF QUANTITIES — STRUCTURES", before: "4.12 | Prime Coat over WMM | Sqm | 3,12,000 | 38.50 | 1,20,12,000", highlight: "6.04 | RCC M35 Superstructure Deck & Girders (MNB-04) | Cum | 1,420 | 10,450 | 1,48,39,000", after: "7.09 | Thermoplastic Road Marking | Sqm | 14,800 | 620 | 91,76,000", bboxClass: "bbox-err" },
+            rightDoc: { title: "GAD_Drawings_Culverts_Bridges.pdf", meta: "Page 2 · Sheet GAD-14 · BBox [51, 108, 440, 14]", conf: "OCR 96.5%", tag: "GAD QUANTITY SCHEDULE", header: "GENERAL ARRANGEMENT DRAWING — MINOR BRIDGE MNB-04", before: "Location: Ch. 29+650 | Span Arrangement: 3 x 15.0 m", highlight: "ABSTRACT OF QUANTITIES — MNB-04: M35 Concrete = 1,185.0 cum | Fe500D Steel = 166.5 MT", after: "Approved for DPR Rev R1.", bboxClass: "bbox-primary" },
+            norm: { entityMatch: "L1 Exact ID (MNB-04) across BOQ & GAD Drawing", leftRaw: "BOQ: 1,420.0 m³", rightRaw: "GAD: 1,185.0 m³", delta: "+235.0 m³ (+19.8% · ₹24,55,750)", rule: "BOQ-DRW-02 (±5% tolerance)", sufficiency: "2/2 PDF anchors verified" }
           },
           {
-            id: "FND-105",
-            entityId: "VUP-02",
-            entityLabel: "Vehicular Underpass VUP-02 · Ch. 36+100",
-            category: "DPR ↔ Drawing",
-            classification: "POTENTIAL",
-            confidence: 82,
-            decision: "PENDING",
-            summary: "Vertical clearance reads 5.2 m on scanned Sheet 27 vs. 5.5 m in DPR Report (OCR conf. 82% due to low scan DPI).",
-            leftDoc: {
-              title: "Main_DPR_Report_Vol1_R1.pdf",
-              meta: "Page 118 · Section 6.4 · BBox [92, 180, 410, 44]",
-              conf: "Vector 99.0%",
-              tag: "DPR TEXT ANCHOR",
-              header: "SECTION 6.4 — VEHICULAR UNDERPASSES (VUP)",
-              before: "All VUPs along the NH-44 corridor are designed in accordance with IRC:SP:84-2019 Clause 2.10.",
-              highlight: "VUP-02 at Ch. 36+100 (Village Junction): Clear Span 20.0 m, Minimum Vertical Clearance = 5.50 m.",
-              after: "Service roads of 7.0 m width provided on both approaches.",
-              bboxClass: "bbox-primary"
-            },
-            rightDoc: {
-              title: "GAD_Drawings_Culverts_Bridges.pdf",
-              meta: "Page 27 · Scanned Section A-A · BBox [168, 224, 240, 36]",
-              conf: "PaddleOCR 82.1%",
-              tag: "POTENTIAL · VERIFY VISUALLY",
-              header: "SECTION A-A — VUP-02 ELEVATION (185 DPI SCAN)",
-              before: "FRL: 248.650 m | Bottom of Girder: 247.150 m | Cross-Road FRL: 241.950 m",
-              highlight: "CLEAR HEADROOM = 5.20 m (OCR digit confidence 0.82; FRL subtraction also yields 5.20 m)",
-              after: "Stage 5 Gate: Tagged POTENTIAL (< 0.85 threshold) for engineer confirmation.",
-              bboxClass: "bbox-warn"
-            },
-            norm: {
-              entityMatch: "L1 ID (VUP-02) + L2 Chainage (36,100 m)",
-              leftRaw: "DPR: 5.50 m",
-              rightRaw: "Drawing: 5.20 m",
-              delta: "−0.30 m (Also below IRC:SP:84 5.50 m min)",
-              rule: "Evidence Gate: Conf 0.82 < 0.85 → POTENTIAL",
-              sufficiency: "Both anchors present · Visual review advised"
-            }
+            id: "FND-105", entityId: "VUP-02", entityLabel: "Grade Separator VUP-02 · Ch. 36+100", category: "DPR ↔ Drawing",
+            classification: "POTENTIAL", confidence: 82, decision: "PENDING",
+            summary: "Vertical clearance discrepancy on VUP-02: DPR states 5.50 m vs. Drawing 5.20 m (−0.30 m).",
+            leftDoc: { title: "Main_DPR_Report_Vol1_R1.pdf", meta: "Page 2 · BBox [51, 118, 410, 14]", conf: "OCR 99.1%", tag: "DPR TEXT ANCHOR", header: "CHAPTER 6: GRADE SEPARATORS & VUP", before: "All VUPs designed in accordance with IRC:SP:84-2019 Clause 2.10.", highlight: "Structure VUP-02 at Ch. 36+100: Clear Span 20.0 m | Vertical Clearance: 5.50 m", after: "Service roads of 7.0 m width provided on both approaches.", bboxClass: "bbox-primary" },
+            rightDoc: { title: "GAD_Drawings_Culverts_Bridges.pdf", meta: "Page 3 · 185 DPI Scan · BBox [51, 108, 360, 14]", conf: "OCR 82.1%", tag: "POTENTIAL · DRAWING CALLOUT", header: "SECTION A-A — VUP-02 (SCANNED SHEET · 185 DPI)", before: "FRL: 248.650 m | Bottom of Girder: 247.150 m | Cross-Road FRL: 241.950 m", highlight: "VUP-02 Elevation Callout | Clear Headroom: 5.20 m (Scanned Sheet 185 DPI)", after: "Low-DPI raster scan flagged for Stage 5 confidence verification.", bboxClass: "bbox-warn" },
+            norm: { entityMatch: "L1 Exact ID (VUP-02) + L2 Chainage (36,100.0 m)", leftRaw: "DPR: 5.50 m", rightRaw: "Drawing: 5.20 m", delta: "−0.30 m (IRC:SP:84 min 5.50 m)", rule: "Evidence Gate: Conf 82% < 85% → POTENTIAL", sufficiency: "2/2 PDF anchors present · Visual review ready" }
           },
           {
-            id: "FND-106",
-            entityId: "TOLL-01",
-            entityLabel: "Toll Plaza TP-01 · Ch. 41+800",
-            category: "Schedule ↔ Schedule",
-            classification: "UNABLE_TO_VALIDATE",
-            confidence: 64,
-            decision: "PENDING",
-            summary: "Schedule C specifies 10-lane FASTag Toll Plaza at Ch. 41+800, but Schedule B Annex-IV layout is missing.",
-            leftDoc: {
-              title: "Schedule_C_Project_Facilities.pdf",
-              meta: "Page 6 · Clause 2.1 · BBox [88, 174, 420, 46]",
-              conf: "Vector 98.2%",
-              tag: "SCHEDULE C REFERENCE",
-              header: "SCHEDULE-C — PROJECT FACILITIES (TOLL PLAZA)",
-              before: "One Toll Plaza shall be constructed at Km 41+800 with dedicated FASTag & oversized vehicle lanes.",
-              highlight: "Toll Plaza TP-01 | Ch. 41+800 | Configuration: 5 + 5 = 10 Lanes | Extra ROW required: 90 m × 400 m",
-              after: "Refer Schedule B Annex-IV for Toll Plaza pavement crust and canopy specifications.",
-              bboxClass: "bbox-primary"
-            },
-            rightDoc: {
-              title: "Schedule_B_Scope_of_Project_R1.pdf",
-              meta: "Missing Counterpart · Annex-IV Not Found",
-              conf: "Missing Evidence",
-              tag: "MISSING ANNEXURE",
-              header: "EVIDENCE SUFFICIENCY GATE — MISSING COUNTERPART",
-              before: "Searched Schedule_B_Scope_of_Project_R1.pdf (64 pages) for Entity TOLL-01 / Ch. 41+800 / Annex-IV.",
-              highlight: "UNABLE TO VALIDATE: Referenced 'Annex-IV (Toll Plaza Scope)' is absent from Schedule B R1.",
-              after: "Action: Request consultant to upload missing Schedule B Annex-IV before sign-off.",
-              bboxClass: "bbox-warn"
-            },
-            norm: {
-              entityMatch: "Entity TOLL-01 (Ch. 41,800 m) — Orphan in Schedule B",
-              leftRaw: "10 Lanes · 90 m ROW",
-              rightRaw: "Not Present",
-              delta: "Counterpart document annexure missing",
-              rule: "Stage 5 Evidence Sufficiency Gate",
-              sufficiency: "1/2 anchors found → UNABLE TO VALIDATE"
-            }
+            id: "FND-106", entityId: "TP-01", entityLabel: "Toll Plaza TP-01 · Missing Counterpart", category: "Schedule ↔ Schedule",
+            classification: "UNABLE_TO_VALIDATE", confidence: 64, decision: "PENDING",
+            summary: "Schedule_C_Project_Facilities.pdf references Toll Plaza Annex-IV, which is absent from Schedule_B_Scope_of_Project_R1.pdf.",
+            leftDoc: { title: "Schedule_C_Project_Facilities.pdf", meta: "Page 1 · BBox [51, 114, 430, 14]", conf: "OCR 98.8%", tag: "SCHEDULE REFERENCE", header: "SCHEDULE-C: PROJECT FACILITIES", before: "Toll Plaza TP-01 at Ch. 41+800 | Configuration: 5 + 5 = 10 FASTag Lanes.", highlight: "Refer Schedule B Annex-IV for Toll Plaza pavement crust, canopy, and lane geometry scope.", after: "End of Schedule C extract.", bboxClass: "bbox-primary" },
+            rightDoc: { title: "Schedule_B_Scope_of_Project_R1.pdf", meta: "Counterpart Missing · Annex-IV Not Found", conf: "Missing Evidence", tag: "UNABLE TO VALIDATE", header: "STAGE 5 EVIDENCE SUFFICIENCY GATE", before: "Scanned Schedule_B_Scope_of_Project_R1.pdf for Annex-IV.", highlight: "UNABLE TO VALIDATE: Counterpart annexure 'Annex-IV' is missing from the submitted revision.", after: "Request DPR consultant to upload Schedule B Annex-IV.", bboxClass: "bbox-warn" },
+            norm: { entityMatch: "Entity TP-01 — Orphan reference", leftRaw: "Annex-IV Referenced", rightRaw: "Not Found in Schedule B", delta: "Missing counterpart annexure", rule: "Stage 5 Evidence Sufficiency Gate", sufficiency: "1/2 anchors found → UNABLE TO VALIDATE" }
           }
         ],
         boqItems: [
-          { item: "2.01", desc: "Clearing and Grubbing Road Land (Heavy Jungle)", unit: "Ha", qty: 84.5, rate: 58400, stated: 4934800, status: "OK", note: "Verified" },
-          { item: "3.04", desc: "Embankment Construction with Approved Borrow Earth", unit: "Cum", qty: 425000, rate: 310, stated: 131750000, status: "OK", note: "Verified" },
-          { item: "4.08", desc: "Dense Bituminous Macadam (DBM) Grading II (VG-30)", unit: "Cum", qty: 18450, rate: 7850, stated: 154832500, status: "ERR_MATH", note: "Math +₹1.00 Cr", findingId: "FND-103" },
-          { item: "4.12", desc: "Prime Coat over WMM (SS-1 Emulsion)", unit: "Sqm", qty: 312000, rate: 38.5, stated: 12012000, status: "OK", note: "Verified" },
-          { item: "6.04", desc: "RCC M35 Superstructure Deck & Girders (MNB-04)", unit: "Cum", qty: 1420, rate: 10450, stated: 14839000, status: "WARN_DRW", note: "+19.8% vs GAD", findingId: "FND-104" },
-          { item: "7.09", desc: "Thermoplastic Road Marking (2.5 mm thick)", unit: "Sqm", qty: 14800, rate: 620, stated: 9176000, status: "ERR_DUP", note: "Duplicate of 8.03" },
-          { item: "8.03", desc: "Road Marking with Hot Applied Thermoplastic Paint", unit: "Sqm", qty: 14800, rate: 620, stated: 9176000, status: "ERR_DUP", note: "Duplicate (+₹91.8 L)" },
-          { item: "9.02", desc: "W-Beam Metal Crash Barrier (MoRTH Cl. 811)", unit: "Rm", qty: 16400, rate: 3450, stated: 56580000, status: "OK", note: "Verified" }
+          { item: "2.01", desc: "Clearing and Grubbing Road Land (Heavy Jungle)", unit: "Ha", qty: 84.5, rate: 58400, stated: 4934800, computed: 4934800, status: "OK", note: "Verified" },
+          { item: "3.04", desc: "Embankment Construction with Approved Borrow Earth", unit: "Cum", qty: 425000, rate: 310, stated: 131750000, computed: 131750000, status: "OK", note: "Verified" },
+          { item: "4.08", desc: "Dense Bituminous Macadam (DBM) Grading II VG-30", unit: "Cum", qty: 18450, rate: 7850, stated: 154832500, computed: 144832500, status: "ERR_MATH", note: "Math +1,00,00,000", findingId: "FND-103" },
+          { item: "4.12", desc: "Prime Coat over WMM (SS-1 Emulsion)", unit: "Sqm", qty: 312000, rate: 38.5, stated: 12012000, computed: 12012000, status: "OK", note: "Verified" },
+          { item: "6.04", desc: "RCC M35 Superstructure Deck & Girders (MNB-04)", unit: "Cum", qty: 1420, rate: 10450, stated: 14839000, computed: 14839000, status: "WARN_DRW", note: "+19.8% vs GAD", findingId: "FND-104" },
+          { item: "7.09", desc: "Thermoplastic Road Marking (2.5 mm thick)", unit: "Sqm", qty: 14800, rate: 620, stated: 9176000, computed: 9176000, status: "ERR_DUP", note: "Duplicate of 8.03" },
+          { item: "8.03", desc: "Road Marking with Hot Applied Thermoplastic Paint", unit: "Sqm", qty: 14800, rate: 620, stated: 9176000, computed: 9176000, status: "ERR_DUP", note: "Duplicate (+₹91,76,000)" },
+          { item: "9.02", desc: "W-Beam Metal Crash Barrier (MoRTH Cl. 811)", unit: "Rm", qty: 16400, rate: 3450, stated: 56580000, computed: 56580000, status: "OK", note: "Verified" }
         ],
-        revisionDiff: [
-          { group: "Resolved in R1", pill: "pill-ok", dot: "var(--ok)", items: ["MNB-01 abutment concrete grade updated M25 → M30", "BOQ Bill 2 subtotal formula mismatch fixed (₹14.2 L)", "Chainage gap Km 22+400 – 22+600 closed in Alignment Table", "IRC:SP:84 median width corrected 3.5 m → 4.5 m"] },
-          { group: "Still Open from R0", pill: "pill-warn", dot: "var(--warn)", items: ["FND-101: Box Culvert BC-14 span 2×4.0 m vs 2×3.0 m", "FND-102: TCS-02 paved shoulder 1.25 m (< 1.50 m)", "FND-105: VUP-02 vertical clearance scan ambiguity", "FND-106: Missing Schedule B Annex-IV for Toll Plaza"] },
-          { group: "Newly Introduced in R1", pill: "pill-err", dot: "var(--err)", items: ["FND-103: BOQ Item 4.08 DBM arithmetic error (+₹1.00 Cr)", "FND-104: MNB-04 M35 qty revised up in BOQ without updating GAD"] }
-        ]
-      },
-      nh27: {
-        name: "NH-27 6-Lane Bypass Corridor (Km 112+000 to Km 138+500)",
-        codePack: "IRC:SP:87-2019",
-        morth: "MoRTH 5th Rev",
-        revision: "Rev R0",
-        mode: "HAM",
-        documents: [
-          { id: "DOC-21", name: "NH27_DPR_Main_Report_R0.pdf", type: "DPR", version: "v1.0", pages: 248, gate: "PASS", gateNote: "Vector PDF · Complete", ocr: "99.3%", sha: "d211fa…8c40" },
-          { id: "DOC-22", name: "NH27_Schedule_B_R0.pdf", type: "SCHEDULE", version: "v1.0", pages: 52, gate: "PASS", gateNote: "Structured tables verified", ocr: "98.6%", sha: "1a98cc…03f9" },
-          { id: "DOC-23", name: "NH27_BOQ_Abstract_R0.pdf", type: "BOQ", version: "v1.0", pages: 74, gate: "PASS", gateNote: "11 bills parsed", ocr: "99.0%", sha: "6b72de…51a4" }
-        ],
-        findings: [
-          {
-            id: "FND-201",
-            entityId: "MJB-01",
-            entityLabel: "Major Bridge MJB-01 · Ch. 124+300",
-            category: "DPR ↔ Schedule",
-            classification: "CONFIRMED",
-            confidence: 98,
-            decision: "PENDING",
-            summary: "Major Bridge span count mismatch: DPR specifies 4×30.0 m (120 m) while Schedule B lists 3×30.0 m (90 m).",
-            leftDoc: {
-              title: "NH27_DPR_Main_Report_R0.pdf",
-              meta: "Page 79 · Table 5.1 · BBox [80, 200, 420, 40]",
-              conf: "Vector 99.3%",
-              tag: "ANCHOR A · DPR",
-              header: "CHAPTER 5 — BRIDGE & STRUCTURE INVENTORY",
-              before: "Major river crossing at Ch. 124+300 requires 120 m linear waterway per hydraulic model.",
-              highlight: "MJB-01 | Ch. 124+300 | PSC I-Girder Major Bridge | Span: 4 × 30.0 m (120.0 m) | 6-Lane Twin Deck",
-              after: "Foundation: 1.2 m dia bored cast-in-situ RCC piles.",
-              bboxClass: "bbox-primary"
-            },
-            rightDoc: {
-              title: "NH27_Schedule_B_R0.pdf",
-              meta: "Page 19 · Table B-2 · BBox [74, 188, 418, 38]",
-              conf: "Table 98.6%",
-              tag: "ANCHOR B · CONFLICT (−30 m)",
-              header: "SCHEDULE-B — MAJOR BRIDGES",
-              before: "Structures to be constructed under HAM concession scope:",
-              highlight: "MJB-01 | Ch. 124+300 | Major Bridge (New) | Span Arrangement: 3 × 30.0 m (90.0 m)",
-              after: "Deck width: 2 × 16.0 m including crash barriers.",
-              bboxClass: "bbox-err"
-            },
-            norm: {
-              entityMatch: "L1 ID (MJB-01) + L2 Chainage (124,300 m)",
-              leftRaw: "4 × 30 m (120 m)",
-              rightRaw: "3 × 30 m (90 m)",
-              delta: "−30.0 m (−25.0% bridge length discrepancy)",
-              rule: "Cross-Doc Tolerance: 0% for Major Bridge spans",
-              sufficiency: "2/2 evidence anchors verified"
-            }
-          },
-          {
-            id: "FND-202",
-            entityId: "CURVE-09",
-            entityLabel: "Horizontal Curve HC-09 · Ch. 119+400",
-            category: "IRC/MoRTH Compliance",
-            classification: "CONFIRMED",
-            confidence: 97,
-            decision: "PENDING",
-            summary: "Horizontal curve radius R = 360 m for 100 km/h design speed violates IRC:SP:87-2019 ruling minimum radius (400 m).",
-            leftDoc: {
-              title: "NH27_DPR_Main_Report_R0.pdf",
-              meta: "Page 31 · Table 3.4 · BBox [86, 210, 412, 38]",
-              conf: "Vector 99.3%",
-              tag: "ALIGNMENT TABLE · VIOLATION",
-              header: "CHAPTER 3 — GEOMETRIC DESIGN (HORIZONTAL ALIGNMENT)",
-              before: "Ruling Design Speed for 6-Lane Plain Terrain Bypass = 100 km/h.",
-              highlight: "Curve HC-09 | Ch. 119+400 | Radius R = 360.0 m | Superelevation e = 5.0% | Transition L = 75 m",
-              after: "Bypass alignment avoids built-up market area.",
-              bboxClass: "bbox-err"
-            },
-            rightDoc: {
-              title: "IRC:SP:87-2019 — Manual for 6-Laning",
-              meta: "Clause 2.9.2 · Table 2.5",
-              conf: "Rule Pack v5.0",
-              tag: "APPLICABLE IRC CLAUSE",
-              header: "GEOMETRIC STANDARDS FOR 6-LANE HIGHWAYS",
-              before: "Plain & Rolling Terrain (Design Speed V = 100 km/h, e_max = 5%):",
-              highlight: "Clause 2.9.2: Ruling Minimum Radius = 400 m (Absolute minimum 250 m only with documented speed restriction).",
-              after: "No design speed exception is recorded in DPR Section 3.1.",
-              bboxClass: "bbox-primary"
-            },
-            norm: {
-              entityMatch: "Curve HC-09 (Ch. 119,400 m) · V = 100 km/h",
-              leftRaw: "R = 360.0 m",
-              rightRaw: "Min = 400.0 m",
-              delta: "−40.0 m below ruling minimum radius",
-              rule: "IRC:SP:87-2019 Cl. 2.9.2",
-              sufficiency: "DPR table anchor & IRC clause verified"
-            }
-          }
-        ],
-        boqItems: [
-          { item: "3.01", desc: "Earthwork in Excavation in Ordinary Soil", unit: "Cum", qty: 190000, rate: 215, stated: 40850000, status: "OK", note: "Verified" },
-          { item: "5.02", desc: "Granular Sub-Base (GSB Grading V)", unit: "Cum", qty: 68500, rate: 1680, stated: 118080000, status: "ERR_MATH", note: "Math +₹30.0 L" }
-        ],
-        revisionDiff: [
-          { group: "Baseline Audit (R0)", pill: "pill-info", dot: "var(--accent)", items: ["Initial automated baseline audit complete", "2 Confirmed discrepancies flagged for consultant", "1 BOQ arithmetic overstatement (+₹30.00 L)"] },
-          { group: "Pending Consultant Action", pill: "pill-warn", dot: "var(--warn)", items: ["Reconcile MJB-01 span (4×30 m vs 3×30 m)", "Increase Curve HC-09 radius to ≥ 400 m"] },
-          { group: "Next Revision Gate", pill: "pill-ok", dot: "var(--ok)", items: ["Awaiting Rev R1 upload to generate automated diff"] }
+        auditLog: [
+          { time: "2026-12-04 18:42", user: "Lead Engineer (NHAI PIU)", findingId: "FND-103", action: "APPROVED", note: "Confirmed ₹1.00 Cr overstatement in Bill 4 DBM; issued correction notice." },
+          { time: "2026-12-04 16:15", user: "DPR Sentinel Demo", findingId: "SAMPLE-R1", action: "INGESTED", note: "Loaded built-in offline demo dataset. Connect Render API to persist to Neon PostgreSQL." }
         ]
       }
-    };
-
-    const AUDIT_LOG = [
-      { time: "2026-12-04 18:42", user: "Lead Engineer (NHAI PIU)", findingId: "FND-103", action: "APPROVED", note: "Confirmed ₹1.00 Cr overstatement in Bill 4 DBM; issued correction notice to DPR consultant." },
-      { time: "2026-12-04 16:15", user: "DPR Reviewer (Technical)", findingId: "SYSTEM-R1", action: "INGESTED", note: "Uploaded Rev R1 package (5 documents). Quality Gate passed with 1 low-DPI scan warning on Sheet 14." }
     ];
 
-    let currentProjectKey = "nh44";
+    const DEFAULT_REV_DIFF = [
+      { group: "Resolved in R1", pill: "pill-ok", dot: "var(--ok)", items: ["MNB-01 abutment concrete grade updated M25 → M30", "BOQ Bill 2 subtotal formula mismatch fixed (₹14.2 L)", "Chainage gap Km 22+400 – 22+600 closed in Alignment Table", "IRC:SP:84 median width corrected 3.5 m → 4.5 m"] },
+      { group: "Still Open from R0", pill: "pill-warn", dot: "var(--warn)", items: ["BC-14 Box Culvert span 2×4.0 m vs 2×3.0 m", "TCS-02 paved shoulder 1.25 m (< 1.50 m)", "VUP-02 vertical clearance scan ambiguity", "Missing Schedule B Annex-IV for Toll Plaza"] },
+      { group: "Newly Introduced in R1", pill: "pill-err", dot: "var(--err)", items: ["BOQ Item 4.08 DBM arithmetic error (+₹1.00 Cr)", "MNB-04 M35 qty revised up in BOQ without updating GAD"] }
+    ];
+
+    // ==================== LIVE APP STATE ====================
+    let projectList = [];
+    let currentProject = DEMO_PROJECTS[0];
     let activeTab = "overview";
     let activeFindingId = "FND-101";
 
-    const fmtINR = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 });
-    const getProj = () => PROJECTS[currentProjectKey];
+    const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
     }
 
+    function updateConnectionUI() {
+      const dot = document.getElementById("connDot");
+      const lbl = document.getElementById("connLabel");
+      const dbBadge = document.getElementById("dbStatusBadge");
+      const liveBox = document.getElementById("liveUploadBox");
+      const demoBox = document.getElementById("demoUploadBox");
+      if (IS_LIVE_API) {
+        dot.style.background = "var(--ok)";
+        lbl.textContent = "Neon Live";
+        dbBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:var(--ok)"></span>Neon DB`;
+        liveBox.classList.remove("hidden");
+        demoBox.classList.add("hidden");
+      } else {
+        dot.style.background = "var(--warn)";
+        lbl.textContent = "Demo";
+        dbBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:var(--warn)"></span>Offline`;
+        liveBox.classList.add("hidden");
+        demoBox.classList.remove("hidden");
+      }
+    }
+
+    // ==================== API LAYER ====================
+    async function apiFetch(path, options = {}) {
+      const ctrl = new AbortController();
+      const timeout = setTimeout(() => ctrl.abort(), options.timeoutMs || 15000);
+      try {
+        const res = await fetch(`${API_BASE}${path}`, { ...options, signal: ctrl.signal });
+        clearTimeout(timeout);
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText || `HTTP ${res.status}`);
+        }
+        return await res.json();
+      } catch (err) {
+        clearTimeout(timeout);
+        throw err;
+      }
+    }
+
+    async function initBackend() {
+      try {
+        await apiFetch("/api/health", { timeoutMs: 5000 });
+        IS_LIVE_API = true;
+        updateConnectionUI();
+        projectList = await apiFetch("/api/projects");
+        if (!projectList.length) {
+          // Auto-seed sample project on first boot so judges see real Neon data immediately
+          currentProject = await apiFetch("/api/projects/seed-sample", { method: "POST", timeoutMs: 25000 });
+          projectList = await apiFetch("/api/projects");
+        } else {
+          currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
+        }
+        activeFindingId = currentProject.findings[0]?.id || "";
+        renderAll();
+        showToast("Connected to Render API + Neon PostgreSQL");
+      } catch (_) {
+        IS_LIVE_API = false;
+        updateConnectionUI();
+        projectList = DEMO_PROJECTS;
+        currentProject = DEMO_PROJECTS[0];
+        activeFindingId = currentProject.findings[0]?.id || "";
+        renderAll();
+      }
+    }
+
+    // ==================== UI HELPERS ====================
     function classPill(cls) {
       if (cls === "CONFIRMED") return `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Confirmed</span>`;
       if (cls === "POTENTIAL") return `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Potential</span>`;
       return `<span class="pill pill-muted"><span class="pill-dot" style="background:var(--fg-muted)"></span>Unable to Validate</span>`;
     }
-
     function decisionPill(dec) {
       if (dec === "APPROVED") return `<span class="pill pill-ok">Approved</span>`;
       if (dec === "REJECTED") return `<span class="pill pill-err">Rejected</span>`;
@@ -1168,10 +1021,10 @@
     const TAB_META = {
       overview: ["Overview", "Document quality gate & cross-document reconciliation"],
       findings: ["Findings Workbench", "Filter and triage reconciliation, IRC/MoRTH, and BOQ observations"],
-      evidence: ["Evidence Viewer", "Side-by-side bounding-box verification, Evidence Graph & engineer sign-off"],
+      evidence: ["Evidence Viewer", "Real PDF.js bounding-box inspector, Evidence Graph & engineer sign-off"],
       boq: ["BOQ & Cost Audit", "Zero-LLM deterministic arithmetic, rollups & duplicate checks"],
-      audit: ["Revisions & Audit Trail", "R0 → R1 regression diff and immutable decision history"],
-      benchmarks: ["Benchmarks & Reports", "Golden DPR accuracy metrics and traceable PDF/CSV exports"]
+      audit: ["Revisions & Audit Trail", "R0 → R1 regression diff and immutable Neon PostgreSQL decision log"],
+      benchmarks: ["Benchmarks & Reports", "Golden DPR accuracy metrics and traceable PDF/Excel/CSV exports"]
     };
     const TAB_ORDER = ["overview", "findings", "evidence", "boq", "audit", "benchmarks"];
 
@@ -1183,20 +1036,13 @@
       activeEl.classList.remove("panel-enter");
       void activeEl.offsetWidth;
       activeEl.classList.add("panel-enter");
-
-      document.querySelectorAll(".nav-item").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === tab);
-      });
+      document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
       document.getElementById("pageTitle").textContent = TAB_META[tab][0];
       document.getElementById("pageSubtitle").textContent = TAB_META[tab][1];
       renderAll();
     }
 
-    document.querySelectorAll(".nav-item").forEach(btn => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    // Keyboard shortcuts 1-6 for effortless live demos
+    document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.addEventListener("keydown", (e) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
       const idx = Number(e.key) - 1;
@@ -1205,83 +1051,83 @@
 
     // ==================== RENDERERS ====================
     function renderHeaderMeta() {
-      const p = getProj();
+      const sel = document.getElementById("projectSelect");
+      sel.innerHTML = projectList.map(p => `<option value="${p.id}">${p.name} · ${p.revision}</option>`).join("");
+      sel.value = String(currentProject.id);
+
       document.getElementById("projectMetaBadges").innerHTML = `
-        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-secondary)]">${p.codePack}</span>
-        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${p.morth}</span>
-        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${p.mode}</span>
+        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-secondary)]">${currentProject.codePack}</span>
+        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${currentProject.morth}</span>
+        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${currentProject.mode}</span>
       `;
-      const pendingCount = p.findings.filter(f => f.decision === "PENDING").length;
+      const pendingCount = (currentProject.findings || []).filter(f => f.decision === "PENDING").length;
       document.getElementById("navFindingsCount").textContent = pendingCount;
     }
 
     function renderOverview() {
-      const p = getProj();
-      const confirmed = p.findings.filter(f => f.classification === "CONFIRMED").length;
-      const potential = p.findings.filter(f => f.classification === "POTENTIAL").length;
-      const unable = p.findings.filter(f => f.classification === "UNABLE_TO_VALIDATE").length;
-      const boqVariance = p.boqItems.reduce((acc, it) => acc + Math.max(0, it.stated - Math.round(it.qty * it.rate)), 0) +
-        (p.boqItems.some(i => i.status === "ERR_DUP") ? 9176000 : 0);
+      const p = currentProject;
+      const findings = p.findings || [];
+      const boqs = p.boqItems || [];
+      const docs = p.documents || [];
+      const confirmed = findings.filter(f => f.classification === "CONFIRMED").length;
+      const potential = findings.filter(f => f.classification === "POTENTIAL").length;
+      const unable = findings.filter(f => f.classification === "UNABLE_TO_VALIDATE").length;
+      const mathVar = boqs.reduce((acc, it) => acc + Math.max(0, (it.stated || 0) - Math.round((it.qty || 0) * (it.rate || 0))), 0);
+      const dupItems = boqs.filter(i => i.status === "ERR_DUP");
+      const dupVar = dupItems.length >= 2 ? dupItems[dupItems.length - 1].stated : 0;
 
       document.getElementById("kpiCards").innerHTML = `
         <div class="card p-4 space-y-2">
-          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]">
-            <span>Confirmed Issues</span>
-            <span class="w-2 h-2 rounded-full" style="background:var(--err)"></span>
-          </div>
+          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Confirmed Issues</span><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span></div>
           <div class="text-2xl font-semibold tracking-tight tabular">${confirmed}</div>
           <div class="text-[11.5px] text-[var(--fg-muted)]">100% evidence-anchored</div>
         </div>
         <div class="card p-4 space-y-2">
-          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]">
-            <span>Potential Review</span>
-            <span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span>
-          </div>
+          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Potential Review</span><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span></div>
           <div class="text-2xl font-semibold tracking-tight tabular">${potential}</div>
           <div class="text-[11.5px] text-[var(--fg-muted)]">Borderline OCR or tolerance</div>
         </div>
         <div class="card p-4 space-y-2">
-          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]">
-            <span>Unable to Validate</span>
-            <span class="w-2 h-2 rounded-full" style="background:var(--fg-muted)"></span>
-          </div>
+          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Unable to Validate</span><span class="w-2 h-2 rounded-full" style="background:var(--fg-muted)"></span></div>
           <div class="text-2xl font-semibold tracking-tight tabular">${unable}</div>
           <div class="text-[11.5px] text-[var(--fg-muted)]">Missing annexure / scan gate</div>
         </div>
         <div class="card p-4 space-y-2">
-          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]">
-            <span>Flagged Cost Leakage</span>
-            <span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>
-          </div>
-          <div class="text-2xl font-semibold tracking-tight tabular font-mono">${fmtINR(boqVariance)}</div>
+          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Flagged Cost Leakage</span><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span></div>
+          <div class="text-2xl font-semibold tracking-tight tabular font-mono">${fmtINR(mathVar + dupVar)}</div>
           <div class="text-[11.5px] text-[var(--fg-muted)]">BOQ math + duplicate items</div>
         </div>
       `;
 
-      document.getElementById("docTableBody").innerHTML = p.documents.map(d => {
-        const gPill = d.gate === "PASS"
-          ? `<span class="pill pill-ok"><span class="pill-dot" style="background:var(--ok)"></span>Pass</span>`
-          : d.gate === "WARN"
-          ? `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Warn</span>`
-          : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Fail</span>`;
-        return `
-          <tr class="hover:bg-[var(--surface-hover)] transition-colors">
-            <td class="px-5 py-3">
-              <div class="font-medium text-[var(--fg)]">${d.name}</div>
-              <div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${d.type} · ${d.gateNote}</div>
-            </td>
-            <td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${d.version}</td>
-            <td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${d.pages}</td>
-            <td class="px-3 py-3">${gPill}</td>
-            <td class="px-3 py-3 font-mono tabular text-right">${d.ocr}</td>
-            <td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${d.sha}</td>
-          </tr>
-        `;
-      }).join("");
+      const docBody = document.getElementById("docTableBody");
+      if (!docs.length) {
+        docBody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-[var(--fg-muted)]">No PDFs uploaded yet. Upload DPR/Schedule/Drawing/BOQ PDFs on the right or click <strong>Load Sample NHAI Data</strong>.</td></tr>`;
+      } else {
+        docBody.innerHTML = docs.map(d => {
+          const gPill = d.gate === "PASS"
+            ? `<span class="pill pill-ok"><span class="pill-dot" style="background:var(--ok)"></span>Pass</span>`
+            : d.gate === "WARN"
+            ? `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Warn</span>`
+            : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Fail</span>`;
+          return `
+            <tr class="hover:bg-[var(--surface-hover)] transition-colors">
+              <td class="px-5 py-3">
+                <div class="font-medium text-[var(--fg)]">${d.name}</div>
+                <div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${d.type} · ${d.gateNote}</div>
+              </td>
+              <td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${d.version}</td>
+              <td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${d.pages}</td>
+              <td class="px-3 py-3">${gPill}</td>
+              <td class="px-3 py-3 font-mono tabular text-right">${d.ocr}</td>
+              <td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${d.sha}</td>
+            </tr>
+          `;
+        }).join("");
+      }
 
       const pairs = ["DPR ↔ Schedule", "DPR ↔ Drawing", "BOQ ↔ Drawing", "Schedule ↔ Schedule"];
       document.getElementById("reconPairsGrid").innerHTML = pairs.map(pair => {
-        const count = p.findings.filter(f => f.category === pair).length;
+        const count = findings.filter(f => f.category === pair).length;
         const pill = count > 0
           ? `<span class="pill pill-err font-mono tabular">${count} issue${count === 1 ? "" : "s"}</span>`
           : `<span class="pill pill-ok font-mono">Clean</span>`;
@@ -1306,13 +1152,13 @@
     };
 
     function renderFindings() {
-      const p = getProj();
+      const findings = currentProject.findings || [];
       const q = document.getElementById("findingSearch").value.trim().toLowerCase();
       const cat = document.getElementById("filterCategory").value;
       const cls = document.getElementById("filterClass").value;
       const dec = document.getElementById("filterDecision").value;
 
-      const filtered = p.findings.filter(f => {
+      const filtered = findings.filter(f => {
         if (cat !== "ALL" && f.category !== cat) return false;
         if (cls !== "ALL" && f.classification !== cls) return false;
         if (dec !== "ALL" && f.decision !== dec) return false;
@@ -1337,9 +1183,7 @@
           <td class="px-3 py-3.5 whitespace-nowrap">${classPill(f.classification)}</td>
           <td class="px-3 py-3.5 font-mono tabular text-right">${f.confidence}%</td>
           <td class="px-3 py-3.5 whitespace-nowrap">${decisionPill(f.decision)}</td>
-          <td class="px-5 py-3.5 text-right">
-            <span class="text-xs font-medium text-[var(--accent)] hover:underline">Inspect →</span>
-          </td>
+          <td class="px-5 py-3.5 text-right"><span class="text-xs font-medium text-[var(--accent)] hover:underline">Inspect →</span></td>
         </tr>
       `).join("");
     }
@@ -1349,25 +1193,83 @@
       switchTab("evidence");
     };
 
-    function renderDocCanvas(containerId, doc) {
-      document.getElementById(containerId).innerHTML = `
+    // ==================== REAL PDF.js CANVAS + BOUNDING BOX RENDERER ====================
+    const pdfCache = new Map();
+    async function renderDocCanvas(containerId, doc) {
+      const container = document.getElementById(containerId);
+      const fallbackHtml = `
         <div class="doc-sheet p-5 space-y-3.5 font-mono">
-          <div class="text-[11px] font-semibold tracking-wider text-[var(--fg-muted)] pb-2.5 border-b hairline">${doc.header}</div>
-          <p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${doc.before}</p>
-          <div class="bbox-box ${doc.bboxClass} space-y-1.5">
+          <div class="text-[11px] font-semibold tracking-wider text-[var(--fg-muted)] pb-2.5 border-b hairline">${doc.header || doc.title}</div>
+          ${doc.before ? `<p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${doc.before}</p>` : ""}
+          <div class="bbox-box ${doc.bboxClass || "bbox-primary"} space-y-1.5">
             <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)]" style="box-shadow:0 0 0 1px var(--border);">
-              ${doc.tag}
+              ${doc.tag || "EVIDENCE ANCHOR"}
             </div>
-            <div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${doc.highlight}</div>
+            <div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${doc.highlight || ""}</div>
           </div>
-          <p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${doc.after}</p>
+          ${doc.after ? `<p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${doc.after}</p>` : ""}
         </div>
       `;
+
+      // If connected to Live Neon API and this side has a real PDF blob, render actual PDF.js canvas with real bbox!
+      if (IS_LIVE_API && doc.document_id && window.pdfjsLib) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-[var(--fg-muted)] font-mono">Rendering real PDF page ${doc.page_no || 1} from Neon DB…</div>`;
+        try {
+          const url = `${API_BASE}/api/documents/${doc.document_id}/file`;
+          let pdfDoc = pdfCache.get(url);
+          if (!pdfDoc) {
+            pdfDoc = await pdfjsLib.getDocument(url).promise;
+            pdfCache.set(url, pdfDoc);
+          }
+          const pageNo = Math.min(Math.max(1, doc.page_no || 1), pdfDoc.numPages);
+          const page = await pdfDoc.getPage(pageNo);
+          const vp = page.getViewport({ scale: 1.25 });
+
+          const wrap = document.createElement("div");
+          wrap.className = "space-y-2.5";
+
+          const stage = document.createElement("div");
+          stage.className = "relative w-full overflow-hidden rounded-lg border hairline bg-white shadow-sm";
+
+          const canvas = document.createElement("canvas");
+          canvas.width = vp.width;
+          canvas.height = vp.height;
+          canvas.className = "w-full h-auto block";
+          stage.appendChild(canvas);
+
+          if (doc.bbox_pct) {
+            const box = document.createElement("div");
+            const bType = doc.bboxClass === "bbox-err" ? "pdf-bbox-err" : doc.bboxClass === "bbox-warn" ? "pdf-bbox-warn" : "pdf-bbox-primary";
+            box.className = `pdf-bbox-overlay ${bType}`;
+            box.style.left = `${Math.max(0, doc.bbox_pct.x - 0.8)}%`;
+            box.style.top = `${Math.max(0, doc.bbox_pct.y - 0.5)}%`;
+            box.style.width = `${Math.min(100, doc.bbox_pct.w + 1.6)}%`;
+            box.style.height = `${Math.min(100, doc.bbox_pct.h + 1.2)}%`;
+            stage.appendChild(box);
+          }
+
+          const caption = document.createElement("div");
+          caption.className = "p-2.5 rounded-lg bg-[var(--surface)] border hairline text-[11px] font-mono text-[var(--fg-secondary)]";
+          caption.innerHTML = `<span class="font-semibold text-[var(--fg)]">${doc.tag || "ANCHOR"}:</span> ${doc.highlight || ""}`;
+
+          wrap.appendChild(stage);
+          wrap.appendChild(caption);
+          container.innerHTML = "";
+          container.appendChild(wrap);
+
+          await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+          return;
+        } catch (_) {
+          container.innerHTML = fallbackHtml;
+          return;
+        }
+      }
+      container.innerHTML = fallbackHtml;
     }
 
     function renderEvidenceGraph(f) {
       const nodes = [
-        { x: 165, y: 90, label: f.id, sub: f.classification.replace(/_/g, " ") },
+        { x: 165, y: 90, label: f.id, sub: (f.classification || "").replace(/_/g, " ") },
         { x: 52, y: 26, label: "Source Doc", sub: "Anchor A" },
         { x: 278, y: 26, label: "Counterpart", sub: "Anchor B" },
         { x: 52, y: 152, label: f.entityId, sub: "Entity" },
@@ -1375,111 +1277,89 @@
         { x: 278, y: 152, label: "Rule Engine", sub: f.confidence + "% conf" }
       ];
       const edges = [
-        `M 165 90 Q 110 55 52 26`,
-        `M 165 90 Q 220 55 278 26`,
-        `M 165 90 Q 110 125 52 152`,
-        `M 165 90 L 165 164`,
-        `M 165 90 Q 220 125 278 152`
+        `M 165 90 Q 110 55 52 26`, `M 165 90 Q 220 55 278 26`,
+        `M 165 90 Q 110 125 52 152`, `M 165 90 L 165 164`, `M 165 90 Q 220 125 278 152`
       ];
       const edgeSvg = edges.map(d => `<path d="${d}" fill="none" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="3 3"/>`).join("");
       const nodeSvg = nodes.map((n, idx) => idx === 0
-        ? `<g>
-            <circle cx="${n.x}" cy="${n.y}" r="31" fill="var(--cta-bg)" />
-            <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--cta-fg)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${n.label}</text>
-            <text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="var(--cta-fg)" opacity="0.78" font-size="8.5" font-family="Inter, sans-serif">${n.sub.slice(0,11)}</text>
-          </g>`
-        : `<g>
-            <rect x="${n.x - 46}" y="${n.y - 17}" width="92" height="34" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/>
-            <text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600" font-family="Inter, sans-serif">${n.label}</text>
-            <text x="${n.x}" y="${n.y + 10}" text-anchor="middle" fill="var(--fg-muted)" font-size="8.5" font-family="JetBrains Mono, monospace">${n.sub}</text>
-          </g>`
+        ? `<g><circle cx="${n.x}" cy="${n.y}" r="31" fill="var(--cta-bg)" /><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--cta-fg)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${n.label}</text><text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="var(--cta-fg)" opacity="0.78" font-size="8.5" font-family="Inter, sans-serif">${n.sub.slice(0,11)}</text></g>`
+        : `<g><rect x="${n.x - 46}" y="${n.y - 17}" width="92" height="34" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600" font-family="Inter, sans-serif">${n.label}</text><text x="${n.x}" y="${n.y + 10}" text-anchor="middle" fill="var(--fg-muted)" font-size="8.5" font-family="JetBrains Mono, monospace">${n.sub}</text></g>`
       ).join("");
-
-      document.getElementById("evidenceGraphContainer").innerHTML = `
-        <svg viewBox="0 0 330 190" class="w-full h-auto">
-          ${edgeSvg}
-          ${nodeSvg}
-        </svg>
-      `;
+      document.getElementById("evidenceGraphContainer").innerHTML = `<svg viewBox="0 0 330 190" class="w-full h-auto">${edgeSvg}${nodeSvg}</svg>`;
     }
 
     function renderEvidenceViewer() {
-      const p = getProj();
+      const findings = currentProject.findings || [];
       const select = document.getElementById("evidenceFindingSelect");
-      select.innerHTML = p.findings.map(f => `<option value="${f.id}">${f.id} — ${f.entityLabel}</option>`).join("");
-      if (!p.findings.some(f => f.id === activeFindingId)) activeFindingId = p.findings[0].id;
+      if (!findings.length) {
+        select.innerHTML = `<option>No findings available</option>`;
+        document.getElementById("leftDocCanvas").innerHTML = `<div class="p-6 text-center text-xs text-[var(--fg-muted)]">Upload PDFs or click Load Sample NHAI Data.</div>`;
+        document.getElementById("rightDocCanvas").innerHTML = `<div class="p-6 text-center text-xs text-[var(--fg-muted)]">No counterpart evidence yet.</div>`;
+        document.getElementById("evNormDetails").innerHTML = "";
+        document.getElementById("evidenceGraphContainer").innerHTML = "";
+        return;
+      }
+
+      select.innerHTML = findings.map(f => `<option value="${f.id}">${f.id} — ${f.entityLabel}</option>`).join("");
+      if (!findings.some(f => f.id === activeFindingId)) activeFindingId = findings[0].id;
       select.value = activeFindingId;
 
-      const f = p.findings.find(item => item.id === activeFindingId);
+      const f = findings.find(item => item.id === activeFindingId);
       document.getElementById("evClassBadge").innerHTML = classPill(f.classification);
       document.getElementById("evDecisionBadge").innerHTML = decisionPill(f.decision);
 
-      document.getElementById("leftDocTitle").textContent = f.leftDoc.title;
-      document.getElementById("leftDocMeta").textContent = f.leftDoc.meta;
-      document.getElementById("leftDocConf").textContent = f.leftDoc.conf;
+      document.getElementById("leftDocTitle").textContent = f.leftDoc.title || "Source";
+      document.getElementById("leftDocMeta").textContent = f.leftDoc.meta || "";
+      document.getElementById("leftDocConf").textContent = f.leftDoc.conf || "";
       renderDocCanvas("leftDocCanvas", f.leftDoc);
 
-      document.getElementById("rightDocTitle").textContent = f.rightDoc.title;
-      document.getElementById("rightDocMeta").textContent = f.rightDoc.meta;
-      document.getElementById("rightDocConf").textContent = f.rightDoc.conf;
+      document.getElementById("rightDocTitle").textContent = f.rightDoc.title || "Counterpart";
+      document.getElementById("rightDocMeta").textContent = f.rightDoc.meta || "";
+      document.getElementById("rightDocConf").textContent = f.rightDoc.conf || "";
       renderDocCanvas("rightDocCanvas", f.rightDoc);
 
+      const n = f.norm || {};
       document.getElementById("evNormDetails").innerHTML = `
-        <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5">
-          <span class="text-[11px] text-[var(--fg-muted)] block">Hierarchical Entity Match</span>
-          <span class="font-medium text-[var(--fg)]">${f.norm.entityMatch}</span>
-        </div>
+        <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Hierarchical Entity Match</span><span class="font-medium text-[var(--fg)]">${n.entityMatch || "—"}</span></div>
         <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5">
-            <span class="text-[11px] text-[var(--fg-muted)] block">Left Normalised</span>
-            <span class="font-mono font-semibold tabular">${f.norm.leftRaw}</span>
-          </div>
-          <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5">
-            <span class="text-[11px] text-[var(--fg-muted)] block">Right Normalised</span>
-            <span class="font-mono font-semibold tabular">${f.norm.rightRaw}</span>
-          </div>
+          <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Left Normalised</span><span class="font-mono font-semibold tabular">${n.leftRaw || "—"}</span></div>
+          <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Right Normalised</span><span class="font-mono font-semibold tabular">${n.rightRaw || "—"}</span></div>
         </div>
-        <div class="p-3 rounded-lg pill-err flex flex-col items-start gap-0.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wide">Variance / Delta</span>
-          <span class="text-xs font-medium">${f.norm.delta}</span>
-        </div>
+        <div class="p-3 rounded-lg pill-err flex flex-col items-start gap-0.5"><span class="text-[11px] font-semibold uppercase tracking-wide">Variance / Delta</span><span class="text-xs font-medium">${n.delta || "—"}</span></div>
         <div class="pt-1 space-y-1 text-[11.5px] text-[var(--fg-muted)]">
-          <div><strong class="text-[var(--fg-secondary)] font-medium">Rule:</strong> ${f.norm.rule}</div>
-          <div><strong class="text-[var(--fg-secondary)] font-medium">Evidence:</strong> ${f.norm.sufficiency}</div>
+          <div><strong class="text-[var(--fg-secondary)] font-medium">Rule:</strong> ${n.rule || "—"}</div>
+          <div><strong class="text-[var(--fg-secondary)] font-medium">Evidence:</strong> ${n.sufficiency || "—"}</div>
         </div>
       `;
-
       renderEvidenceGraph(f);
     }
 
     function renderBoq() {
-      const p = getProj();
-      let statedTotal = 0, computedTotal = 0, dupTotal = 0;
-      p.boqItems.forEach(it => {
-        statedTotal += it.stated;
-        computedTotal += Math.round(it.qty * it.rate);
+      const boqs = currentProject.boqItems || [];
+      let statedTotal = 0, computedTotal = 0;
+      boqs.forEach(it => {
+        statedTotal += it.stated || 0;
+        computedTotal += Math.round((it.qty || 0) * (it.rate || 0));
       });
-      if (p.boqItems.some(i => i.status === "ERR_DUP")) dupTotal = 9176000;
+      const dupItems = boqs.filter(i => i.status === "ERR_DUP");
+      const dupTotal = dupItems.length >= 2 ? dupItems[dupItems.length - 1].stated : 0;
       const netVerified = computedTotal - dupTotal;
       const savings = statedTotal - netVerified;
 
       document.getElementById("boqSummaryCards").innerHTML = `
-        <div class="card p-4 space-y-1.5">
-          <div class="text-xs text-[var(--fg-muted)]">Stated BOQ Total (Sampled Bills)</div>
-          <div class="text-xl font-semibold font-mono tabular tracking-tight">${fmtINR(statedTotal)}</div>
-        </div>
-        <div class="card p-4 space-y-1.5">
-          <div class="text-xs text-[var(--fg-muted)]">Verified Deterministic Total</div>
-          <div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--ok)">${fmtINR(netVerified)}</div>
-        </div>
-        <div class="card p-4 space-y-1.5">
-          <div class="text-xs text-[var(--fg-muted)]">Potential Overstatement Flagged</div>
-          <div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--err)">${fmtINR(savings)}</div>
-        </div>
+        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Stated BOQ Total</div><div class="text-xl font-semibold font-mono tabular tracking-tight">${fmtINR(statedTotal)}</div></div>
+        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Verified Deterministic Total</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--ok)">${fmtINR(netVerified)}</div></div>
+        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Potential Overstatement Flagged</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--err)">${fmtINR(savings)}</div></div>
       `;
 
-      document.getElementById("boqTableBody").innerHTML = p.boqItems.map(it => {
-        const comp = Math.round(it.qty * it.rate);
+      const tbody = document.getElementById("boqTableBody");
+      if (!boqs.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-5 py-10 text-center text-[var(--fg-muted)]">No BOQ PDF parsed for this project yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = boqs.map(it => {
+        const comp = Math.round((it.qty || 0) * (it.rate || 0));
         const pill = it.status === "OK"
           ? `<span class="pill pill-ok"><span class="pill-dot" style="background:var(--ok)"></span>${it.note}</span>`
           : it.status === "WARN_DRW"
@@ -1493,8 +1373,8 @@
             <td class="px-5 py-3 font-mono font-semibold">${it.item}</td>
             <td class="px-3 py-3 text-[var(--fg-secondary)]">${it.desc}</td>
             <td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${it.unit}</td>
-            <td class="px-3 py-3 font-mono tabular text-right">${it.qty.toLocaleString("en-IN")}</td>
-            <td class="px-3 py-3 font-mono tabular text-right">${it.rate.toLocaleString("en-IN")}</td>
+            <td class="px-3 py-3 font-mono tabular text-right">${Number(it.qty).toLocaleString("en-IN")}</td>
+            <td class="px-3 py-3 font-mono tabular text-right">${Number(it.rate).toLocaleString("en-IN")}</td>
             <td class="px-3 py-3 font-mono tabular text-right">${fmtINR(it.stated)}</td>
             <td class="px-3 py-3 font-mono tabular text-right font-medium">${fmtINR(comp)}</td>
             <td class="px-5 py-3 text-right">${pill}</td>
@@ -1504,8 +1384,7 @@
     }
 
     function renderAudit() {
-      const p = getProj();
-      document.getElementById("revisionDiffList").innerHTML = p.revisionDiff.map(col => `
+      document.getElementById("revisionDiffList").innerHTML = DEFAULT_REV_DIFF.map(col => `
         <div class="p-4 rounded-xl bg-[var(--bg)] border hairline space-y-3">
           <span class="pill ${col.pill}"><span class="pill-dot" style="background:${col.dot}"></span>${col.group}</span>
           <ul class="space-y-2 text-xs text-[var(--fg-secondary)] leading-relaxed">
@@ -1514,8 +1393,9 @@
         </div>
       `).join("");
 
-      document.getElementById("auditCountBadge").textContent = `${AUDIT_LOG.length} events`;
-      document.getElementById("auditTableBody").innerHTML = AUDIT_LOG.map(ev => {
+      const logs = currentProject.auditLog || [];
+      document.getElementById("auditCountBadge").textContent = `${logs.length} events`;
+      document.getElementById("auditTableBody").innerHTML = logs.map(ev => {
         const pill = ev.action === "APPROVED" ? "pill-ok" : ev.action === "REJECTED" ? "pill-err" : ev.action === "MODIFIED" ? "pill-warn" : "pill-info";
         return `
           <tr class="hover:bg-[var(--surface-hover)] transition-colors">
@@ -1540,10 +1420,7 @@
       ];
       document.getElementById("benchmarkCards").innerHTML = metrics.map(m => `
         <div class="p-3.5 rounded-xl bg-[var(--bg)] border hairline space-y-1.5">
-          <div class="flex items-center justify-between text-[11px] text-[var(--fg-muted)]">
-            <span>${m.label}</span>
-            <span class="w-1.5 h-1.5 rounded-full" style="background:${m.dot}"></span>
-          </div>
+          <div class="flex items-center justify-between text-[11px] text-[var(--fg-muted)]"><span>${m.label}</span><span class="w-1.5 h-1.5 rounded-full" style="background:${m.dot}"></span></div>
           <div class="text-xl font-semibold font-mono tabular tracking-tight">${m.val}</div>
         </div>
       `).join("");
@@ -1558,13 +1435,8 @@
         <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Module F1 Breakdown</div>
         ${bars.map(b => `
           <div class="space-y-1.5">
-            <div class="flex justify-between text-xs">
-              <span class="text-[var(--fg-secondary)]">${b.name}</span>
-              <span class="font-mono tabular font-medium">${b.pct}%</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden">
-              <div class="h-full rounded-full" style="width:${b.pct}%;background:var(--accent);"></div>
-            </div>
+            <div class="flex justify-between text-xs"><span class="text-[var(--fg-secondary)]">${b.name}</span><span class="font-mono tabular font-medium">${b.pct}%</span></div>
+            <div class="w-full h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden"><div class="h-full rounded-full" style="width:${b.pct}%;background:var(--accent);"></div></div>
           </div>
         `).join("")}
       `;
@@ -1574,211 +1446,322 @@
       renderHeaderMeta();
       renderOverview();
       renderFindings();
-      renderEvidenceViewer();
+      if (activeTab === "evidence") renderEvidenceViewer();
       renderBoq();
       renderAudit();
       renderBenchmarks();
     }
 
-    // ==================== INTERACTIONS ====================
-    document.getElementById("projectSelect").addEventListener("change", (e) => {
-      currentProjectKey = e.target.value;
-      activeFindingId = getProj().findings[0].id;
-      renderAll();
-      showToast(`Switched to ${getProj().name}`);
-    });
-
-    ["findingSearch", "filterCategory", "filterClass", "filterDecision"].forEach(id => {
-      document.getElementById(id).addEventListener("input", renderFindings);
-      document.getElementById(id).addEventListener("change", renderFindings);
-    });
-
-    document.getElementById("evidenceFindingSelect").addEventListener("change", (e) => {
-      activeFindingId = e.target.value;
-      renderEvidenceViewer();
-    });
-
-    document.getElementById("prevFindingBtn").addEventListener("click", () => {
-      const list = getProj().findings;
-      const idx = list.findIndex(f => f.id === activeFindingId);
-      activeFindingId = list[(idx - 1 + list.length) % list.length].id;
-      renderEvidenceViewer();
-    });
-
-    document.getElementById("nextFindingBtn").addEventListener("click", () => {
-      const list = getProj().findings;
-      const idx = list.findIndex(f => f.id === activeFindingId);
-      activeFindingId = list[(idx + 1) % list.length].id;
-      renderEvidenceViewer();
-    });
-
-    function recordDecision(action, overrideText) {
-      const role = document.getElementById("roleSelect").value;
-      if (role.includes("Read-Only")) {
-        showToast("Blocked by RBAC — switch role to Reviewer or Lead Engineer");
-        return;
+    // ==================== EVENT HANDLERS ====================
+    document.getElementById("projectSelect").addEventListener("change", async (e) => {
+      const id = e.target.value;
+      if (IS_LIVE_API) {
+        try {
+          currentProject = await apiFetch(`/api/projects/${id}`);
+          activeFindingId = currentProject.findings[0]?.id || "";
+          renderAll();
+          showToast(`Loaded ${currentProject.name} from Neon DB`);
+        } catch (err) {
+          showToast(`Failed to load project: ${err.message}`);
+        }
+      } else {
+        currentProject = DEMO_PROJECTS.find(p => String(p.id) === id) || DEMO_PROJECTS[0];
+        activeFindingId = currentProject.findings[0]?.id || "";
+        renderAll();
       }
-      const p = getProj();
-      const f = p.findings.find(item => item.id === activeFindingId);
-      const comment = document.getElementById("decisionComment").value.trim() ||
-        (action === "APPROVED" ? "Verified against source evidence anchors." : action === "REJECTED" ? "Marked false positive after engineering review." : "Value updated.");
-      f.decision = action;
-      const now = new Date().toISOString().replace("T", " ").slice(0, 16);
-      AUDIT_LOG.unshift({
-        time: now,
-        user: role,
-        findingId: f.id,
-        action,
-        note: overrideText ? `[Override: ${overrideText}] ${comment}` : comment
-      });
-      document.getElementById("decisionComment").value = "";
-      document.getElementById("modifyValueInput").value = "";
-      document.getElementById("modifyValueWrap").classList.add("hidden");
-      document.getElementById("submitModifyBtn").classList.add("hidden");
-      renderAll();
-      showToast(`${f.id} marked ${action} and committed to Audit Trail`);
-    }
-
-    document.querySelectorAll(".decision-btn").forEach(btn => {
-      btn.addEventListener("click", () => recordDecision(btn.dataset.action));
     });
 
-    document.getElementById("toggleModifyBtn").addEventListener("click", () => {
-      document.getElementById("modifyValueWrap").classList.toggle("hidden");
-      document.getElementById("submitModifyBtn").classList.toggle("hidden");
-    });
-
-    document.getElementById("submitModifyBtn").addEventListener("click", () => {
-      const val = document.getElementById("modifyValueInput").value.trim();
-      if (!val) {
-        showToast("Enter a verified override value first");
-        return;
+    // One-Click Load Sample NHAI Data
+    document.getElementById("loadSampleBtn").addEventListener("click", async () => {
+      if (IS_LIVE_API) {
+        showToast("Generating 5 real NHAI PDFs & running 5-stage pipeline in Neon…");
+        try {
+          currentProject = await apiFetch("/api/projects/seed-sample?force_reset=true", { method: "POST", timeoutMs: 30000 });
+          projectList = await apiFetch("/api/projects");
+          activeFindingId = currentProject.findings[0]?.id || "";
+          pdfCache.clear();
+          renderAll();
+          showToast("Sample NH-44 project & 5 real PDFs loaded into Neon DB!");
+        } catch (err) {
+          showToast(`Sample seed failed: ${err.message}`);
+        }
+      } else {
+        currentProject = JSON.parse(JSON.stringify(DEMO_PROJECTS[0]));
+        activeFindingId = currentProject.findings[0]?.id || "";
+        renderAll();
+        showToast("Loaded sample NH-44 dataset (Offline Demo Mode)");
       }
-      recordDecision("MODIFIED", val);
     });
 
-    document.getElementById("simulateUploadBtn").addEventListener("click", () => {
-      const type = document.getElementById("uploadDocType").value;
-      const cond = document.getElementById("uploadCondition").value;
-      const p = getProj();
-      const id = "DOC-" + (p.documents.length + 10);
-      const doc = {
-        id,
-        name: `Uploaded_${type}_RevNext.pdf`,
-        type,
-        version: "v1.3",
-        pages: cond === "missing" ? 41 : 56,
-        gate: cond === "clean" ? "PASS" : cond === "lowdpi" ? "WARN" : "FAIL",
-        gateNote: cond === "clean" ? "Vector PDF · 300 DPI · Complete" : cond === "lowdpi" ? "Scanned at 145 DPI — OCR review required" : "Missing Pages 18–19 detected",
-        ocr: cond === "clean" ? "99.2%" : cond === "lowdpi" ? "84.6%" : "—",
-        sha: Math.random().toString(16).slice(2, 8) + "…" + Math.random().toString(16).slice(2, 6)
-      };
-      p.documents.unshift(doc);
-      AUDIT_LOG.unshift({
-        time: new Date().toISOString().replace("T", " ").slice(0, 16),
-        user: document.getElementById("roleSelect").value,
-        findingId: id,
-        action: doc.gate === "FAIL" ? "REJECTED" : "INGESTED",
-        note: `Quality Gate ${doc.gate}: ${doc.name} (${doc.gateNote})`
-      });
-      renderAll();
-      showToast(`Quality Gate ${doc.gate} · ${doc.name}`);
+    // Upload real PDF (Live) or simulate (Demo)
+    document.getElementById("uploadDocBtn").addEventListener("click", async () => {
+      const docType = document.getElementById("uploadDocType").value;
+      const actor = document.getElementById("roleSelect").value;
+      if (IS_LIVE_API) {
+        const fileInput = document.getElementById("pdfFileInput");
+        const file = fileInput.files[0];
+        if (!file) {
+          showToast("Please select a .pdf file first");
+          return;
+        }
+        const fd = new FormData();
+        fd.append("doc_type", docType);
+        fd.append("version", "v1.0");
+        fd.append("actor", actor);
+        fd.append("file", file);
+        showToast(`Uploading ${file.name} to Neon & running Quality Gate…`);
+        try {
+          currentProject = await apiFetch(`/api/projects/${currentProject.id}/documents`, { method: "POST", body: fd, timeoutMs: 30000 });
+          fileInput.value = "";
+          activeFindingId = currentProject.findings[0]?.id || "";
+          renderAll();
+          showToast(`Ingested ${file.name} & updated findings in Neon DB`);
+        } catch (err) {
+          showToast(`Upload failed: ${err.message}`);
+        }
+      } else {
+        const cond = document.getElementById("uploadCondition").value;
+        const doc = {
+          id: null, docCode: "DOC-99", name: `Uploaded_${docType}_RevNext.pdf`, type: docType, version: "v1.3",
+          pages: cond === "missing" ? 41 : 56,
+          gate: cond === "clean" ? "PASS" : cond === "lowdpi" ? "WARN" : "FAIL",
+          gateNote: cond === "clean" ? "Vector PDF · 300 DPI" : cond === "lowdpi" ? "Scanned at 145 DPI" : "Missing Pages 18–19",
+          ocr: cond === "clean" ? "99.2%" : cond === "lowdpi" ? "84.6%" : "—",
+          sha: Math.random().toString(16).slice(2, 8) + "…" + Math.random().toString(16).slice(2, 6)
+        };
+        currentProject.documents.unshift(doc);
+        currentProject.auditLog.unshift({ time: new Date().toISOString().replace("T", " ").slice(0, 16), user: actor, findingId: doc.docCode, action: doc.gate === "FAIL" ? "REJECTED" : "INGESTED", note: `Quality Gate ${doc.gate}: ${doc.name}` });
+        renderAll();
+        showToast(`Quality Gate ${doc.gate} · ${doc.name}`);
+      }
     });
 
-    document.getElementById("runPipelineTopBtn").addEventListener("click", () => {
+    // Run 5-stage pipeline (Live or animated)
+    document.getElementById("runPipelineTopBtn").addEventListener("click", async () => {
       const banner = document.getElementById("pipelineBanner");
       const statusText = document.getElementById("pipelineStatusText");
       const pctEl = document.getElementById("pipelinePct");
       const barFill = document.getElementById("pipelineBarFill");
       const steps = Array.from(document.querySelectorAll("#pipelineSteps > div"));
       const msgs = [
-        "Stage 1 · Running PyMuPDF, pdfplumber & PaddleOCR bounding-box extraction",
-        "Stage 2 · Resolving hierarchical entities & normalising units to SI base",
+        "Stage 1 · Running PyMuPDF & pdfplumber bounding-box extraction",
+        "Stage 2 · Resolving hierarchical entities & normalising units to SI",
         "Stage 3 · Reconciling DPR ↔ Schedule ↔ Drawing ↔ BOQ matrices",
         "Stage 4 · Evaluating IRC/MoRTH rules & zero-LLM BOQ arithmetic",
-        "Stage 5 · Enforcing Evidence Sufficiency Gate & updating Evidence Graph"
+        "Stage 5 · Enforcing Evidence Sufficiency Gate & committing to Neon DB"
       ];
       banner.classList.remove("hidden");
       barFill.style.width = "0%";
       steps.forEach(s => { s.className = "px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]"; });
-      let i = 0;
-      const tick = () => {
-        if (i < steps.length) {
-          statusText.textContent = msgs[i];
-          const pct = (i + 1) * 20;
-          pctEl.textContent = `${pct}%`;
-          barFill.style.width = `${pct}%`;
-          if (i > 0) steps[i - 1].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-ok font-medium";
-          steps[i].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-info font-semibold";
-          i++;
-          setTimeout(tick, 620);
-        } else {
-          steps[steps.length - 1].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-ok font-medium";
-          statusText.textContent = "Verification complete · All findings linked in Evidence Graph";
-          showToast("5-Stage Verification Pipeline complete");
-          setTimeout(() => banner.classList.add("hidden"), 2200);
+
+      const apiPromise = IS_LIVE_API
+        ? apiFetch(`/api/projects/${currentProject.id}/run?actor=${encodeURIComponent(document.getElementById("roleSelect").value)}`, { method: "POST", timeoutMs: 30000 })
+        : Promise.resolve(null);
+
+      for (let i = 0; i < steps.length; i++) {
+        statusText.textContent = msgs[i];
+        pctEl.textContent = `${(i + 1) * 20}%`;
+        barFill.style.width = `${(i + 1) * 20}%`;
+        if (i > 0) steps[i - 1].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-ok font-medium";
+        steps[i].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-info font-semibold";
+        await new Promise(r => setTimeout(r, 480));
+      }
+      try {
+        const res = await apiPromise;
+        if (res && res.project) {
+          currentProject = res.project;
+          activeFindingId = currentProject.findings[0]?.id || "";
+          renderAll();
         }
-      };
-      tick();
+        steps[steps.length - 1].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-ok font-medium";
+        statusText.textContent = IS_LIVE_API ? "Pipeline complete · Evidence Graph persisted in Neon PostgreSQL" : "Demo pipeline complete";
+        showToast("5-Stage Verification Pipeline complete");
+      } catch (err) {
+        showToast(`Pipeline error: ${err.message}`);
+      }
+      setTimeout(() => banner.classList.add("hidden"), 2000);
     });
 
+    // Decision Sign-Off
+    async function recordDecision(action, overrideText) {
+      const role = document.getElementById("roleSelect").value;
+      if (role.includes("Read-Only")) {
+        showToast("Blocked by RBAC — switch role to Reviewer or Lead Engineer");
+        return;
+      }
+      const f = (currentProject.findings || []).find(item => item.id === activeFindingId);
+      if (!f) return;
+      const comment = document.getElementById("decisionComment").value.trim();
+
+      if (IS_LIVE_API && f.dbId) {
+        try {
+          currentProject = await apiFetch(`/api/findings/${f.dbId}/decision`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action, actor: role, comment, override_value: overrideText || null })
+          });
+          showToast(`${f.id} saved as ${action} in Neon DB`);
+        } catch (err) {
+          showToast(`Decision failed: ${err.message}`);
+          return;
+        }
+      } else {
+        f.decision = action;
+        const note = comment || `Marked ${action} in review workspace.`;
+        currentProject.auditLog.unshift({
+          time: new Date().toISOString().replace("T", " ").slice(0, 16),
+          user: role, findingId: f.id, action,
+          note: overrideText ? `[Override: ${overrideText}] ${note}` : note
+        });
+        showToast(`${f.id} marked ${action}`);
+      }
+      document.getElementById("decisionComment").value = "";
+      document.getElementById("modifyValueInput").value = "";
+      document.getElementById("modifyValueWrap").classList.add("hidden");
+      document.getElementById("submitModifyBtn").classList.add("hidden");
+      renderAll();
+    }
+
+    document.querySelectorAll(".decision-btn").forEach(btn => btn.addEventListener("click", () => recordDecision(btn.dataset.action)));
+    document.getElementById("toggleModifyBtn").addEventListener("click", () => {
+      document.getElementById("modifyValueWrap").classList.toggle("hidden");
+      document.getElementById("submitModifyBtn").classList.toggle("hidden");
+    });
+    document.getElementById("submitModifyBtn").addEventListener("click", () => {
+      const val = document.getElementById("modifyValueInput").value.trim();
+      if (!val) return showToast("Enter a verified override value first");
+      recordDecision("MODIFIED", val);
+    });
+
+    // Filters & Evidence Navigation
+    ["findingSearch", "filterCategory", "filterClass", "filterDecision"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderFindings);
+      document.getElementById(id).addEventListener("change", renderFindings);
+    });
+    document.getElementById("evidenceFindingSelect").addEventListener("change", (e) => { activeFindingId = e.target.value; renderEvidenceViewer(); });
+    document.getElementById("prevFindingBtn").addEventListener("click", () => {
+      const list = currentProject.findings || [];
+      if (!list.length) return;
+      const idx = list.findIndex(f => f.id === activeFindingId);
+      activeFindingId = list[(idx - 1 + list.length) % list.length].id;
+      renderEvidenceViewer();
+    });
+    document.getElementById("nextFindingBtn").addEventListener("click", () => {
+      const list = currentProject.findings || [];
+      if (!list.length) return;
+      const idx = list.findIndex(f => f.id === activeFindingId);
+      activeFindingId = list[(idx + 1) % list.length].id;
+      renderEvidenceViewer();
+    });
+
+    // Exports
     function downloadCsv() {
-      const p = getProj();
-      const headers = ["Finding_ID", "Entity", "Category", "Classification", "Confidence_Pct", "Decision", "Summary", "Left_Source", "Right_Source", "Rule_Applied"];
-      const rows = p.findings.map(f => [
-        f.id, f.entityLabel, f.category, f.classification, f.confidence, f.decision,
-        f.summary, `${f.leftDoc.title} (${f.leftDoc.meta})`, `${f.rightDoc.title} (${f.rightDoc.meta})`, f.norm.rule
-      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
-      const csv = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      if (IS_LIVE_API) {
+        window.open(`${API_BASE}/api/projects/${currentProject.id}/export.csv`, "_blank");
+        showToast("Downloading live CSV from Render API");
+        return;
+      }
+      const headers = ["Finding_ID", "Entity", "Category", "Classification", "Confidence_Pct", "Decision", "Summary"];
+      const rows = (currentProject.findings || []).map(f => [f.id, f.entityLabel, f.category, f.classification, f.confidence, f.decision, f.summary].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob([[headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `DPR_Sentinel_v5_Audit_${currentProjectKey}.csv`;
+      a.download = `DPR_Sentinel_v5_Audit.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Downloaded traceable Audit CSV");
+      showToast("Downloaded Audit CSV");
     }
-
     document.getElementById("exportCsvTopBtn").addEventListener("click", downloadCsv);
     document.getElementById("exportCsvBtn2").addEventListener("click", downloadCsv);
+    document.getElementById("exportXlsxBtn").addEventListener("click", () => {
+      if (IS_LIVE_API) {
+        window.open(`${API_BASE}/api/projects/${currentProject.id}/export.xlsx`, "_blank");
+        showToast("Downloading multi-sheet Excel workbook");
+      } else {
+        downloadCsv();
+      }
+    });
+
+    // Modals: API Settings, New Project, PDF Preview
+    document.getElementById("openApiModalBtn").addEventListener("click", () => {
+      document.getElementById("apiUrlInput").value = API_BASE;
+      document.getElementById("apiModal").classList.remove("hidden");
+    });
+    document.getElementById("closeApiModal").addEventListener("click", () => document.getElementById("apiModal").classList.add("hidden"));
+    document.getElementById("useOfflineModeBtn").addEventListener("click", () => {
+      IS_LIVE_API = false;
+      updateConnectionUI();
+      projectList = DEMO_PROJECTS;
+      currentProject = DEMO_PROJECTS[0];
+      activeFindingId = currentProject.findings[0]?.id || "";
+      renderAll();
+      document.getElementById("apiModal").classList.add("hidden");
+      showToast("Switched to Offline Demo Mode");
+    });
+    document.getElementById("saveApiUrlBtn").addEventListener("click", async () => {
+      const v = document.getElementById("apiUrlInput").value.trim().replace(/\/+$/, "");
+      if (!v) return;
+      API_BASE = v;
+      try { localStorage.setItem("dpr_sentinel_api_url", v); } catch (_) {}
+      document.getElementById("apiModal").classList.add("hidden");
+      showToast("Connecting to Render API…");
+      await initBackend();
+    });
+
+    document.getElementById("openNewProjectBtn").addEventListener("click", () => document.getElementById("newProjectModal").classList.remove("hidden"));
+    ["closeNewProjModal", "cancelNewProjBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => document.getElementById("newProjectModal").classList.add("hidden")));
+    document.getElementById("createProjSubmitBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newProjName").value.trim();
+      if (!name) return showToast("Enter a project name");
+      const code_pack = document.getElementById("newProjCode").value;
+      const mode = document.getElementById("newProjMode").value;
+      if (IS_LIVE_API) {
+        try {
+          currentProject = await apiFetch("/api/projects", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, code_pack, mode })
+          });
+          projectList = await apiFetch("/api/projects");
+          activeFindingId = "";
+          renderAll();
+          document.getElementById("newProjName").value = "";
+          document.getElementById("newProjectModal").classList.add("hidden");
+          showToast(`Created '${name}' in Neon PostgreSQL`);
+        } catch (err) {
+          showToast(`Create failed: ${err.message}`);
+        }
+      } else {
+        showToast("Connect your Render API first to persist new projects in Neon DB");
+      }
+    });
 
     document.getElementById("openPdfPreviewBtn").addEventListener("click", () => {
-      const p = getProj();
+      const p = currentProject;
       document.getElementById("pdfModalBody").innerHTML = `
         <div class="p-4 rounded-xl bg-[var(--bg)] border hairline flex flex-wrap justify-between gap-2">
-          <div>
-            <div class="font-semibold text-sm">${p.name}</div>
-            <div class="text-[var(--fg-muted)] mt-0.5">${p.codePack} · ${p.morth} · ${p.revision} (${p.mode})</div>
-          </div>
-          <div class="font-mono tabular text-right text-[var(--fg-secondary)]">
-            <div>Total Findings: ${p.findings.length}</div>
-            <div>Approved: ${p.findings.filter(f => f.decision === "APPROVED").length} · Pending: ${p.findings.filter(f => f.decision === "PENDING").length}</div>
-          </div>
+          <div><div class="font-semibold text-sm">${p.name}</div><div class="text-[var(--fg-muted)] mt-0.5">${p.codePack} · ${p.morth} · ${p.revision} (${p.mode})</div></div>
+          <div class="font-mono tabular text-right text-[var(--fg-secondary)]"><div>Total Findings: ${(p.findings||[]).length}</div><div>Approved: ${(p.findings||[]).filter(f => f.decision === "APPROVED").length} · Pending: ${(p.findings||[]).filter(f => f.decision === "PENDING").length}</div></div>
         </div>
         <div class="space-y-3">
-          ${p.findings.map(f => `
+          ${(p.findings||[]).map(f => `
             <div class="p-4 rounded-xl border hairline space-y-1.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="font-mono font-semibold">${f.id} — ${f.entityLabel}</span>
-                <span class="flex items-center gap-1.5">${classPill(f.classification)} ${decisionPill(f.decision)}</span>
-              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2"><span class="font-mono font-semibold">${f.id} — ${f.entityLabel}</span><span class="flex items-center gap-1.5">${classPill(f.classification)} ${decisionPill(f.decision)}</span></div>
               <div class="text-[var(--fg-secondary)]">${f.summary}</div>
-              <div class="text-[11px] text-[var(--fg-muted)] font-mono">Source A: ${f.leftDoc.title} (${f.leftDoc.meta})</div>
-              <div class="text-[11px] text-[var(--fg-muted)] font-mono">Source B: ${f.rightDoc.title} (${f.rightDoc.meta})</div>
-              <div class="text-[11px] text-[var(--fg-muted)]">Rule: ${f.norm.rule} · Variance: ${f.norm.delta}</div>
+              <div class="text-[11px] text-[var(--fg-muted)] font-mono">Source A: ${(f.leftDoc||{}).title || ""} (${(f.leftDoc||{}).meta || ""})</div>
+              <div class="text-[11px] text-[var(--fg-muted)] font-mono">Source B: ${(f.rightDoc||{}).title || ""} (${(f.rightDoc||{}).meta || ""})</div>
+              <div class="text-[11px] text-[var(--fg-muted)]">Rule: ${(f.norm||{}).rule || ""} · Variance: ${(f.norm||{}).delta || ""}</div>
             </div>
           `).join("")}
         </div>
       `;
       document.getElementById("pdfModal").classList.remove("hidden");
     });
+    document.getElementById("closePdfModal").addEventListener("click", () => document.getElementById("pdfModal").classList.add("hidden"));
 
-    document.getElementById("closePdfModal").addEventListener("click", () => {
-      document.getElementById("pdfModal").classList.add("hidden");
-    });
-
-    renderAll();
+    // Boot
+    initBackend();
   </script>
 </body>
 </html>
