@@ -293,8 +293,8 @@
 <body class="min-h-screen">
   <!-- ==================== FULL-SCREEN ENTRY, LOG IN & REGISTER GATE ==================== -->
   <div id="entryScreen" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12">
-    <!-- Left Architectural Hero Panel (60%) -->
-    <div class="entry-hero lg:col-span-7 p-8 sm:p-12 xl:p-16 flex flex-col justify-between gap-10 relative overflow-hidden">
+    <!-- Left Architectural Hero Panel (60% desktop, below Auth on mobile) -->
+    <div class="entry-hero order-2 lg:order-1 lg:col-span-7 p-8 sm:p-12 xl:p-16 flex flex-col justify-between gap-10 relative overflow-hidden">
       <!-- Top Brand & Live Backend Status -->
       <div class="flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -382,10 +382,16 @@
       </div>
     </div>
 
-    <!-- Right Minimalist Auth Panel (40% — ONLY Log In & Register, Zero Recovery) -->
-    <div class="lg:col-span-5 bg-[var(--bg)] p-6 sm:p-10 xl:p-14 flex flex-col justify-between">
-      <!-- Top Right Utility Bar -->
+    <!-- Right Minimalist Auth Panel (40% desktop, FIRST above the fold on mobile — ONLY Log In & Register) -->
+    <div class="order-1 lg:order-2 lg:col-span-5 bg-[var(--bg)] p-6 sm:p-10 xl:p-14 flex flex-col justify-between">
+      <!-- Top Right Utility Bar + Mobile Brand -->
       <div class="flex items-center justify-between gap-3">
+        <div class="flex lg:hidden items-center gap-2">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:var(--cta-bg);color:var(--cta-fg);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <span class="font-semibold text-sm tracking-tight">DPR Sentinel v5.5</span>
+        </div>
         <button id="entryBackToAppBtn" class="hidden text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] inline-flex items-center gap-1.5">
           <span>← Return to Workbench</span>
         </button>
@@ -408,6 +414,9 @@
           <button type="button" id="authModeLoginBtn" class="py-2 rounded-lg text-xs font-semibold transition-all">Log In</button>
           <button type="button" id="authModeRegisterBtn" class="py-2 rounded-lg text-xs font-semibold transition-all">Register</button>
         </div>
+
+        <!-- Persistent Inline Auth Feedback Banner (with Smart 404/409 Mode Switch) -->
+        <div id="authInlineError" class="hidden p-3 rounded-xl pill-err text-xs leading-relaxed flex flex-col gap-2"></div>
 
         <!-- Step 1: Email / Registration Fields -->
         <div id="authStep1" class="space-y-4">
@@ -535,7 +544,10 @@
       <div class="p-3.5 border-b hairline space-y-2.5">
         <div class="flex items-center justify-between">
           <label for="projectSelect" class="text-[11px] font-medium uppercase tracking-wider text-[var(--fg-muted)]">Project Package</label>
-          <button id="openNewProjectBtn" class="text-[11px] font-medium text-[var(--accent)] hover:underline">+ New</button>
+          <div class="flex items-center gap-2">
+            <button id="deleteProjectBtn" class="hidden text-[11px] font-medium text-[var(--err)] hover:underline" title="Admin Only: Delete selected project">Delete</button>
+            <button id="openNewProjectBtn" class="text-[11px] font-medium text-[var(--accent)] hover:underline">+ New</button>
+          </div>
         </div>
         <select id="projectSelect" class="input-clean w-full text-xs px-2.5 py-2 font-medium cursor-pointer"></select>
         <div id="projectMetaBadges" class="flex flex-wrap gap-1.5"></div>
@@ -723,8 +735,11 @@
                     </select>
                   </div>
                   <div id="liveUploadBox" class="space-y-1.5">
-                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">File (.pdf, .xlsx, .csv, .kmz, .zip · max 35 MB)</label>
-                    <input id="pdfFileInput" type="file" accept=".pdf,.xlsx,.csv,.kmz,.kml,.zip" class="input-clean w-full text-xs p-2 cursor-pointer" />
+                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">Drop or Select Files (.pdf, .xlsx, .csv, .kmz, .zip · max 35 MB each)</label>
+                    <div id="dropZoneBox" class="rounded-lg border border-dashed hairline p-3 text-center bg-[var(--bg)] transition-colors space-y-2">
+                      <input id="pdfFileInput" type="file" multiple accept=".pdf,.xlsx,.csv,.kmz,.kml,.zip" class="input-clean w-full text-xs p-2 cursor-pointer" />
+                      <div id="selectedFilesHint" class="text-[10.5px] font-mono text-[var(--fg-muted)]">Drag &amp; drop multiple Schedules, Curve Excel, and KMZ together</div>
+                    </div>
                   </div>
                   <div id="asyncJobBox" class="hidden p-2.5 rounded-lg bg-[var(--bg)] border hairline space-y-1.5 text-[11px] font-mono">
                     <div class="flex justify-between"><span id="asyncJobLabel">Queued…</span><span id="asyncJobPct">0%</span></div>
@@ -823,6 +838,9 @@
               <span id="evDecisionBadge"></span>
             </div>
             <div class="flex items-center gap-1.5">
+              <button id="zoomOutBtn" title="Zoom Out PDF" class="btn-ghost h-8 px-2.5 text-xs font-mono">−</button>
+              <span id="pdfZoomLabel" class="text-[11px] font-mono text-[var(--fg-muted)] px-1 tabular">120%</span>
+              <button id="zoomInBtn" title="Zoom In PDF" class="btn-ghost h-8 px-2.5 text-xs font-mono">+</button>
               <button id="prevFindingBtn" class="btn-ghost h-8 px-3 text-xs">← Prev</button>
               <button id="nextFindingBtn" class="btn-ghost h-8 px-3 text-xs">Next →</button>
             </div>
@@ -1063,7 +1081,7 @@
   </div>
 
   <!-- Backend Connection Modal -->
-  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="apiModal" role="dialog" aria-modal="true" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
     <div class="card max-w-md w-full p-5 space-y-4" style="box-shadow:var(--shadow-float);">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold">Render Backend + Neon DB Connection</h3>
@@ -1084,7 +1102,7 @@
   </div>
 
   <!-- New Project Modal (H8 Pinned Rule Pack Binding + Privacy) -->
-  <div id="newProjectModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="newProjectModal" role="dialog" aria-modal="true" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
     <div class="card max-w-md w-full p-5 space-y-4" style="box-shadow:var(--shadow-float);">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-semibold">Create Pinned Highway Project</h3>
@@ -1140,7 +1158,7 @@
   </div>
 
   <!-- Printable PDF Modal -->
-  <div id="pdfModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="pdfModal" role="dialog" aria-modal="true" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
     <div class="card max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden" style="box-shadow:var(--shadow-float);">
       <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-3">
         <div>
@@ -1157,6 +1175,30 @@
   </div>
 
   <script>
+    // ==================== XSS SANITIZER & SAFE EVENT DELEGATION (FLAW #1 FIX) ====================
+    function esc(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    document.addEventListener("click", (e) => {
+      const fTarget = e.target.closest("[data-open-finding]");
+      if (fTarget) {
+        const fid = fTarget.getAttribute("data-open-finding");
+        if (fid) openEvidence(fid);
+        return;
+      }
+      const cTarget = e.target.closest("[data-jump-category]");
+      if (cTarget) {
+        const cat = cTarget.getAttribute("data-jump-category");
+        if (cat) jumpToCategory(cat);
+      }
+    });
+
     // ==================== THEME ====================
     const themeBtn = document.getElementById("themeToggleBtn");
     const themeLabel = document.getElementById("themeLabel");
@@ -1192,10 +1234,15 @@
     })();
     let IS_LIVE_API = false;
     let AUTH_TOKEN = (() => { try { return localStorage.getItem("dpr_sentinel_jwt") || ""; } catch (_) { return ""; } })();
-    let CURRENT_USER = null; // { id, email, fullName, role, roleLabel, permissions }
-    let AUTH_MODE = "login"; // strictly 'login' | 'register' (NO recovery!)
+    let CURRENT_USER = null;
+    let AUTH_MODE = "login"; // strictly 'login' | 'register' (ZERO recovery)
     let SELECTED_REGISTER_ROLE = "LEAD_ENGINEER";
     let PENDING_OTP_EMAIL = "";
+    let HAS_ENTERED_APP = false;
+    let RESEND_COOLDOWN_SEC = 0;
+    let RESEND_TIMER = null;
+    let PDF_ZOOM = 1.2;
+    const CANVAS_RENDER_SEQ = { leftDocCanvas: 0, rightDocCanvas: 0 };
 
     const GUEST_PERMISSIONS = {
       can_create_project: false, can_delete_project: false, can_upload_pdf: false,
@@ -1204,7 +1251,7 @@
     };
     const getPerms = () => (CURRENT_USER && CURRENT_USER.permissions) ? CURRENT_USER.permissions : GUEST_PERMISSIONS;
 
-    // ==================== OFFLINE SANDBOX FALLBACK (ZERO HARDCODED FAKE METRICS) ====================
+    // ==================== OFFLINE SANDBOX FALLBACK ====================
     const DEMO_PROJECTS = [{
       id: "demo-nh44", slug: "nh44-demo", name: "NH-44 4-Laning Package III (Km 0+000 to Km 45+200 · Sandbox)",
       codePack: "IRC:SP:84-2019", morth: "MoRTH 5th Rev", stateCode: "IN", sorYear: 2025, circularCutoff: "2025-03-31",
@@ -1247,13 +1294,13 @@
     const fmtINR = (n) => "₹" + Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
     function showToast(msg) {
       const t = document.getElementById("toast");
-      document.getElementById("toastMsg").textContent = msg;
+      document.getElementById("toastMsg").textContent = String(msg || "");
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3800);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 4000);
     }
 
-    // ==================== API HELPER (WITH JWT HEADER) ====================
+    // ==================== API HELPER WITH HTTP STATUS & SESSION EXPIRY GUARD ====================
     async function apiFetch(path, options = {}) {
       const ctrl = new AbortController();
       const timeout = setTimeout(() => ctrl.abort(), options.timeoutMs || 25000);
@@ -1265,19 +1312,52 @@
         if (!res.ok) {
           let detail = `HTTP ${res.status}`;
           try { const j = await res.json(); detail = j.detail || detail; } catch (_) {}
-          if (res.status === 401 && !path.startsWith("/api/auth/")) {
+          if (res.status === 401 && !path.startsWith("/api/auth/") && AUTH_TOKEN) {
             AUTH_TOKEN = "";
             CURRENT_USER = null;
             try { localStorage.removeItem("dpr_sentinel_jwt"); } catch (_) {}
             applyRbacUI();
+            if (HAS_ENTERED_APP) {
+              showEntryScreen("login", false);
+              showAuthInlineError("Your session expired. Please log in again with your Email OTP.");
+            }
           }
-          throw new Error(detail);
+          const err = new Error(detail);
+          err.status = res.status;
+          throw err;
         }
         return await res.json();
       } catch (err) {
         clearTimeout(timeout);
+        if (err && err.name === "AbortError") {
+          const tErr = new Error("Request timed out — Render server may be waking up. Please retry.");
+          tErr.status = 408;
+          throw tErr;
+        }
         throw err;
       }
+    }
+
+    // ==================== COLD-START RESILIENT WAKE-UP PROBE (FLAW #2 FIX) ====================
+    async function ensureBackendAwake() {
+      if (IS_LIVE_API) return true;
+      const eDot = document.getElementById("entryConnDot");
+      const eLbl = document.getElementById("entryConnLabel");
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        if (eDot) eDot.style.background = "#fbbf24";
+        if (eLbl) eLbl.textContent = attempt === 1 ? "Connecting Render API…" : `Waking Render API (cold start ${attempt}/3)…`;
+        try {
+          await apiFetch("/api/health", { timeoutMs: 16000 });
+          IS_LIVE_API = true;
+          updateConnectionUI();
+          return true;
+        } catch (_) {
+          if (attempt < 3) await new Promise(r => setTimeout(r, 1200));
+        }
+      }
+      IS_LIVE_API = false;
+      updateConnectionUI();
+      return false;
     }
 
     function roleBadgeClass(role) {
@@ -1288,21 +1368,22 @@
       return "pill-muted";
     }
 
-    // ==================== RBAC UI ENFORCEMENT (LOCKED 5-ROLE) ====================
+    // ==================== RBAC UI ENFORCEMENT (XSS-SAFE) ====================
     function applyRbacUI() {
       const perms = getPerms();
       const card = document.getElementById("authUserCard");
       const headerLabel = document.getElementById("headerAuthLabel");
       const adminNav = document.getElementById("navAdminBtn");
+      const delProjBtn = document.getElementById("deleteProjectBtn");
 
       if (CURRENT_USER) {
         headerLabel.textContent = CURRENT_USER.role.replace("_", " ");
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold truncate">${CURRENT_USER.fullName}</span>
-            <span class="pill ${roleBadgeClass(CURRENT_USER.role)} font-mono text-[10px]">${CURRENT_USER.role}</span>
+            <span class="text-xs font-semibold truncate">${esc(CURRENT_USER.fullName)}</span>
+            <span class="pill ${roleBadgeClass(CURRENT_USER.role)} font-mono text-[10px]">${esc(CURRENT_USER.role)}</span>
           </div>
-          <div class="text-[11px] font-mono text-[var(--fg-muted)] truncate">${CURRENT_USER.email}</div>
+          <div class="text-[11px] font-mono text-[var(--fg-muted)] truncate">${esc(CURRENT_USER.email)}</div>
           <button onclick="signOut()" class="btn-ghost w-full py-1.5 text-[11px] mt-1">Log Out</button>
         `;
       } else {
@@ -1323,6 +1404,12 @@
       adminNav.classList.toggle("hidden", !perms.can_manage_users);
       if (!perms.can_manage_users && activeTab === "admin") switchTab("overview");
 
+      // Admin-only Delete Project button (Flaw #8 fix)
+      if (delProjBtn) {
+        const canDel = perms.can_delete_project && IS_LIVE_API && currentProject && !currentProject.isSample && typeof currentProject.id === "number";
+        delProjBtn.classList.toggle("hidden", !canDel);
+      }
+
       const newProjBtn = document.getElementById("openNewProjectBtn");
       newProjBtn.textContent = perms.can_create_project ? "+ New" : "🔒 New";
       newProjBtn.title = perms.can_create_project ? "Create a new pinned highway project" : "Requires Admin, Lead Engineer, or Consultant role";
@@ -1332,11 +1419,11 @@
       if (perms.can_upload_pdf) {
         upBadge.className = "pill pill-ok font-mono text-[10px]";
         upBadge.textContent = CURRENT_USER && CURRENT_USER.role === "CONSULTANT" ? "Gate-1" : "Unlocked";
-        upBtn.textContent = "Upload & Queue Verification";
+        if (!upBtn.disabled) upBtn.textContent = "Upload & Queue Verification";
       } else {
         upBadge.className = "pill pill-muted font-mono text-[10px]";
         upBadge.textContent = "Read-Only";
-        upBtn.textContent = "Log In to Upload DPR";
+        if (!upBtn.disabled) upBtn.textContent = "Log In to Upload DPR";
       }
 
       const pipeBtn = document.getElementById("runPipelineTopBtn");
@@ -1350,10 +1437,8 @@
       document.getElementById("decisionLockedNotice").classList.toggle("hidden", perms.can_decide_finding);
 
       const emailBtn = document.getElementById("sendEmailSummaryBtn");
-      emailBtn.textContent = perms.can_email_report ? "Send via Brevo" : "🔒 Lead / Admin Only";
+      if (!emailBtn.disabled) emailBtn.textContent = perms.can_email_report ? "Send via Brevo" : "🔒 Lead / Admin Only";
     }
-
-    let HAS_ENTERED_APP = false;
 
     function updateConnectionUI() {
       const dot = document.getElementById("connDot");
@@ -1373,13 +1458,55 @@
         dot.style.background = "var(--warn)";
         lbl.textContent = "Demo";
         if (eDot) eDot.style.background = "#fbbf24";
-        if (eLbl) eLbl.textContent = "Offline Sandbox Mode";
+        if (eLbl) eLbl.textContent = "Offline Sandbox (Click OTP to Wake)";
         liveBox.classList.add("hidden");
         demoBox.classList.remove("hidden");
       }
     }
 
     // ==================== FULL-SCREEN ENTRY GATE: ONLY LOG IN & REGISTER ====================
+    function showAuthInlineError(msg, switchTargetMode = null) {
+      const box = document.getElementById("authInlineError");
+      if (!box) return;
+      if (!msg) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.remove("hidden");
+      const switchHtml = switchTargetMode
+        ? `<button type="button" id="authSmartSwitchBtn" class="self-start underline font-semibold text-xs">${switchTargetMode === "register" ? "Switch to Register →" : "Switch to Log In →"}</button>`
+        : "";
+      box.innerHTML = `<div>${esc(msg)}</div>${switchHtml}`;
+      if (switchTargetMode) {
+        document.getElementById("authSmartSwitchBtn").addEventListener("click", () => {
+          setAuthMode(switchTargetMode);
+          showAuthInlineError(null);
+        });
+      }
+    }
+
+    function startResendCooldown(seconds = 30) {
+      clearInterval(RESEND_TIMER);
+      RESEND_COOLDOWN_SEC = seconds;
+      const btn = document.getElementById("resendOtpBtn");
+      const tick = () => {
+        if (RESEND_COOLDOWN_SEC > 0) {
+          btn.disabled = true;
+          btn.style.opacity = "0.5";
+          btn.textContent = `Resend in ${RESEND_COOLDOWN_SEC}s`;
+          RESEND_COOLDOWN_SEC--;
+        } else {
+          clearInterval(RESEND_TIMER);
+          btn.disabled = false;
+          btn.style.opacity = "1";
+          btn.textContent = "Resend 6-Digit Code";
+        }
+      };
+      tick();
+      RESEND_TIMER = setInterval(tick, 1000);
+    }
+
     function enterWorkbench() {
       HAS_ENTERED_APP = true;
       document.getElementById("entryScreen").classList.add("hidden");
@@ -1391,6 +1518,7 @@
 
     function showEntryScreen(mode = "login", allowBack = false) {
       setAuthMode(mode);
+      showAuthInlineError(null);
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("appShell").classList.remove("flex");
       document.getElementById("entryScreen").classList.remove("hidden");
@@ -1423,6 +1551,7 @@
       document.getElementById("verifyOtpBtn").textContent = isReg ? "Verify & Create Account" : "Verify & Enter Workbench";
       document.getElementById("authStep1").classList.remove("hidden");
       document.getElementById("authStep2").classList.add("hidden");
+      showAuthInlineError(null);
     }
 
     window.openAuthModal = function(mode = "login") {
@@ -1433,13 +1562,13 @@
       AUTH_TOKEN = "";
       CURRENT_USER = null;
       HAS_ENTERED_APP = false;
+      clearPdfCache();
       try { localStorage.removeItem("dpr_sentinel_jwt"); } catch (_) {}
       applyRbacUI();
       showEntryScreen("login", false);
       showToast("Logged out securely");
     };
 
-    // 6-Box OTP Pin Input Ergonomics (auto-advance, paste 6 digits, backspace, Enter)
     const otpBoxes = Array.from(document.querySelectorAll("#otpDigitsGrid .otp-digit"));
     function clearOtpBoxes() {
       otpBoxes.forEach(b => { b.value = ""; });
@@ -1453,8 +1582,7 @@
         const cleaned = (e.target.value || "").replace(/\D/g, "");
         if (cleaned.length > 1) {
           cleaned.slice(0, 6).split("").forEach((ch, i) => { if (otpBoxes[i]) otpBoxes[i].value = ch; });
-          const nextIdx = Math.min(5, cleaned.length);
-          otpBoxes[nextIdx].focus();
+          otpBoxes[Math.min(5, cleaned.length)].focus();
           return;
         }
         e.target.value = cleaned;
@@ -1476,8 +1604,10 @@
       });
     });
 
-    document.getElementById("authEmailInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendOtpRequest();
+    ["authEmailInput", "authNameInput"].forEach(id => {
+      document.getElementById(id).addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendOtpRequest();
+      });
     });
     document.getElementById("authModeLoginBtn").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("authModeRegisterBtn").addEventListener("click", () => setAuthMode("register"));
@@ -1497,17 +1627,28 @@
     });
 
     async function sendOtpRequest() {
+      showAuthInlineError(null);
       const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
-      if (!email || !email.includes("@")) return showToast("Enter a valid email address");
-      if (!IS_LIVE_API) return showToast("Backend API offline — use Public Sandbox or connect Render API");
+      if (!email || !email.includes("@")) return showAuthInlineError("Please enter a valid email address.");
 
       const isReg = AUTH_MODE === "register";
       const full_name = document.getElementById("authNameInput").value.trim();
-      if (isReg && full_name.length < 2) return showToast("Enter your full name to register");
+      if (isReg && full_name.length < 2) return showAuthInlineError("Please enter your full name to register.");
 
       const btn = document.getElementById("requestOtpBtn");
       const lbl = document.getElementById("requestOtpLabel");
       btn.disabled = true;
+
+      if (!IS_LIVE_API) {
+        lbl.textContent = "Waking Render API…";
+        const ok = await ensureBackendAwake();
+        if (!ok) {
+          btn.disabled = false;
+          lbl.textContent = isReg ? "Register with Email OTP" : "Continue with Email OTP";
+          return showAuthInlineError("Backend API is currently unreachable. Check Render connection or explore the Public Sandbox.");
+        }
+      }
+
       lbl.textContent = "Sending OTP via Brevo…";
       try {
         const endpoint = isReg ? "/api/auth/register/request-otp" : "/api/auth/login/request-otp";
@@ -1524,14 +1665,16 @@
         const sb = document.getElementById("sandboxOtpBox");
         if (res.sandboxOtp) {
           sb.classList.remove("hidden");
-          sb.innerHTML = `Sandbox OTP (Brevo key pending in Render): <strong class="tracking-widest">${res.sandboxOtp}</strong>`;
+          sb.innerHTML = `Sandbox OTP: <strong class="tracking-widest">${esc(res.sandboxOtp)}</strong>`;
         } else {
           sb.classList.add("hidden");
         }
         clearOtpBoxes();
-        showToast(res.status === "sent" ? `6-digit OTP sent to ${email} via Brevo` : "Sandbox OTP generated");
+        startResendCooldown(30);
+        showToast(res.status === "sent" ? `6-digit OTP sent to ${email}` : "Sandbox OTP generated");
       } catch (err) {
-        showToast(err.message);
+        const smartSwitch = (err.status === 404 && !isReg) ? "register" : ((err.status === 409 && isReg) ? "login" : null);
+        showAuthInlineError(err.message, smartSwitch);
       } finally {
         btn.disabled = false;
         lbl.textContent = isReg ? "Register with Email OTP" : "Continue with Email OTP";
@@ -1539,15 +1682,19 @@
     }
 
     document.getElementById("requestOtpBtn").addEventListener("click", sendOtpRequest);
-    document.getElementById("resendOtpBtn").addEventListener("click", sendOtpRequest);
+    document.getElementById("resendOtpBtn").addEventListener("click", () => {
+      if (RESEND_COOLDOWN_SEC <= 0) sendOtpRequest();
+    });
     document.getElementById("backToStep1Btn").addEventListener("click", () => {
       document.getElementById("authStep2").classList.add("hidden");
       document.getElementById("authStep1").classList.remove("hidden");
+      showAuthInlineError(null);
     });
 
     document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+      showAuthInlineError(null);
       const otp = getOtpValue();
-      if (otp.length !== 6) return showToast("Enter all 6 digits of the verification code");
+      if (otp.length !== 6) return showAuthInlineError("Please enter all 6 digits of the verification code.");
       const isReg = AUTH_MODE === "register";
       const btn = document.getElementById("verifyOtpBtn");
       btn.disabled = true;
@@ -1564,14 +1711,17 @@
         try { localStorage.setItem("dpr_sentinel_jwt", AUTH_TOKEN); } catch (_) {}
         applyRbacUI();
         projectList = await apiFetch("/api/projects");
-        if (projectList.length) {
+        if (!projectList.length) {
+          currentProject = await apiFetch("/api/projects/seed-sample", { method: "POST", timeoutMs: 30000 });
+          projectList = await apiFetch("/api/projects");
+        } else {
           currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
-          activeFindingId = currentProject.findings[0]?.id || "";
         }
+        activeFindingId = (currentProject.findings || [])[0]?.id || "";
         enterWorkbench();
         showToast(`${isReg ? "Welcome" : "Welcome back"}, ${CURRENT_USER.fullName} (${CURRENT_USER.roleLabel})`);
       } catch (err) {
-        showToast(err.message);
+        showAuthInlineError(err.message);
       } finally {
         btn.disabled = false;
         btn.textContent = isReg ? "Verify & Create Account" : "Verify & Enter Workbench";
@@ -1582,11 +1732,17 @@
     setAuthMode("login");
 
     async function initBackend() {
-      try {
-        await apiFetch("/api/health", { timeoutMs: 8000 });
-        IS_LIVE_API = true;
-        updateConnectionUI();
+      const awake = await ensureBackendAwake();
+      if (!awake) {
+        applyRbacUI();
+        projectList = DEMO_PROJECTS;
+        currentProject = DEMO_PROJECTS[0];
+        activeFindingId = currentProject.findings[0]?.id || "";
+        renderAll();
+        return;
+      }
 
+      try {
         if (AUTH_TOKEN) {
           try {
             const me = await apiFetch("/api/auth/me");
@@ -1605,19 +1761,14 @@
         } else {
           currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
         }
-        activeFindingId = currentProject.findings[0]?.id || "";
+        activeFindingId = (currentProject.findings || [])[0]?.id || "";
         renderAll();
 
-        // First-time / unauthenticated users stay on the Full-Screen Entry & Login/Register Gate;
-        // returning authenticated users enter the workbench seamlessly!
         if (CURRENT_USER) {
           enterWorkbench();
           showToast(`Welcome back, ${CURRENT_USER.fullName} (${CURRENT_USER.role})`);
         }
       } catch (_) {
-        IS_LIVE_API = false;
-        updateConnectionUI();
-        applyRbacUI();
         projectList = DEMO_PROJECTS;
         currentProject = DEMO_PROJECTS[0];
         activeFindingId = currentProject.findings[0]?.id || "";
@@ -1660,8 +1811,8 @@
         const cx = (30 + pct * 840).toFixed(1);
         const cy = 22 + (idx % 3) * 8;
         const col = sevColor(f.severity);
-        return `<g style="cursor:pointer" onclick="openEvidence('${f.id}')">
-          <title>${f.id} · ${f.severity} · ${f.chainageLabel || ""} · ${f.entityLabel}</title>
+        return `<g style="cursor:pointer" data-open-finding="${esc(f.id)}">
+          <title>${esc(f.id)} · ${esc(f.severity)} · ${esc(f.chainageLabel || "")} · ${esc(f.entityLabel)}</title>
           <line x1="${cx}" y1="${cy}" x2="${cx}" y2="48" stroke="${col}" stroke-width="1.3" opacity="0.55"/>
           <circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>
         </g>`;
@@ -1675,9 +1826,9 @@
         <circle cx="30" cy="48" r="4" fill="var(--fg)"/>
         <circle cx="870" cy="48" r="4" fill="var(--fg)"/>
         ${pinsSvg}
-        <text x="30" y="66" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${bounds.minLabel}</text>
-        <text x="450" y="66" text-anchor="middle" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${midLbl} · ${bounds.lengthKm} km corridor · ${pinned.length} georeferenced pins</text>
-        <text x="870" y="66" text-anchor="end" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${bounds.maxLabel}</text>
+        <text x="30" y="66" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${esc(bounds.minLabel)}</text>
+        <text x="450" y="66" text-anchor="middle" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${esc(midLbl)} · ${esc(bounds.lengthKm)} km corridor · ${pinned.length} georeferenced pins</text>
+        <text x="870" y="66" text-anchor="end" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${esc(bounds.maxLabel)}</text>
       </svg>`;
       const meta = document.getElementById("findingsHeatbarCount");
       if (meta) meta.textContent = `${pinned.length} georeferenced · ${findings.length - pinned.length} corridor-wide`;
@@ -1693,6 +1844,18 @@
       admin: ["Users & Roles (5-Role RBAC)", "Admin-Only Role Management logged in SHA-256 Hash Chain"]
     };
     const TAB_ORDER = ["overview", "findings", "evidence", "boq", "audit", "benchmarks"];
+
+    function isAnyModalOpen() {
+      return ["apiModal", "newProjectModal", "pdfModal"].some(id => !document.getElementById(id).classList.contains("hidden"));
+    }
+    function closeAllModals() {
+      ["apiModal", "newProjectModal", "pdfModal"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    }
+
+    // Backdrop click + Escape close for all modals (Flaw #7 fix)
+    document.querySelectorAll(".modal-backdrop").forEach(m => {
+      m.addEventListener("click", (e) => { if (e.target === m) m.classList.add("hidden"); });
+    });
 
     function switchTab(tab) {
       activeTab = tab;
@@ -1711,6 +1874,11 @@
 
     document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (isAnyModalOpen()) closeAllModals();
+        return;
+      }
+      if (!HAS_ENTERED_APP || isAnyModalOpen()) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
       const idx = Number(e.key) - 1;
       if (idx >= 0 && idx < TAB_ORDER.length) switchTab(TAB_ORDER[idx]);
@@ -1718,12 +1886,12 @@
 
     function renderHeaderMeta() {
       const sel = document.getElementById("projectSelect");
-      sel.innerHTML = projectList.map(p => `<option value="${p.id}">${p.name} · ${p.revision}</option>`).join("");
+      sel.innerHTML = projectList.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.revision)}</option>`).join("");
       sel.value = String(currentProject.id);
       document.getElementById("projectMetaBadges").innerHTML = `
-        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-secondary)]">${currentProject.codePack}</span>
-        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${currentProject.stateCode || "GJ"}:${currentProject.sorYear || 2025} SoR</span>
-        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${currentProject.mode}</span>
+        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-secondary)]">${esc(currentProject.codePack)}</span>
+        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${esc(currentProject.stateCode || "GJ")}:${esc(currentProject.sorYear || 2025)} SoR</span>
+        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${esc(currentProject.mode)}</span>
         ${currentProject.isPrivate ? `<span class="font-mono text-[10px] px-2 py-0.5 rounded pill-warn">PRIVATE</span>` : ""}
       `;
       document.getElementById("navFindingsCount").textContent = (currentProject.findings || []).filter(f => f.decision === "PENDING" || f.decision === "NEEDS_RE_REVIEW").length;
@@ -1743,7 +1911,6 @@
       const confCrit = findings.filter(f => f.severity === "CRITICAL" && f.classification === "CONFIRMED").length;
       const g1Blocked = p.gate1Status === "BLOCKED" || confCrit > 0;
 
-      // Dual-Gate Banner + H3 Scope Boundary Stamp
       const banner = document.getElementById("gate1Banner");
       banner.innerHTML = g1Blocked
         ? `<div class="flex items-center gap-3 min-w-0">
@@ -1765,20 +1932,20 @@
         <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Critical (Approval Blockers)</span><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${sev.CRITICAL}</div><div class="text-[11.5px] text-[var(--fg-muted)]">${confCrit} confirmed at Gate-1</div></div>
         <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Major Observations</span><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${sev.MAJOR}</div><div class="text-[11.5px] text-[var(--fg-muted)]">Schedule, Excel &amp; IRC review</div></div>
         <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Minor &amp; Advisory</span><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${sev.MINOR + sev.ADVISORY}</div><div class="text-[11.5px] text-[var(--fg-muted)]">${(p.telemetry || {}).scheduleDDeviations || 0} Schedule-D rules active</div></div>
-        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>BOQ Exposure / Entities</span><span class="w-2 h-2 rounded-full" style="background:var(--ok)"></span></div><div class="text-2xl font-semibold tracking-tight tabular font-mono">${(mathVar + dupVar) > 0 ? fmtINR(mathVar + dupVar) : ((p.telemetry || {}).canonicalEntities || 0) + " assets"}</div><div class="text-[11.5px] text-[var(--fg-muted)]">${(mathVar + dupVar) > 0 ? "Math + duplicate leakage" : "Indexed in Evidence Graph"}</div></div>
+        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>BOQ Exposure / Entities</span><span class="w-2 h-2 rounded-full" style="background:var(--ok)"></span></div><div class="text-2xl font-semibold tracking-tight tabular font-mono">${(mathVar + dupVar) > 0 ? esc(fmtINR(mathVar + dupVar)) : ((p.telemetry || {}).canonicalEntities || 0) + " assets"}</div><div class="text-[11.5px] text-[var(--fg-muted)]">${(mathVar + dupVar) > 0 ? "Math + duplicate leakage" : "Indexed in Evidence Graph"}</div></div>
       `;
 
       renderCorridorHeatbar("overviewCorridorStrip");
 
       const docBody = document.getElementById("docTableBody");
       docBody.innerHTML = !docs.length
-        ? `<tr><td colspan="6" class="px-5 py-8 text-center text-[var(--fg-muted)]">No files uploaded yet. Upload .pdf, .xlsx, .kmz, or .zip — or click <strong>Load Public NH-44 Sandbox</strong>.</td></tr>`
+        ? `<tr><td colspan="6" class="px-5 py-8 text-center text-[var(--fg-muted)]">No files uploaded yet. Drag &amp; drop .pdf, .xlsx, .kmz, or .zip — or click <strong>Load Public NH-44 Sandbox</strong>.</td></tr>`
         : docs.map(d => {
             const gPill = d.gate === "PASS" ? `<span class="pill pill-ok"><span class="pill-dot" style="background:var(--ok)"></span>Pass</span>`
               : d.gate === "WARN" ? `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Warn</span>`
               : d.gate === "NON_DIGITAL_SUBMISSION" ? `<span class="pill pill-err font-mono">NON-DIGITAL BLOCK</span>`
               : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Fail</span>`;
-            return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3"><div class="font-medium text-[var(--fg)]">${d.name}</div><div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${d.type} · ${d.gateNote}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${d.fileFormat || "PDF"}</td><td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${d.pages}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-3">${gPill}</td><td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${d.sha}</td></tr>`;
+            return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3"><div class="font-medium text-[var(--fg)]">${esc(d.name)}</div><div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${esc(d.type)} · ${esc(d.gateNote)}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${esc(d.fileFormat || "PDF")}</td><td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${esc(d.pages)}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-3">${gPill}</td><td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${esc(d.sha)}</td></tr>`;
           }).join("");
 
       const cats = [...new Set(["3-Way GIS ↔ Excel ↔ Schedule", "Technical Schedule Validation", "Civil 3D / Excel Audit", "IRC/MoRTH Compliance", "Schedule-D Deviation Governance", "DPR ↔ Schedule", "BOQ Validation", "Schedule Completeness"])];
@@ -1787,7 +1954,7 @@
       document.getElementById("reconPairsGrid").innerHTML = displayCats.map(pair => {
         const count = findings.filter(f => f.category === pair).length;
         const pill = count > 0 ? `<span class="pill pill-err font-mono tabular">${count} finding${count === 1 ? "" : "s"}</span>` : `<span class="pill pill-ok font-mono">Clean</span>`;
-        return `<button onclick="jumpToCategory('${pair}')" class="card-interactive p-4 text-left flex flex-col justify-between gap-3"><div class="flex items-center justify-between gap-2"><span class="text-[12.5px] font-semibold tracking-tight">${pair}</span>${pill}</div><div class="flex items-center justify-between text-[11.5px] text-[var(--fg-muted)]"><span>Inspect observations</span><span>→</span></div></button>`;
+        return `<button data-jump-category="${esc(pair)}" class="card-interactive p-4 text-left flex flex-col justify-between gap-3"><div class="flex items-center justify-between gap-2"><span class="text-[12.5px] font-semibold tracking-tight">${esc(pair)}</span>${pill}</div><div class="flex items-center justify-between text-[11.5px] text-[var(--fg-muted)]"><span>Inspect observations</span><span>→</span></div></button>`;
       }).join("");
     }
 
@@ -1804,11 +1971,10 @@
       const findings = currentProject.findings || [];
       renderCorridorHeatbar("findingsCorridorStrip");
 
-      // Populate dynamic category filter options from actual findings
       const catSel = document.getElementById("filterCategory");
       const prevCat = catSel.value;
       const uniqCats = [...new Set(findings.map(f => f.category))];
-      catSel.innerHTML = `<option value="ALL">All Categories</option>` + uniqCats.map(c => `<option value="${c}">${c}</option>`).join("");
+      catSel.innerHTML = `<option value="ALL">All Categories</option>` + uniqCats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       if (uniqCats.includes(prevCat)) catSel.value = prevCat;
 
       const q = document.getElementById("findingSearch").value.trim().toLowerCase();
@@ -1827,14 +1993,14 @@
       const tbody = document.getElementById("findingsTableBody");
       tbody.innerHTML = !filtered.length
         ? `<tr><td colspan="6" class="px-5 py-10 text-center text-[var(--fg-muted)]">No findings match the current filter criteria.</td></tr>`
-        : filtered.map(f => `<tr class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors" onclick="openEvidence('${f.id}')">
+        : filtered.map(f => `<tr class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors" data-open-finding="${esc(f.id)}">
             <td class="px-5 py-3.5">
-              <div class="flex items-center gap-1.5"><span class="font-mono font-semibold text-[var(--fg)]">${f.id}</span>${f.groupedCount > 1 ? `<span class="pill pill-muted font-mono text-[10px]">×${f.groupedCount} rolled up</span>` : ""}</div>
-              <div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${f.entityLabel}</div>
-              ${f.chainageLabel ? `<div class="text-[10.5px] font-mono text-[var(--accent)] mt-0.5">${f.chainageLabel}</div>` : ""}
+              <div class="flex items-center gap-1.5"><span class="font-mono font-semibold text-[var(--fg)]">${esc(f.id)}</span>${f.groupedCount > 1 ? `<span class="pill pill-muted font-mono text-[10px]">×${Number(f.groupedCount)} rolled up</span>` : ""}</div>
+              <div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${esc(f.entityLabel)}</div>
+              ${f.chainageLabel ? `<div class="text-[10.5px] font-mono text-[var(--accent)] mt-0.5">${esc(f.chainageLabel)}</div>` : ""}
             </td>
             <td class="px-3 py-3.5 whitespace-nowrap">${severityPill(f.severity)}</td>
-            <td class="px-3 py-3.5 max-w-md"><div class="text-[var(--fg-secondary)] leading-relaxed">${f.summary}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)] mt-1">${f.codeClause || f.category}</div></td>
+            <td class="px-3 py-3.5 max-w-md"><div class="text-[var(--fg-secondary)] leading-relaxed">${esc(f.summary)}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)] mt-1">${esc(f.codeClause || f.category)}</div></td>
             <td class="px-3 py-3.5 whitespace-nowrap space-y-1"><div>${classPill(f.classification)}</div>${f.aiTainted ? `<div><span class="pill pill-warn font-mono text-[9.5px]">AI-TAINTED CAP</span></div>` : ""}</td>
             <td class="px-3 py-3.5 whitespace-nowrap">${decisionPill(f.decision)}</td>
             <td class="px-5 py-3.5 text-right"><span class="text-xs font-medium text-[var(--accent)] hover:underline">Inspect →</span></td>
@@ -1843,14 +2009,22 @@
 
     window.openEvidence = function(id) { activeFindingId = id; switchTab("evidence"); };
 
+    // ==================== PDF.js CACHE WITH CLEAN WORKER DESTROY & RENDER CANCELLATION (FLAW #6 FIX) ====================
     const pdfCache = new Map();
+    function clearPdfCache() {
+      pdfCache.forEach(pdfDoc => { try { pdfDoc.destroy(); } catch (_) {} });
+      pdfCache.clear();
+    }
+
     async function renderDocCanvas(containerId, doc) {
+      const seq = ++CANVAS_RENDER_SEQ[containerId];
       const container = document.getElementById(containerId);
-      const fallbackHtml = `<div class="doc-sheet p-5 space-y-3.5 font-mono"><div class="text-[11px] font-semibold tracking-wider text-[var(--fg-muted)] pb-2.5 border-b hairline">${doc.header || doc.title}</div>${doc.before ? `<p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${doc.before}</p>` : ""}<div class="bbox-box ${doc.bboxClass || "bbox-primary"} space-y-1.5"><div class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)]" style="box-shadow:0 0 0 1px var(--border);">${doc.tag || "EVIDENCE ANCHOR"}</div><div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${doc.highlight || ""}</div></div>${doc.after ? `<p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${doc.after}</p>` : ""}</div>`;
+      const safeBboxClass = ["bbox-err", "bbox-warn", "bbox-primary"].includes(doc.bboxClass) ? doc.bboxClass : "bbox-primary";
+      const fallbackHtml = `<div class="doc-sheet p-5 space-y-3.5 font-mono"><div class="text-[11px] font-semibold tracking-wider text-[var(--fg-muted)] pb-2.5 border-b hairline">${esc(doc.header || doc.title || "Evidence Anchor")}</div>${doc.before ? `<p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${esc(doc.before)}</p>` : ""}<div class="bbox-box ${safeBboxClass} space-y-1.5"><div class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)]" style="box-shadow:0 0 0 1px var(--border);">${esc(doc.tag || "EVIDENCE ANCHOR")}</div><div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${esc(doc.highlight || "")}</div></div>${doc.after ? `<p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${esc(doc.after)}</p>` : ""}</div>`;
 
       const isPdf = (doc.title || "").toLowerCase().endsWith(".pdf");
       if (IS_LIVE_API && doc.document_id && isPdf && window.pdfjsLib) {
-        container.innerHTML = `<div class="p-8 text-center text-xs text-[var(--fg-muted)] font-mono">Streaming PDF page ${doc.page_no || 1} via HTTP 206…</div>`;
+        container.innerHTML = `<div class="p-8 text-center text-xs text-[var(--fg-muted)] font-mono">Streaming PDF page ${Number(doc.page_no || 1)} via HTTP 206…</div>`;
         try {
           const url = `${API_BASE}/api/documents/${doc.document_id}/file`;
           let pdfDoc = pdfCache.get(url);
@@ -1861,35 +2035,52 @@
             }).promise;
             pdfCache.set(url, pdfDoc);
           }
+          if (seq !== CANVAS_RENDER_SEQ[containerId]) return;
           const page = await pdfDoc.getPage(Math.min(Math.max(1, doc.page_no || 1), pdfDoc.numPages));
-          const vp = page.getViewport({ scale: 1.2 });
+          if (seq !== CANVAS_RENDER_SEQ[containerId]) return;
+          const vp = page.getViewport({ scale: PDF_ZOOM });
           const wrap = document.createElement("div");
           wrap.className = "space-y-2.5";
           const stage = document.createElement("div");
-          stage.className = "relative w-full overflow-hidden rounded-lg border hairline bg-white shadow-sm";
+          stage.className = "relative w-full overflow-auto rounded-lg border hairline bg-white shadow-sm";
           const canvas = document.createElement("canvas");
           canvas.width = vp.width; canvas.height = vp.height; canvas.className = "w-full h-auto block";
           stage.appendChild(canvas);
           if (doc.bbox_pct) {
             const box = document.createElement("div");
             box.className = `pdf-bbox-overlay ${doc.bboxClass === "bbox-err" ? "pdf-bbox-err" : doc.bboxClass === "bbox-warn" ? "pdf-bbox-warn" : "pdf-bbox-primary"}`;
-            box.style.left = `${Math.max(0, doc.bbox_pct.x - 0.8)}%`;
-            box.style.top = `${Math.max(0, doc.bbox_pct.y - 0.5)}%`;
-            box.style.width = `${Math.min(100, doc.bbox_pct.w + 1.6)}%`;
-            box.style.height = `${Math.min(100, doc.bbox_pct.h + 1.2)}%`;
+            box.style.left = `${Math.max(0, Number(doc.bbox_pct.x) - 0.8)}%`;
+            box.style.top = `${Math.max(0, Number(doc.bbox_pct.y) - 0.5)}%`;
+            box.style.width = `${Math.min(100, Number(doc.bbox_pct.w) + 1.6)}%`;
+            box.style.height = `${Math.min(100, Number(doc.bbox_pct.h) + 1.2)}%`;
             stage.appendChild(box);
           }
           const caption = document.createElement("div");
           caption.className = "p-2.5 rounded-lg bg-[var(--surface)] border hairline text-[11px] font-mono text-[var(--fg-secondary)]";
-          caption.innerHTML = `<span class="font-semibold text-[var(--fg)]">${doc.tag || "ANCHOR"}:</span> ${doc.highlight || ""}`;
+          caption.innerHTML = `<span class="font-semibold text-[var(--fg)]">${esc(doc.tag || "ANCHOR")}:</span> ${esc(doc.highlight || "")}`;
           wrap.appendChild(stage); wrap.appendChild(caption);
+          if (seq !== CANVAS_RENDER_SEQ[containerId]) return;
           container.innerHTML = ""; container.appendChild(wrap);
           await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
           return;
-        } catch (_) { container.innerHTML = fallbackHtml; return; }
+        } catch (_) {
+          if (seq === CANVAS_RENDER_SEQ[containerId]) container.innerHTML = fallbackHtml;
+          return;
+        }
       }
       container.innerHTML = fallbackHtml;
     }
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      PDF_ZOOM = Math.min(2.0, Number((PDF_ZOOM + 0.2).toFixed(1)));
+      document.getElementById("pdfZoomLabel").textContent = `${Math.round(PDF_ZOOM * 100)}%`;
+      renderEvidenceViewer();
+    });
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      PDF_ZOOM = Math.max(0.8, Number((PDF_ZOOM - 0.2).toFixed(1)));
+      document.getElementById("pdfZoomLabel").textContent = `${Math.round(PDF_ZOOM * 100)}%`;
+      renderEvidenceViewer();
+    });
 
     function renderEvidenceGraph(f) {
       const nodes = [
@@ -1903,20 +2094,37 @@
       const edges = [`M 165 90 Q 110 55 52 26`, `M 165 90 Q 220 55 278 26`, `M 165 90 Q 110 125 52 152`, `M 165 90 L 165 164`, `M 165 90 Q 220 125 278 152`];
       const edgeSvg = edges.map(d => `<path d="${d}" fill="none" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="3 3"/>`).join("");
       const nodeSvg = nodes.map((n, idx) => idx === 0
-        ? `<g><circle cx="${n.x}" cy="${n.y}" r="31" fill="var(--cta-bg)" /><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--cta-fg)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${n.label}</text><text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="var(--cta-fg)" opacity="0.78" font-size="8.5">${n.sub}</text></g>`
-        : `<g><rect x="${n.x - 46}" y="${n.y - 17}" width="92" height="34" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600">${n.label}</text><text x="${n.x}" y="${n.y + 10}" text-anchor="middle" fill="var(--fg-muted)" font-size="8.5" font-family="JetBrains Mono, monospace">${n.sub}</text></g>`
+        ? `<g><circle cx="${n.x}" cy="${n.y}" r="31" fill="var(--cta-bg)" /><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--cta-fg)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${esc(n.label)}</text><text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="var(--cta-fg)" opacity="0.78" font-size="8.5">${esc(n.sub)}</text></g>`
+        : `<g><rect x="${n.x - 46}" y="${n.y - 17}" width="92" height="34" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600">${esc(n.label)}</text><text x="${n.x}" y="${n.y + 10}" text-anchor="middle" fill="var(--fg-muted)" font-size="8.5" font-family="JetBrains Mono, monospace">${esc(n.sub)}</text></g>`
       ).join("");
       document.getElementById("evidenceGraphContainer").innerHTML = `<svg viewBox="0 0 330 190" class="w-full h-auto">${edgeSvg}${nodeSvg}</svg>`;
     }
 
+    // ==================== EMPTY-PROJECT SAFE EVIDENCE VIEWER (FLAW #3 FIX) ====================
     function renderEvidenceViewer() {
       const findings = currentProject.findings || [];
       const select = document.getElementById("evidenceFindingSelect");
       if (!findings.length) {
-        select.innerHTML = `<option>No findings available</option>`;
+        select.innerHTML = `<option>No findings in this project yet</option>`;
+        document.getElementById("evSeverityBadge").innerHTML = "";
+        document.getElementById("evClassBadge").innerHTML = "";
+        document.getElementById("evTaintBadge").innerHTML = "";
+        document.getElementById("evDecisionBadge").innerHTML = "";
+        document.getElementById("evActionBox").innerHTML = `<div class="text-xs text-[var(--fg-muted)]">Upload Technical Schedules, Civil 3D Excel, GIS KMZ, or BOQ files in <strong>Overview</strong> to generate evidence-anchored observations.</div>`;
+        document.getElementById("leftDocTitle").textContent = "Source Document";
+        document.getElementById("leftDocMeta").textContent = "No anchor loaded";
+        document.getElementById("leftDocConf").textContent = "—";
+        document.getElementById("leftDocCanvas").innerHTML = `<div class="p-8 text-center text-xs text-[var(--fg-muted)]">No source evidence anchor yet.</div>`;
+        document.getElementById("rightDocTitle").textContent = "Counterpart Document";
+        document.getElementById("rightDocMeta").textContent = "No anchor loaded";
+        document.getElementById("rightDocConf").textContent = "—";
+        document.getElementById("rightDocCanvas").innerHTML = `<div class="p-8 text-center text-xs text-[var(--fg-muted)]">No counterpart evidence anchor yet.</div>`;
+        document.getElementById("evChildItemsCard").classList.add("hidden");
+        document.getElementById("evNormDetails").innerHTML = `<div class="text-xs text-[var(--fg-muted)]">No active finding selected.</div>`;
+        document.getElementById("evidenceGraphContainer").innerHTML = `<div class="p-6 text-center text-xs text-[var(--fg-muted)]">Evidence Graph awaits findings.</div>`;
         return;
       }
-      select.innerHTML = findings.map(f => `<option value="${f.id}">${f.id} [${f.severity || "MAJOR"}] — ${f.entityLabel}</option>`).join("");
+      select.innerHTML = findings.map(f => `<option value="${esc(f.id)}">${esc(f.id)} [${esc(f.severity || "MAJOR")}] — ${esc(f.entityLabel)}</option>`).join("");
       if (!findings.some(f => f.id === activeFindingId)) activeFindingId = findings[0].id;
       select.value = activeFindingId;
       const f = findings.find(item => item.id === activeFindingId);
@@ -1925,15 +2133,14 @@
       document.getElementById("evTaintBadge").innerHTML = f.aiTainted ? `<span class="pill pill-warn font-mono text-[10px]">H1 AI-TAINTED CAP</span>` : "";
       document.getElementById("evDecisionBadge").innerHTML = decisionPill(f.decision);
 
-      // Suggested Compliance Action + Clause Strip
       document.getElementById("evActionBox").innerHTML = `
         <div class="space-y-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--accent)]">
             <span>SUGGESTED COMPLIANCE ACTION</span>
             <span class="text-[var(--fg-muted)]">·</span>
-            <span class="text-[var(--fg-muted)]">${f.codeClause || f.category}</span>
+            <span class="text-[var(--fg-muted)]">${esc(f.codeClause || f.category)}</span>
           </div>
-          <div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${f.suggestedAction || "Review evidence anchors and issue compliance observation to DPR consultant."}</div>
+          <div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${esc(f.suggestedAction || "Review evidence anchors and issue compliance observation to DPR consultant.")}</div>
         </div>
         <span class="pill pill-muted font-mono text-[10px] shrink-0">FOR NHAI OFFICER REVIEW</span>
       `;
@@ -1947,14 +2154,13 @@
       document.getElementById("rightDocConf").textContent = (f.rightDoc || {}).conf || "";
       renderDocCanvas("rightDocCanvas", f.rightDoc || {});
 
-      // Rolled-up child items drawer
       const childCard = document.getElementById("evChildItemsCard");
       const children = f.childItems || [];
       if (children.length > 1) {
         childCard.classList.remove("hidden");
         document.getElementById("evChildCountBadge").textContent = `${f.groupedCount || children.length} items rolled up`;
         document.getElementById("evChildItemsBody").innerHTML = children.map((c, idx) =>
-          `<div class="px-2.5 py-1.5 rounded bg-[var(--bg)] border hairline flex flex-wrap justify-between gap-2"><span>#${idx + 1} · ${Object.entries(c).filter(([k]) => !k.endsWith("_m")).map(([k, v]) => `${k}: ${v}`).join(" | ")}</span></div>`
+          `<div class="px-2.5 py-1.5 rounded bg-[var(--bg)] border hairline flex flex-wrap justify-between gap-2"><span>#${idx + 1} · ${esc(Object.entries(c).filter(([k]) => !k.endsWith("_m")).map(([k, v]) => `${k}: ${v}`).join(" | "))}</span></div>`
         ).join("");
       } else {
         childCard.classList.add("hidden");
@@ -1962,13 +2168,13 @@
 
       const n = f.norm || {};
       document.getElementById("evNormDetails").innerHTML = `
-        <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Entity &amp; Spatial Match</span><span class="font-medium text-[var(--fg)]">${n.entityMatch || "—"}</span></div>
-        <div class="grid grid-cols-2 gap-2.5"><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Left Normalised</span><span class="font-mono font-semibold tabular">${n.leftRaw || "—"}</span></div><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Right Normalised</span><span class="font-mono font-semibold tabular">${n.rightRaw || "—"}</span></div></div>
-        <div class="p-3 rounded-lg ${f.severity === "ADVISORY" ? "pill-info" : "pill-err"} flex flex-col items-start gap-0.5"><span class="text-[11px] font-semibold uppercase tracking-wide">Variance / Delta</span><span class="text-xs font-medium">${n.delta || "—"}</span></div>
-        ${n.scheduleDContext ? `<div class="p-2.5 rounded-lg pill-info text-[11px] leading-relaxed"><strong>Schedule-D Path B Context:</strong> ${n.scheduleDContext}</div>` : ""}
+        <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Entity &amp; Spatial Match</span><span class="font-medium text-[var(--fg)]">${esc(n.entityMatch || "—")}</span></div>
+        <div class="grid grid-cols-2 gap-2.5"><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Left Normalised</span><span class="font-mono font-semibold tabular">${esc(n.leftRaw || "—")}</span></div><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Right Normalised</span><span class="font-mono font-semibold tabular">${esc(n.rightRaw || "—")}</span></div></div>
+        <div class="p-3 rounded-lg ${f.severity === "ADVISORY" ? "pill-info" : "pill-err"} flex flex-col items-start gap-0.5"><span class="text-[11px] font-semibold uppercase tracking-wide">Variance / Delta</span><span class="text-xs font-medium">${esc(n.delta || "—")}</span></div>
+        ${n.scheduleDContext ? `<div class="p-2.5 rounded-lg pill-info text-[11px] leading-relaxed"><strong>Schedule-D Path B Context:</strong> ${esc(n.scheduleDContext)}</div>` : ""}
         <div class="pt-1 space-y-1 text-[11px] text-[var(--fg-muted)] font-mono">
-          <div><strong class="text-[var(--fg-secondary)]">Rule:</strong> ${n.rule || "—"}</div>
-          <div><strong class="text-[var(--fg-secondary)]">Fingerprint:</strong> ${f.fingerprint || "—"} · <strong>EvHash:</strong> ${f.evidenceHash || "—"}</div>
+          <div><strong class="text-[var(--fg-secondary)]">Rule:</strong> ${esc(n.rule || "—")}</div>
+          <div><strong class="text-[var(--fg-secondary)]">Fingerprint:</strong> ${esc(f.fingerprint || "—")} · <strong>EvHash:</strong> ${esc(f.evidenceHash || "—")}</div>
         </div>`;
       document.getElementById("evGraphGateBadge").textContent = f.aiTainted ? "H1 Taint Cap" : f.classification;
       renderEvidenceGraph(f);
@@ -1983,18 +2189,18 @@
       const dupTotal = dupItems.length >= 2 ? dupItems[dupItems.length - 1].stated : 0;
       const netVerified = computedTotal - dupTotal;
       document.getElementById("boqSummaryCards").innerHTML = `
-        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Stated BOQ Total</div><div class="text-xl font-semibold font-mono tabular tracking-tight">${fmtINR(statedTotal)}</div></div>
-        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Verified Deterministic Total</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--ok)">${fmtINR(netVerified)}</div></div>
-        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Potential Overstatement Flagged</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--err)">${fmtINR(statedTotal - netVerified)}</div></div>
+        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Stated BOQ Total</div><div class="text-xl font-semibold font-mono tabular tracking-tight">${esc(fmtINR(statedTotal))}</div></div>
+        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Verified Deterministic Total</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--ok)">${esc(fmtINR(netVerified))}</div></div>
+        <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Potential Overstatement Flagged</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--err)">${esc(fmtINR(statedTotal - netVerified))}</div></div>
       `;
       const tbody = document.getElementById("boqTableBody");
       tbody.innerHTML = !boqs.length
         ? `<tr><td colspan="9" class="px-5 py-10 text-center text-[var(--fg-muted)]">No PDF or Excel BOQ uploaded in this project yet.</td></tr>`
         : boqs.map(it => {
             const comp = Math.round((it.qty || 0) * (it.rate || 0));
-            const pill = it.status === "OK" ? `<span class="pill pill-ok">${it.note}</span>` : it.status.startsWith("WARN") ? `<span class="pill pill-warn">${it.note}</span>` : `<span class="pill pill-err">${it.note}</span>`;
-            const clickAttr = it.findingId ? `onclick="openEvidence('${it.findingId}')" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
-            return `<tr ${clickAttr}><td class="px-5 py-3 font-mono font-semibold">${it.item}</td><td class="px-3 py-3"><div class="text-[var(--fg-secondary)]">${it.desc}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)]">${it.workCategory || "GENERAL"}${it.isHardcodedOverride ? " · HARDCODED AMOUNT" : ""}${it.tfidfDupeOf ? ` · TF-IDF DUPE OF ${it.tfidfDupeOf}` : ""}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${it.unit}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.qty).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.rate).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${fmtINR(it.stated)}</td><td class="px-3 py-3 font-mono tabular text-right font-medium">${fmtINR(comp)}</td><td class="px-3 py-3 font-mono text-[10.5px] text-[var(--fg-muted)]">${it.sorBandStatus || "—"}</td><td class="px-5 py-3 text-right">${pill}</td></tr>`;
+            const pill = it.status === "OK" ? `<span class="pill pill-ok">${esc(it.note)}</span>` : String(it.status || "").startsWith("WARN") ? `<span class="pill pill-warn">${esc(it.note)}</span>` : `<span class="pill pill-err">${esc(it.note)}</span>`;
+            const clickAttr = it.findingId ? `data-open-finding="${esc(it.findingId)}" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
+            return `<tr ${clickAttr}><td class="px-5 py-3 font-mono font-semibold">${esc(it.item)}</td><td class="px-3 py-3"><div class="text-[var(--fg-secondary)]">${esc(it.desc)}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)]">${esc(it.workCategory || "GENERAL")}${it.isHardcodedOverride ? " · HARDCODED AMOUNT" : ""}${it.tfidfDupeOf ? ` · TF-IDF DUPE OF ${esc(it.tfidfDupeOf)}` : ""}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${esc(it.unit)}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.qty).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.rate).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${esc(fmtINR(it.stated))}</td><td class="px-3 py-3 font-mono tabular text-right font-medium">${esc(fmtINR(comp))}</td><td class="px-3 py-3 font-mono text-[10.5px] text-[var(--fg-muted)]">${esc(it.sorBandStatus || "—")}</td><td class="px-5 py-3 text-right">${pill}</td></tr>`;
           }).join("");
     }
 
@@ -2012,9 +2218,9 @@
       ];
       document.getElementById("revisionDiffList").innerHTML = cols.map(col => `
         <div class="p-4 rounded-xl bg-[var(--bg)] border hairline space-y-3">
-          <span class="pill ${col.pill}"><span class="pill-dot" style="background:${col.dot}"></span>${col.group} (${col.items.length})</span>
+          <span class="pill ${col.pill}"><span class="pill-dot" style="background:${col.dot}"></span>${esc(col.group)} (${col.items.length})</span>
           <ul class="space-y-2 text-xs text-[var(--fg-secondary)] leading-relaxed">
-            ${col.items.length ? col.items.map(i => `<li onclick="openEvidence('${i.id}')" class="cursor-pointer hover:underline flex items-start gap-2"><span class="mt-1.5 w-1 h-1 rounded-full shrink-0" style="background:${col.dot}"></span><span><strong class="font-mono">${i.id}</strong> · ${i.entity}: ${i.note}</span></li>`).join("") : `<li class="text-[var(--fg-muted)]">None in current revision.</li>`}
+            ${col.items.length ? col.items.map(i => `<li data-open-finding="${esc(i.id)}" class="cursor-pointer hover:underline flex items-start gap-2"><span class="mt-1.5 w-1 h-1 rounded-full shrink-0" style="background:${col.dot}"></span><span><strong class="font-mono">${esc(i.id)}</strong> · ${esc(i.entity)}: ${esc(i.note)}</span></li>`).join("") : `<li class="text-[var(--fg-muted)]">None in current revision.</li>`}
           </ul>
         </div>`).join("");
 
@@ -2022,7 +2228,7 @@
       document.getElementById("auditCountBadge").textContent = `${logs.length} hash-chained events`;
       document.getElementById("auditTableBody").innerHTML = logs.map(ev => {
         const pill = ev.action === "APPROVED" ? "pill-ok" : (ev.action === "REJECTED" || ev.action === "NEEDS_RE_REVIEW") ? "pill-err" : ev.action === "MODIFIED" ? "pill-warn" : "pill-info";
-        return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3 font-mono tabular text-[var(--fg-muted)] whitespace-nowrap">${ev.time}</td><td class="px-3 py-3"><div class="font-medium">${ev.user}</div><div class="text-[10px] font-mono text-[var(--fg-muted)]">${ev.role || "SYSTEM"}</div></td><td class="px-3 py-3 font-mono font-semibold">${ev.findingId}</td><td class="px-3 py-3"><span class="pill ${pill} font-mono">${ev.action}</span></td><td class="px-3 py-3 text-[var(--fg-secondary)]">${ev.note}</td><td class="px-5 py-3 font-mono text-[10.5px] text-right text-[var(--fg-muted)] whitespace-nowrap">${ev.prevHash || "GENESIS"} → <strong class="text-[var(--fg)]">${ev.eventHash || "—"}</strong></td></tr>`;
+        return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3 font-mono tabular text-[var(--fg-muted)] whitespace-nowrap">${esc(ev.time)}</td><td class="px-3 py-3"><div class="font-medium">${esc(ev.user)}</div><div class="text-[10px] font-mono text-[var(--fg-muted)]">${esc(ev.role || "SYSTEM")}</div></td><td class="px-3 py-3 font-mono font-semibold">${esc(ev.findingId)}</td><td class="px-3 py-3"><span class="pill ${pill} font-mono">${esc(ev.action)}</span></td><td class="px-3 py-3 text-[var(--fg-secondary)]">${esc(ev.note)}</td><td class="px-5 py-3 font-mono text-[10.5px] text-right text-[var(--fg-muted)] whitespace-nowrap">${esc(ev.prevHash || "GENESIS")} → <strong class="text-[var(--fg)]">${esc(ev.eventHash || "—")}</strong></td></tr>`;
       }).join("");
     }
 
@@ -2045,7 +2251,7 @@
         { label: "Deterministic Proof", val: `${detPct}%`, dot: "var(--accent)" },
         { label: "AI-Tainted Capped", val: String(t.aiTaintedFindings || 0), dot: "var(--warn)" }
       ];
-      document.getElementById("benchmarkCards").innerHTML = metrics.map(m => `<div class="p-3.5 rounded-xl bg-[var(--bg)] border hairline space-y-1.5"><div class="flex items-center justify-between text-[11px] text-[var(--fg-muted)]"><span>${m.label}</span><span class="w-1.5 h-1.5 rounded-full" style="background:${m.dot}"></span></div><div class="text-xl font-semibold font-mono tabular tracking-tight">${m.val}</div></div>`).join("");
+      document.getElementById("benchmarkCards").innerHTML = metrics.map(m => `<div class="p-3.5 rounded-xl bg-[var(--bg)] border hairline space-y-1.5"><div class="flex items-center justify-between text-[11px] text-[var(--fg-muted)]"><span>${esc(m.label)}</span><span class="w-1.5 h-1.5 rounded-full" style="background:${m.dot}"></span></div><div class="text-xl font-semibold font-mono tabular tracking-tight">${esc(m.val)}</div></div>`).join("");
 
       const bars = [
         { name: `Confirmed Deterministic Findings (${cls.CONFIRMED})`, pct: Math.round((cls.CONFIRMED / totalF) * 100), color: "var(--err)" },
@@ -2053,7 +2259,7 @@
         { name: `Unable to Validate / Missing Evidence (${cls.UNABLE_TO_VALIDATE})`, pct: Math.round((cls.UNABLE_TO_VALIDATE / totalF) * 100), color: "var(--fg-muted)" },
         { name: `Critical + Major Severity Share (${sev.CRITICAL + sev.MAJOR} of ${(currentProject.findings || []).length})`, pct: Math.round(((sev.CRITICAL + sev.MAJOR) / totalF) * 100), color: "var(--accent)" }
       ];
-      document.getElementById("benchmarkBars").innerHTML = `<div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Live Active-Project Verification Distribution (Neon PostgreSQL)</div>${bars.map(b => `<div class="space-y-1.5"><div class="flex justify-between text-xs"><span class="text-[var(--fg-secondary)]">${b.name}</span><span class="font-mono tabular font-medium">${b.pct}%</span></div><div class="w-full h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden"><div class="h-full rounded-full" style="width:${b.pct}%;background:${b.color};"></div></div></div>`).join("")}`;
+      document.getElementById("benchmarkBars").innerHTML = `<div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Live Active-Project Verification Distribution (Neon PostgreSQL)</div>${bars.map(b => `<div class="space-y-1.5"><div class="flex justify-between text-xs"><span class="text-[var(--fg-secondary)]">${esc(b.name)}</span><span class="font-mono tabular font-medium">${b.pct}%</span></div><div class="w-full h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden"><div class="h-full rounded-full" style="width:${b.pct}%;background:${b.color};"></div></div></div>`).join("")}`;
     }
 
     async function loadAdminUsers() {
@@ -2064,19 +2270,19 @@
         const users = await apiFetch("/api/admin/users");
         tbody.innerHTML = users.map(u => `
           <tr class="hover:bg-[var(--surface-hover)]">
-            <td class="px-5 py-3 font-medium">${u.fullName}</td>
-            <td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${u.email}</td>
-            <td class="px-3 py-3"><span class="pill ${roleBadgeClass(u.role)} font-mono">${u.role}</span></td>
-            <td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${u.lastLoginAt}</td>
+            <td class="px-5 py-3 font-medium">${esc(u.fullName)}</td>
+            <td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${esc(u.email)}</td>
+            <td class="px-3 py-3"><span class="pill ${roleBadgeClass(u.role)} font-mono">${esc(u.role)}</span></td>
+            <td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${esc(u.lastLoginAt)}</td>
             <td class="px-5 py-3 text-right">
-              <select onchange="changeUserRole(${u.id}, this.value)" class="input-clean text-xs px-2.5 py-1.5">
+              <select onchange="changeUserRole(${Number(u.id)}, this.value)" class="input-clean text-xs px-2.5 py-1.5">
                 ${["ADMIN", "LEAD_ENGINEER", "REVIEWER", "CONSULTANT", "VIEWER"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${r}</option>`).join("")}
               </select>
             </td>
           </tr>
         `).join("");
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-6 text-center text-[var(--err)]">${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-6 text-center text-[var(--err)]">${esc(err.message)}</td></tr>`;
       }
     }
 
@@ -2099,20 +2305,46 @@
       renderHeaderMeta();
       renderOverview();
       renderFindings();
-      if (activeTab === "evidence") renderEvidenceViewer();
+      renderEvidenceViewer();
       renderBoq();
       renderAudit();
       renderBenchmarks();
       applyRbacUI();
     }
 
-    // ==================== ACTION HANDLERS ====================
+    // ==================== PROJECT SWITCH, ADMIN DELETE & SAMPLE SEED ====================
     document.getElementById("projectSelect").addEventListener("change", async (e) => {
       const id = e.target.value;
       if (IS_LIVE_API) {
-        try { currentProject = await apiFetch(`/api/projects/${id}`); activeFindingId = currentProject.findings[0]?.id || ""; renderAll(); }
-        catch (err) { showToast(err.message); }
+        try {
+          currentProject = await apiFetch(`/api/projects/${id}`);
+          activeFindingId = (currentProject.findings || [])[0]?.id || "";
+          clearPdfCache();
+          renderAll();
+        } catch (err) { showToast(err.message); }
       }
+    });
+
+    document.getElementById("deleteProjectBtn").addEventListener("click", async () => {
+      if (!getPerms().can_delete_project || !IS_LIVE_API || currentProject.isSample) return;
+      if (!window.confirm(`Permanently delete "${currentProject.name}" and all its documents/findings from Neon PostgreSQL?`)) return;
+      const btn = document.getElementById("deleteProjectBtn");
+      btn.disabled = true;
+      try {
+        await apiFetch(`/api/projects/${currentProject.id}`, { method: "DELETE" });
+        showToast(`Deleted project "${currentProject.name}"`);
+        clearPdfCache();
+        projectList = await apiFetch("/api/projects");
+        if (!projectList.length) {
+          currentProject = await apiFetch("/api/projects/seed-sample", { method: "POST", timeoutMs: 30000 });
+          projectList = await apiFetch("/api/projects");
+        } else {
+          currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
+        }
+        activeFindingId = (currentProject.findings || [])[0]?.id || "";
+        renderAll();
+      } catch (err) { showToast(err.message); }
+      finally { btn.disabled = false; }
     });
 
     document.getElementById("loadSampleBtn").addEventListener("click", async () => {
@@ -2121,83 +2353,138 @@
         openAuthModal("login");
         return showToast("Log in as Reviewer, Lead Engineer, or Admin to reset the public NH-44 sandbox");
       }
+      const btn = document.getElementById("loadSampleBtn");
+      btn.disabled = true;
       showToast("Seeding synthetic NH-44 sandbox & running v5.5 pipeline in Neon…");
       try {
-        currentProject = await apiFetch("/api/projects/seed-sample?force_reset=true", { method: "POST", timeoutMs: 30000 });
+        currentProject = await apiFetch("/api/projects/seed-sample?force_reset=true", { method: "POST", timeoutMs: 35000 });
         projectList = await apiFetch("/api/projects");
-        activeFindingId = currentProject.findings[0]?.id || "";
-        pdfCache.clear();
+        activeFindingId = (currentProject.findings || [])[0]?.id || "";
+        clearPdfCache();
         renderAll();
         showToast("Public NH-44 synthetic sandbox loaded in Neon PostgreSQL!");
       } catch (err) { showToast(err.message); }
+      finally { btn.disabled = false; }
     });
 
-    // Multi-Format Async HTTP 202 Upload + Live Job Polling
+    // ==================== MULTI-FILE DRAG & DROP + INSTANT PRE-VALIDATION + LOCKED ASYNC UPLOAD (FLAW #4 FIX) ====================
+    let STAGED_FILES = [];
+    const fileInput = document.getElementById("pdfFileInput");
+    const dropZone = document.getElementById("dropZoneBox");
+    const selectedHint = document.getElementById("selectedFilesHint");
+
+    function updateSelectedFilesUI(fileList) {
+      STAGED_FILES = Array.from(fileList || []);
+      if (!STAGED_FILES.length) {
+        selectedHint.textContent = "Drag & drop multiple Schedules, Curve Excel, and KMZ together";
+        return;
+      }
+      const totalMb = (STAGED_FILES.reduce((a, f) => a + f.size, 0) / 1048576).toFixed(2);
+      selectedHint.textContent = `${STAGED_FILES.length} file(s) staged (${totalMb} MB): ${STAGED_FILES.map(f => f.name).join(", ").slice(0, 80)}`;
+    }
+    fileInput.addEventListener("change", () => updateSelectedFilesUI(fileInput.files));
+    if (dropZone) {
+      ["dragenter", "dragover"].forEach(ev => dropZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = "var(--accent)";
+        dropZone.style.background = "var(--accent-soft)";
+      }));
+      ["dragleave", "drop"].forEach(ev => dropZone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropZone.style.borderColor = "";
+        dropZone.style.background = "";
+      }));
+      dropZone.addEventListener("drop", (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          updateSelectedFilesUI(e.dataTransfer.files);
+        }
+      });
+    }
+
     document.getElementById("uploadDocBtn").addEventListener("click", async () => {
       if (!getPerms().can_upload_pdf) {
         openAuthModal("login");
         return showToast("RBAC: Log in as Consultant, Reviewer, Lead Engineer, or Admin to upload DPR files");
       }
+      if (!IS_LIVE_API || typeof currentProject.id !== "number") {
+        return showToast("Connect live Render API before uploading files");
+      }
+      const files = STAGED_FILES.length ? STAGED_FILES : Array.from(fileInput.files || []);
+      if (!files.length) return showToast("Choose or drag-and-drop .pdf, .xlsx, .csv, .kmz, or .zip file(s) first");
+
+      // Instant client-side pre-validation (0-byte & 35 MB limits — Flaw #11 fix)
+      for (const f of files) {
+        if (f.size === 0) return showToast(`Rejected "${f.name}": file is empty (0 bytes).`);
+        if (f.size > 35 * 1024 * 1024) return showToast(`Rejected "${f.name}": exceeds 35 MB limit.`);
+      }
+
+      const upBtn = document.getElementById("uploadDocBtn");
       const docType = document.getElementById("uploadDocType").value;
-      const fileInput = document.getElementById("pdfFileInput");
-      const file = fileInput.files[0];
-      if (!file) return showToast("Choose a .pdf, .xlsx, .csv, .kmz, or .zip file first");
-
-      const fd = new FormData();
-      fd.append("doc_type", docType);
-      fd.append("version", "v1.0");
-      fd.append("file", file);
-
+      const targetProjectId = currentProject.id; // Guard against mid-poll project switch!
       const jobBox = document.getElementById("asyncJobBox");
       const jobLbl = document.getElementById("asyncJobLabel");
       const jobPct = document.getElementById("asyncJobPct");
       const jobBar = document.getElementById("asyncJobBar");
+
+      upBtn.disabled = true;
+      upBtn.textContent = `Uploading ${files.length} file(s)…`;
       jobBox.classList.remove("hidden");
-      jobLbl.textContent = `Uploading ${file.name}…`;
-      jobPct.textContent = "5%";
-      jobBar.style.width = "5%";
 
       try {
-        const queued = await apiFetch(`/api/projects/${currentProject.id}/documents`, { method: "POST", body: fd, timeoutMs: 45000 });
-        fileInput.value = "";
-        if (queued.jobId) {
-          showToast(`Job #${queued.jobId} queued (${queued.filesQueued} file(s))`);
-          let done = false;
-          for (let attempt = 0; attempt < 90; attempt++) {
-            await new Promise(r => setTimeout(r, 900));
-            const st = await apiFetch(`/api/jobs/${queued.jobId}`);
-            jobLbl.textContent = `${st.status} · ${st.filename}`;
-            jobPct.textContent = `${st.progressPct}%`;
-            jobBar.style.width = `${st.progressPct}%`;
-            if (st.status === "READY") {
-              done = true;
-              showToast(`Verified ${st.filename} in ${(st.durationMs / 1000).toFixed(1)}s · Gate 1: ${st.gate1Status}`);
-              break;
+        for (let fi = 0; fi < files.length; fi++) {
+          const file = files[fi];
+          jobLbl.textContent = `[${fi + 1}/${files.length}] Uploading ${file.name}…`;
+          jobPct.textContent = "5%";
+          jobBar.style.width = "5%";
+
+          const fd = new FormData();
+          fd.append("doc_type", docType);
+          fd.append("version", "v1.0");
+          fd.append("file", file);
+
+          const queued = await apiFetch(`/api/projects/${targetProjectId}/documents`, { method: "POST", body: fd, timeoutMs: 45000 });
+          if (queued.jobId) {
+            let done = false;
+            for (let attempt = 0; attempt < 90; attempt++) {
+              await new Promise(r => setTimeout(r, 900));
+              const st = await apiFetch(`/api/jobs/${queued.jobId}`);
+              jobLbl.textContent = `[${fi + 1}/${files.length}] ${st.status} · ${st.filename}`;
+              jobPct.textContent = `${st.progressPct}%`;
+              jobBar.style.width = `${st.progressPct}%`;
+              if (st.status === "READY") {
+                done = true;
+                showToast(`Verified ${st.filename} in ${(st.durationMs / 1000).toFixed(1)}s · Gate 1: ${st.gate1Status}`);
+                break;
+              }
+              if (st.status === "FAILED") throw new Error(st.errorMsg || `Failed processing ${file.name}`);
             }
-            if (st.status === "FAILED") {
-              throw new Error(st.errorMsg || "Ingestion job failed");
-            }
+            if (!done) showToast(`${file.name} is still processing in background`);
           }
-          if (!done) showToast("Job still processing — click Refresh shortly");
-          currentProject = await apiFetch(`/api/projects/${currentProject.id}`);
-        } else {
-          currentProject = queued;
         }
-        activeFindingId = currentProject.findings[0]?.id || "";
-        pdfCache.clear();
-        renderAll();
+        fileInput.value = "";
+        updateSelectedFilesUI([]);
+        if (currentProject.id === targetProjectId) {
+          currentProject = await apiFetch(`/api/projects/${targetProjectId}`);
+          activeFindingId = (currentProject.findings || [])[0]?.id || "";
+          clearPdfCache();
+          renderAll();
+        }
       } catch (err) {
         showToast(err.message);
       } finally {
+        upBtn.disabled = false;
+        upBtn.textContent = "Upload & Queue Verification";
         setTimeout(() => jobBox.classList.add("hidden"), 2500);
       }
     });
 
+    // ==================== HONEST PIPELINE RUNNER (FLAW #9 FIX) ====================
     document.getElementById("runPipelineTopBtn").addEventListener("click", async () => {
       if (IS_LIVE_API && !getPerms().can_run_pipeline) {
         openAuthModal("login");
         return showToast("RBAC: Log in as Consultant, Reviewer, Lead Engineer, or Admin to run the pipeline");
       }
+      const pipeBtn = document.getElementById("runPipelineTopBtn");
       const banner = document.getElementById("pipelineBanner");
       const statusText = document.getElementById("pipelineStatusText");
       const pctEl = document.getElementById("pipelinePct");
@@ -2210,27 +2497,49 @@
         "Stage 4 · Evaluating Pinned IRC/MoRTH/SoR JSON Rules & TF-IDF / MAD BOQ",
         "Stage 5 · Enforcing Hard AI Taint Cap, SHA-256 Fingerprints & Gate-1 Status"
       ];
+
+      pipeBtn.disabled = true;
       banner.classList.remove("hidden");
+      barFill.style.background = "var(--accent)";
       barFill.style.width = "0%";
       steps.forEach(s => { s.className = "px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]"; });
-      const apiPromise = IS_LIVE_API ? apiFetch(`/api/projects/${currentProject.id}/run`, { method: "POST", timeoutMs: 45000 }) : Promise.resolve(null);
+
+      let apiErr = null;
+      const apiPromise = IS_LIVE_API
+        ? apiFetch(`/api/projects/${currentProject.id}/run`, { method: "POST", timeoutMs: 45000 }).catch(e => { apiErr = e; return null; })
+        : Promise.resolve(null);
+
       for (let i = 0; i < steps.length; i++) {
+        if (apiErr) break;
         statusText.textContent = msgs[i]; pctEl.textContent = `${(i + 1) * 20}%`; barFill.style.width = `${(i + 1) * 20}%`;
         if (i > 0) steps[i - 1].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-ok font-medium";
         steps[i].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-info font-semibold";
-        await new Promise(r => setTimeout(r, 400));
+        await new Promise(r => setTimeout(r, 380));
       }
-      try {
-        const res = await apiPromise;
-        if (res && res.project) { currentProject = res.project; activeFindingId = currentProject.findings[0]?.id || ""; renderAll(); }
+
+      const res = await apiPromise;
+      if (apiErr) {
+        barFill.style.background = "var(--err)";
+        statusText.textContent = `Pipeline failed: ${apiErr.message}`;
+        showToast(apiErr.message);
+      } else {
+        if (res && res.project) {
+          currentProject = res.project;
+          activeFindingId = (currentProject.findings || [])[0]?.id || "";
+          renderAll();
+        }
         steps[steps.length - 1].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-ok font-medium";
         statusText.textContent = `Pipeline complete · Gate 1: ${currentProject.gate1Status} · Evidence Graph committed`;
         showToast(`v5.5 Verification complete (Gate 1: ${currentProject.gate1Status})`);
-      } catch (err) { showToast(err.message); }
-      setTimeout(() => banner.classList.add("hidden"), 2200);
+      }
+      pipeBtn.disabled = false;
+      setTimeout(() => banner.classList.add("hidden"), 2500);
     });
 
+    // ==================== LOCKED OFFICER SIGN-OFF (FLAW #8 FIX) ====================
+    let DECISION_IN_FLIGHT = false;
     async function recordDecision(action, overrideText) {
+      if (DECISION_IN_FLIGHT) return;
       if (!getPerms().can_decide_finding) {
         openAuthModal("login");
         return showToast("RBAC: Gate-2 Officer Sign-Off requires Reviewer, Lead Engineer, or Admin role");
@@ -2238,6 +2547,8 @@
       const f = (currentProject.findings || []).find(item => item.id === activeFindingId);
       if (!f || !f.dbId) return;
       const comment = document.getElementById("decisionComment").value.trim();
+      DECISION_IN_FLIGHT = true;
+      document.querySelectorAll(".decision-btn, #submitModifyBtn").forEach(b => b.disabled = true);
       try {
         currentProject = await apiFetch(`/api/findings/${f.dbId}/decision`, {
           method: "POST",
@@ -2251,6 +2562,10 @@
         renderAll();
         showToast(`${f.id} signed off as ${action} · Hash-chained to Neon PostgreSQL`);
       } catch (err) { showToast(err.message); }
+      finally {
+        DECISION_IN_FLIGHT = false;
+        document.querySelectorAll(".decision-btn, #submitModifyBtn").forEach(b => b.disabled = false);
+      }
     }
 
     document.querySelectorAll(".decision-btn").forEach(btn => btn.addEventListener("click", () => recordDecision(btn.dataset.action)));
@@ -2306,25 +2621,33 @@
       renderEvidenceViewer();
     });
 
-    async function downloadAuthFile(path, filename) {
+    // ==================== EXPORT WITH BUSY STATE & BLOB CLEANUP (FLAW #11 FIX) ====================
+    async function downloadAuthFile(path, filename, triggerBtn = null) {
       if (!IS_LIVE_API) return showToast("Connect Render API for live export");
+      const prevText = triggerBtn ? triggerBtn.textContent : "";
+      if (triggerBtn) { triggerBtn.disabled = true; triggerBtn.textContent = "Exporting…"; }
       try {
         const headers = AUTH_TOKEN ? { Authorization: `Bearer ${AUTH_TOKEN}` } : {};
         const resp = await fetch(`${API_BASE}${path}`, { headers });
         if (!resp.ok) throw new Error(`Export failed (HTTP ${resp.status})`);
         const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
+        a.href = url;
         a.download = filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
         showToast(`Downloaded ${filename}`);
       } catch (err) { showToast(err.message); }
+      finally {
+        if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = prevText; }
+      }
     }
     document.getElementById("exportCsvTopBtn").addEventListener("click", () => downloadAuthFile(`/api/projects/${currentProject.id}/export.csv`, `NHAI_Scrutiny_${currentProject.slug}.csv`));
-    document.getElementById("exportCsvBtn2").addEventListener("click", () => downloadAuthFile(`/api/projects/${currentProject.id}/export.csv`, `NHAI_Scrutiny_${currentProject.slug}.csv`));
-    document.getElementById("exportXlsxBtn").addEventListener("click", () => downloadAuthFile(`/api/projects/${currentProject.id}/export.xlsx`, `NHAI_Scrutiny_${currentProject.slug}.xlsx`));
+    document.getElementById("exportCsvBtn2").addEventListener("click", (e) => downloadAuthFile(`/api/projects/${currentProject.id}/export.csv`, `NHAI_Scrutiny_${currentProject.slug}.csv`, e.currentTarget));
+    document.getElementById("exportXlsxBtn").addEventListener("click", (e) => downloadAuthFile(`/api/projects/${currentProject.id}/export.xlsx`, `NHAI_Scrutiny_${currentProject.slug}.xlsx`, e.currentTarget));
 
     // Modals: API, New Project, PDF
     document.getElementById("openApiModalBtn").addEventListener("click", () => { document.getElementById("apiUrlInput").value = API_BASE; document.getElementById("apiModal").classList.remove("hidden"); });
@@ -2333,7 +2656,8 @@
     document.getElementById("saveApiUrlBtn").addEventListener("click", async () => {
       const v = document.getElementById("apiUrlInput").value.trim().replace(/\/+$/, "");
       if (!v) return;
-      API_BASE = v; try { localStorage.setItem("dpr_sentinel_api_url", v); } catch (_) {}
+      API_BASE = v; IS_LIVE_API = false;
+      try { localStorage.setItem("dpr_sentinel_api_url", v); } catch (_) {}
       document.getElementById("apiModal").classList.add("hidden");
       await initBackend();
     });
@@ -2344,11 +2668,14 @@
         return showToast("RBAC: Log in as Admin, Lead Engineer, or Consultant to create projects");
       }
       document.getElementById("newProjectModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("newProjName").focus(), 40);
     });
     ["closeNewProjModal", "cancelNewProjBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => document.getElementById("newProjectModal").classList.add("hidden")));
     document.getElementById("createProjSubmitBtn").addEventListener("click", async () => {
       const name = document.getElementById("newProjName").value.trim();
       if (!name) return showToast("Enter a project name");
+      const btn = document.getElementById("createProjSubmitBtn");
+      btn.disabled = true; btn.textContent = "Creating…";
       try {
         currentProject = await apiFetch("/api/projects", {
           method: "POST",
@@ -2365,16 +2692,18 @@
         });
         projectList = await apiFetch("/api/projects");
         activeFindingId = "";
+        clearPdfCache();
         renderAll();
         document.getElementById("newProjName").value = "";
         document.getElementById("newProjectModal").classList.add("hidden");
         showToast(`Created '${name}' pinned to ${currentProject.stateCode}:${currentProject.sorYear} SoR`);
       } catch (err) { showToast(err.message); }
+      finally { btn.disabled = false; btn.textContent = "Create in Neon DB"; }
     });
 
     document.getElementById("openPdfPreviewBtn").addEventListener("click", () => {
       const p = currentProject;
-      document.getElementById("pdfModalBody").innerHTML = `<div class="p-4 rounded-xl bg-[var(--bg)] border hairline flex flex-wrap justify-between gap-2"><div><div class="font-semibold text-sm">${p.name}</div><div class="text-[var(--fg-muted)] mt-0.5">${p.codePack} · ${p.morth} · SoR ${p.stateCode || "GJ"}:${p.sorYear || 2025} · ${p.revision} (${p.mode})</div><div class="text-[11px] font-mono text-[var(--accent)] mt-1">Gate-1 Status: ${p.gate1Status || "PENDING"} · Pending Field &amp; Geotechnical Appraisal</div></div><div class="font-mono tabular text-right text-[var(--fg-secondary)]"><div>Total Findings: ${(p.findings||[]).length}</div><div>Approved: ${(p.findings||[]).filter(f => f.decision === "APPROVED").length} · Pending: ${(p.findings||[]).filter(f => f.decision === "PENDING").length}</div></div></div><div class="space-y-3">${(p.findings||[]).map(f => `<div class="p-4 rounded-xl border hairline space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-mono font-semibold">${f.id} — ${f.entityLabel}</span><span class="flex items-center gap-1.5">${severityPill(f.severity)} ${classPill(f.classification)} ${decisionPill(f.decision)}</span></div><div class="text-[var(--fg-secondary)]">${f.summary}</div><div class="text-[11px] text-[var(--accent)]"><strong>Action:</strong> ${f.suggestedAction || ""}</div><div class="text-[11px] text-[var(--fg-muted)] font-mono">Clause: ${f.codeClause || ""} · Fingerprint: ${f.fingerprint || ""}</div><div class="text-[11px] text-[var(--fg-muted)] font-mono">Source A: ${(f.leftDoc||{}).title || ""} (${(f.leftDoc||{}).meta || ""}) | Source B: ${(f.rightDoc||{}).title || ""} (${(f.rightDoc||{}).meta || ""})</div></div>`).join("")}</div>`;
+      document.getElementById("pdfModalBody").innerHTML = `<div class="p-4 rounded-xl bg-[var(--bg)] border hairline flex flex-wrap justify-between gap-2"><div><div class="font-semibold text-sm">${esc(p.name)}</div><div class="text-[var(--fg-muted)] mt-0.5">${esc(p.codePack)} · ${esc(p.morth)} · SoR ${esc(p.stateCode || "GJ")}:${esc(p.sorYear || 2025)} · ${esc(p.revision)} (${esc(p.mode)})</div><div class="text-[11px] font-mono text-[var(--accent)] mt-1">Gate-1 Status: ${esc(p.gate1Status || "PENDING")} · Pending Field &amp; Geotechnical Appraisal</div></div><div class="font-mono tabular text-right text-[var(--fg-secondary)]"><div>Total Findings: ${(p.findings||[]).length}</div><div>Approved: ${(p.findings||[]).filter(f => f.decision === "APPROVED").length} · Pending: ${(p.findings||[]).filter(f => f.decision === "PENDING").length}</div></div></div><div class="space-y-3">${(p.findings||[]).map(f => `<div class="p-4 rounded-xl border hairline space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-mono font-semibold">${esc(f.id)} — ${esc(f.entityLabel)}</span><span class="flex items-center gap-1.5">${severityPill(f.severity)} ${classPill(f.classification)} ${decisionPill(f.decision)}</span></div><div class="text-[var(--fg-secondary)]">${esc(f.summary)}</div><div class="text-[11px] text-[var(--accent)]"><strong>Action:</strong> ${esc(f.suggestedAction || "")}</div><div class="text-[11px] text-[var(--fg-muted)] font-mono">Clause: ${esc(f.codeClause || "")} · Fingerprint: ${esc(f.fingerprint || "")}</div><div class="text-[11px] text-[var(--fg-muted)] font-mono">Source A: ${esc((f.leftDoc||{}).title || "")} (${esc((f.leftDoc||{}).meta || "")}) | Source B: ${esc((f.rightDoc||{}).title || "")} (${esc((f.rightDoc||{}).meta || "")})</div></div>`).join("")}</div>`;
       document.getElementById("pdfModal").classList.remove("hidden");
     });
     document.getElementById("closePdfModal").addEventListener("click", () => document.getElementById("pdfModal").classList.add("hidden"));
