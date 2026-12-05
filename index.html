@@ -934,6 +934,7 @@
               <span id="evClassBadge"></span>
               <span id="evTaintBadge"></span>
               <span id="evDecisionBadge"></span>
+              <span id="evFingerprintBadge"></span>
             </div>
             <div class="flex items-center gap-1.5">
               <div id="pdfZoomControls" class="flex items-center gap-1 mr-1">
@@ -1182,8 +1183,8 @@
     </main>
   </div>
 
-  <!-- Global Floating Toast -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] text-xs font-medium flex items-center gap-2.5 max-w-md" style="box-shadow:var(--shadow-float);">
+  <!-- Global Floating Toast (top-right below sticky header so it never covers Corridor Map) -->
+  <div id="toast" class="hidden fixed top-16 right-5 z-50 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] text-xs font-medium flex items-center gap-2.5 max-w-md" style="box-shadow:var(--shadow-float);">
     <span class="w-2 h-2 rounded-full shrink-0" style="background:var(--ok)"></span>
     <span id="toastMsg">Saved</span>
   </div>
@@ -2351,9 +2352,9 @@
 
       document.getElementById("kpiCards").innerHTML = `
         <button data-jump-severity="CRITICAL" class="card-interactive p-4 text-left space-y-2 cursor-pointer">
-          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Critical Blockers</span><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span></div>
+          <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Critical Findings</span><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span></div>
           <div class="text-2xl font-semibold tracking-tight tabular">${sev.CRITICAL}</div>
-          <div class="text-[11.5px] text-[var(--fg-muted)]">${confCrit} verified · click to inspect</div>
+          <div class="text-[11.5px] text-[var(--fg-muted)]">${confCrit} Confirmed · ${Math.max(0, sev.CRITICAL - confCrit)} Visual Check</div>
         </button>
         <button data-jump-severity="MAJOR" class="card-interactive p-4 text-left space-y-2 cursor-pointer">
           <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Major Observations</span><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span></div>
@@ -2472,7 +2473,7 @@
             <td class="px-3 py-3.5 max-w-md"><div class="text-[var(--fg-secondary)] leading-relaxed">${esc(f.summary)}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)] mt-1">${esc(f.codeClause || f.category)}</div></td>
             <td class="px-3 py-3.5 whitespace-nowrap space-y-1"><div>${classPill(f.classification)}</div>${f.aiTainted ? `<div><span class="pill pill-warn text-[10px]">AI-Assisted</span></div>` : ""}</td>
             <td class="px-3 py-3.5 whitespace-nowrap">${decisionPill(f.decision)}</td>
-            <td class="px-5 py-3.5 text-right"><span class="text-xs font-medium text-[var(--accent)] hover:underline">Inspect →</span></td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap"><span class="text-xs font-medium text-[var(--accent)] hover:underline whitespace-nowrap">Inspect →</span></td>
           </tr>`).join("");
     }
 
@@ -2588,8 +2589,8 @@
             box.className = `pdf-bbox-overlay ${doc.bboxClass === "bbox-err" ? "pdf-bbox-err" : doc.bboxClass === "bbox-warn" ? "pdf-bbox-warn" : "pdf-bbox-primary"}`;
             box.style.left = `${Math.max(0, Number(doc.bbox_pct.x) - 0.8)}%`;
             box.style.top = `${Math.max(0, Number(doc.bbox_pct.y) - 0.5)}%`;
-            box.style.width = `${Math.min(100, Number(doc.bbox_pct.w) + 1.6)}%`;
-            box.style.height = `${Math.min(100, Number(doc.bbox_pct.h) + 1.2)}%`;
+            box.style.width = `${Math.min(100, Number(doc.bbox_pct.w) + 2.0)}%`;
+            box.style.height = `${Math.min(100, Number(doc.bbox_pct.h) + 2.4)}%`;
             stage.appendChild(box);
           }
           const caption = document.createElement("div");
@@ -2646,6 +2647,7 @@
         document.getElementById("evClassBadge").innerHTML = "";
         document.getElementById("evTaintBadge").innerHTML = "";
         document.getElementById("evDecisionBadge").innerHTML = "";
+        document.getElementById("evFingerprintBadge").innerHTML = "";
         document.getElementById("evActionBox").innerHTML = `<div class="text-xs text-[var(--fg-muted)]">Upload Technical Schedules, Civil 3D Excel, GIS KMZ, or BOQ files in <strong>Overview</strong> to generate evidence-backed findings.</div>`;
         document.getElementById("leftDocTitle").textContent = "Source Document";
         document.getElementById("leftDocMeta").textContent = "No anchor loaded";
@@ -2673,6 +2675,9 @@
       document.getElementById("evClassBadge").innerHTML = classPill(f.classification);
       document.getElementById("evTaintBadge").innerHTML = f.aiTainted ? `<span class="pill pill-warn text-[10px]">AI-Assisted · Visual Check Required</span>` : "";
       document.getElementById("evDecisionBadge").innerHTML = decisionPill(f.decision);
+      document.getElementById("evFingerprintBadge").innerHTML = f.fingerprint
+        ? `<span class="pill pill-muted font-mono text-[10px]" title="Content-addressed SHA-256 Finding Fingerprint">FP: ${esc(f.fingerprint.slice(0, 8))} · Hash-Verified</span>`
+        : "";
 
       document.getElementById("evActionBox").innerHTML = `
         <div class="space-y-1 min-w-0">

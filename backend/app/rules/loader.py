@@ -37,6 +37,8 @@ def match_sor_band(description: str, unit: str, sor_pack: Optional[Dict[str, Any
     unit_l = (unit or "").lower().strip()
     for band in sor_pack.get("bands", []):
         if unit_l in band.get("units", []) or any(u == unit_l for u in band.get("units", [])):
+            if any(ex in desc_l for ex in band.get("exclude_keywords", [])):
+                continue
             if any(kw in desc_l for kw in band.get("keywords", [])):
                 return band
     return None

@@ -6,13 +6,14 @@
       "label": "Gujarat R&B / MoRTH 5th Rev SoR (2025)",
       "escalation_factor": 1.0,
       "bands": [
-        { "id": "MORTH_305_EMBANKMENT", "keywords": ["embankment", "subgrade", "earthwork", "excavation"], "units": ["cum", "m3", "m³"], "min": 180, "max": 480 },
-        { "id": "MORTH_401_GSB", "keywords": ["granular sub-base", "gsb", "sub base"], "units": ["cum", "m3", "m³"], "min": 1350, "max": 2800 },
+        { "id": "MORTH_301_EXCAVATION", "keywords": ["excavation", "earthwork in excavation", "roadway excavation"], "exclude_keywords": ["embankment", "subgrade", "backfill"], "units": ["cum", "m3", "m³"], "min": 35, "max": 350 },
+        { "id": "MORTH_305_EMBANKMENT", "keywords": ["embankment", "subgrade", "earthwork"], "exclude_keywords": ["excavation", "cutting", "dismantling", "clearing", "grubbing", "scarifying"], "units": ["cum", "m3", "m³"], "min": 180, "max": 480 },
+        { "id": "MORTH_401_GSB", "keywords": ["granular sub-base", "gsb", "sub base"], "exclude_keywords": ["pqc", "pavement quality concrete", "cement concrete", "dlc", "lean concrete"], "units": ["cum", "m3", "m³"], "min": 1350, "max": 2800 },
         { "id": "MORTH_406_WMM", "keywords": ["wet mix macadam", "wmm"], "units": ["cum", "m3", "m³"], "min": 1650, "max": 3200 },
         { "id": "MORTH_505_DBM", "keywords": ["dense bituminous", "dbm"], "units": ["cum", "m3", "m³"], "min": 6500, "max": 11500 },
         { "id": "MORTH_507_BC", "keywords": ["bituminous concrete", "bc grading"], "units": ["cum", "m3", "m³"], "min": 7500, "max": 13500 },
-        { "id": "MORTH_1700_CONCRETE_M35", "keywords": ["m35", "m30", "m40", "rcc", "concrete"], "units": ["cum", "m3", "m³"], "min": 7200, "max": 13800 },
-        { "id": "MORTH_1600_STEEL_FE500D", "keywords": ["fe500", "fe550", "reinforcement", "steel", "tmt"], "units": ["mt", "tonne", "t"], "min": 62000, "max": 98000 },
+        { "id": "MORTH_1700_CONCRETE_M35", "keywords": ["m35", "m30", "m40", "rcc", "concrete"], "exclude_keywords": ["lean", "dlc", "pqc", "pavement", "m15", "m20", "m25", "pipe", "kerb", "drain"], "units": ["cum", "m3", "m³"], "min": 7200, "max": 13800 },
+        { "id": "MORTH_1600_STEEL_FE500D", "keywords": ["fe500", "fe550", "reinforcement", "steel", "tmt"], "exclude_keywords": ["structural steel", "railing", "crash barrier"], "units": ["mt", "tonne", "t"], "min": 62000, "max": 98000 },
         { "id": "MORTH_803_THERMOPLASTIC", "keywords": ["thermoplastic", "road marking", "lane marking"], "units": ["sqm", "m2", "m²"], "min": 420, "max": 980 },
         { "id": "MORTH_811_CRASH_BARRIER", "keywords": ["crash barrier", "w-beam", "mbcb", "metal beam"], "units": ["rm", "m", "rmt"], "min": 2600, "max": 5800 }
       ]
@@ -23,13 +24,14 @@
       "label": "NHAI All-India MoRTH Standard Reference SoR (2025)",
       "escalation_factor": 1.0,
       "bands": [
-        { "id": "MORTH_305_EMBANKMENT", "keywords": ["embankment", "subgrade", "earthwork", "excavation"], "units": ["cum", "m3", "m³"], "min": 160, "max": 520 },
-        { "id": "MORTH_401_GSB", "keywords": ["granular sub-base", "gsb", "sub base"], "units": ["cum", "m3", "m³"], "min": 1200, "max": 3000 },
+        { "id": "MORTH_301_EXCAVATION", "keywords": ["excavation", "earthwork in excavation", "roadway excavation"], "exclude_keywords": ["embankment", "subgrade", "backfill"], "units": ["cum", "m3", "m³"], "min": 35, "max": 380 },
+        { "id": "MORTH_305_EMBANKMENT", "keywords": ["embankment", "subgrade", "earthwork"], "exclude_keywords": ["excavation", "cutting", "dismantling", "clearing", "grubbing", "scarifying"], "units": ["cum", "m3", "m³"], "min": 160, "max": 520 },
+        { "id": "MORTH_401_GSB", "keywords": ["granular sub-base", "gsb", "sub base"], "exclude_keywords": ["pqc", "pavement quality concrete", "cement concrete", "dlc", "lean concrete"], "units": ["cum", "m3", "m³"], "min": 1200, "max": 3000 },
         { "id": "MORTH_406_WMM", "keywords": ["wet mix macadam", "wmm"], "units": ["cum", "m3", "m³"], "min": 1500, "max": 3400 },
         { "id": "MORTH_505_DBM", "keywords": ["dense bituminous", "dbm"], "units": ["cum", "m3", "m³"], "min": 6200, "max": 12000 },
         { "id": "MORTH_507_BC", "keywords": ["bituminous concrete", "bc grading"], "units": ["cum", "m3", "m³"], "min": 7200, "max": 14000 },
-        { "id": "MORTH_1700_CONCRETE_M35", "keywords": ["m35", "m30", "m40", "rcc", "concrete"], "units": ["cum", "m3", "m³"], "min": 7000, "max": 14500 },
-        { "id": "MORTH_1600_STEEL_FE500D", "keywords": ["fe500", "fe550", "reinforcement", "steel", "tmt"], "units": ["mt", "tonne", "t"], "min": 60000, "max": 102000 },
+        { "id": "MORTH_1700_CONCRETE_M35", "keywords": ["m35", "m30", "m40", "rcc", "concrete"], "exclude_keywords": ["lean", "dlc", "pqc", "pavement", "m15", "m20", "m25", "pipe", "kerb", "drain"], "units": ["cum", "m3", "m³"], "min": 7000, "max": 14500 },
+        { "id": "MORTH_1600_STEEL_FE500D", "keywords": ["fe500", "fe550", "reinforcement", "steel", "tmt"], "exclude_keywords": ["structural steel", "railing", "crash barrier"], "units": ["mt", "tonne", "t"], "min": 60000, "max": 102000 },
         { "id": "MORTH_803_THERMOPLASTIC", "keywords": ["thermoplastic", "road marking", "lane marking"], "units": ["sqm", "m2", "m²"], "min": 400, "max": 1050 },
         { "id": "MORTH_811_CRASH_BARRIER", "keywords": ["crash barrier", "w-beam", "mbcb", "metal beam"], "units": ["rm", "m", "rmt"], "min": 2500, "max": 6200 }
       ]

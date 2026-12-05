@@ -274,3 +274,51 @@ def test_password_auth_forgot_otp_and_security_hardening():
         cons_tok = r_cons.json()["accessToken"]
         r_peek = client.get(f"/api/projects/{priv_proj['id']}", headers={"Authorization": f"Bearer {cons_tok}"})
         assert r_peek.status_code == 403
+
+
+def test_nh753b_stress_test_regressions():
+    from app.extractors import are_boq_specs_compatible, extract_excel_intelligence
+    from app.rules.loader import load_sor_band_pack, match_sor_band
+
+    # 1. Engineering Spec-Token Guard blocks false TF-IDF duplicates across grades/diameters
+    assert are_boq_specs_compatible(
+        "Providing and laying PCC M30 concrete for retaining wall",
+        "Providing and laying PCC M35 concrete for retaining wall",
+        "Cum",
+        "Cum",
+    ) is False
+    assert are_boq_specs_compatible(
+        "Providing 1000 mm dia NP4 Hume pipe culvert",
+        "Providing 1200 mm dia NP4 Hume pipe culvert",
+        "Rm",
+        "Rm",
+    ) is False
+    assert are_boq_specs_compatible(
+        "Dense Bituminous Macadam (DBM) Grading I VG-30",
+        "Dense Bituminous Macadam (DBM) Grading II VG-30",
+        "Cum",
+        "Cum",
+    ) is False
+
+    # 2. SoR Band exclusion rules prevent false-positive MAJOR flags on Excavation, DLC, and PQC
+    sor_pack, _ = load_sor_band_pack("IN", 2025)
+    exc_band = match_sor_band("Roadway excavation in ordinary soil", "Cum", sor_pack)
+    assert exc_band and exc_band["id"] == "MORTH_301_EXCAVATION"
+    dlc_band = match_sor_band("Dry Lean Cement Concrete Sub-base (DLC)", "Cum", sor_pack)
+    assert dlc_band is None
+    pqc_band = match_sor_band("Cement Concrete Pavement (PQC) over sub base", "Cum", sor_pack)
+    assert pqc_band is None
+
+    # 3. Excel column-numbering row (1 | 2 | 3 | 4 | 5 | 6 | 7 | 8) is rejected
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "ABS Retaining"
+    ws.append(["Sr. No.", "Description", "Unit", "Quantity", "Rate", "Amount"])
+    ws.append([1, 2, 3, 4, 5, 6])  # column-numbering row!
+    ws.append(["1.01", "Roadway excavation in ordinary soil", "Cum", 100, 60, 6000])
+    buf = io.BytesIO()
+    wb.save(buf)
+    intel = extract_excel_intelligence(buf.getvalue(), "Cost_Estimate.xlsx", "BOQ")
+    boq_rows = intel["extracted"]["boq_rows"]
+    assert len(boq_rows) == 1
+    assert boq_rows[0]["item_no"] == "1.01"

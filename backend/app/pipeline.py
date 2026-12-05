@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from .extractors import (
     STRUCT_ID_RE,
+    are_boq_specs_compatible,
     compute_stratified_mad,
     extract_document_intelligence,
     extract_pdf_intelligence,
@@ -505,31 +506,48 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
 
     if all_tcs_segments:
         sd0 = all_tcs_segments[0][0]
-        sorted_tcs = sorted(all_tcs_segments, key=lambda pair: (pair[1]["from_m"], pair[1]["to_m"]))
+        # Group continuity checks PER DOCUMENT and PER CORRIDOR SIDE (MCW / SR_LHS / SR_RHS)
+        grouped_tcs: Dict[Tuple[int, str], List[Tuple[Document, Dict[str, Any]]]] = {}
+        for doc_o, seg in all_tcs_segments:
+            side_key = seg.get("side") or "MCW"
+            grouped_tcs.setdefault((doc_o.id, side_key), []).append((doc_o, seg))
+
         gaps_overlaps = []
         len_math_errs = []
-        for idx, (doc_o, seg) in enumerate(sorted_tcs):
-            if seg.get("stated_len_m") is not None and abs(seg["computed_len_m"] - seg["stated_len_m"]) > 2.0:
-                len_math_errs.append({
-                    "page_no": seg["page_no"],
-                    "tcs": seg["tcs_no"],
-                    "range": f"{fmt_chainage(seg['from_m'])} – {fmt_chainage(seg['to_m'])}",
-                    "computed_m": seg["computed_len_m"],
-                    "stated_m": seg["stated_len_m"],
-                    "delta_m": round(seg["stated_len_m"] - seg["computed_len_m"], 2),
-                })
-            if idx > 0:
-                prev_seg = sorted_tcs[idx - 1][1]
-                gap = round(seg["from_m"] - prev_seg["to_m"], 2)
-                if abs(gap) > float(irc_pack.get("tcs_gap_overlap_tolerance_m", 1.0)):
-                    gaps_overlaps.append({
-                        "prev_page": prev_seg["page_no"],
-                        "prev_end": fmt_chainage(prev_seg["to_m"]),
-                        "curr_page": seg["page_no"],
-                        "curr_start": fmt_chainage(seg["from_m"]),
-                        "delta_m": gap,
-                        "kind": "GAP" if gap > 0 else "OVERLAP",
+        total_tcs_checked = 0
+        min_page_seen, max_page_seen = 999999, 0
+        first_from_m = None
+
+        for (_, side_key), grp_list in grouped_tcs.items():
+            sorted_grp = sorted(grp_list, key=lambda pair: (pair[1]["from_m"], pair[1]["to_m"]))
+            total_tcs_checked += len(sorted_grp)
+            for idx, (doc_o, seg) in enumerate(sorted_grp):
+                if first_from_m is None:
+                    first_from_m = seg["from_m"]
+                min_page_seen = min(min_page_seen, seg["page_no"])
+                max_page_seen = max(max_page_seen, seg["page_no"])
+                if seg.get("stated_len_m") is not None and abs(seg["computed_len_m"] - seg["stated_len_m"]) > 2.0:
+                    len_math_errs.append({
+                        "page_no": seg["page_no"],
+                        "tcs": f"{seg['tcs_no']} ({side_key})",
+                        "range": f"{fmt_chainage(seg['from_m'])} – {fmt_chainage(seg['to_m'])}",
+                        "computed_m": seg["computed_len_m"],
+                        "stated_m": seg["stated_len_m"],
+                        "delta_m": round(seg["stated_len_m"] - seg["computed_len_m"], 2),
                     })
+                if idx > 0:
+                    prev_seg = sorted_grp[idx - 1][1]
+                    gap = round(seg["from_m"] - prev_seg["to_m"], 2)
+                    if abs(gap) > float(irc_pack.get("tcs_gap_overlap_tolerance_m", 1.0)):
+                        gaps_overlaps.append({
+                            "side": side_key,
+                            "prev_page": prev_seg["page_no"],
+                            "prev_end": fmt_chainage(prev_seg["to_m"]),
+                            "curr_page": seg["page_no"],
+                            "curr_start": fmt_chainage(seg["from_m"]),
+                            "delta_m": gap,
+                            "kind": "GAP" if gap > 0 else "OVERLAP",
+                        })
 
         if gaps_overlaps:
             first_g = gaps_overlaps[0]
@@ -541,21 +559,21 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
                 severity="MAJOR",
                 classification="CONFIRMED",
                 confidence=99,
-                chainage_m=sorted_tcs[0][1]["from_m"],
-                summary=f"Detected {len(gaps_overlaps)} chainage gap/overlap discontinuities across {len(sorted_tcs)} parsed Schedule B TCS intervals (e.g., p.{first_g['prev_page']} {first_g['prev_end']} → p.{first_g['curr_page']} {first_g['curr_start']}, delta {first_g['delta_m']:+.1f} m).",
-                suggested_action="Audit Schedule B Section 2.10 Typical Cross Section chainage table to eliminate chainage gaps/overlaps so total TCS length equals the exact contractual design length.",
+                chainage_m=first_from_m,
+                summary=f"Detected {len(gaps_overlaps)} per-side chainage gap/overlap discontinuities across {total_tcs_checked} parsed TCS intervals (e.g., [{first_g['side']}] p.{first_g['prev_page']} {first_g['prev_end']} → p.{first_g['curr_page']} {first_g['curr_start']}, delta {first_g['delta_m']:+.1f} m).",
+                suggested_action="Audit Schedule B Section 2.10 Typical Cross Section chainage table per corridor side (MCW / Service Roads) to eliminate chainage gaps/overlaps.",
                 code_clause="IRC:SP:84-2019 Cl. 2.10 · Schedule B TCS Chainage Continuity",
                 left_doc={
                     "document_id": sd0.id,
                     "title": sd0.filename,
                     "page_no": first_g["prev_page"],
                     "bbox_pct": None,
-                    "meta": f"Pages {sorted_tcs[0][1]['page_no']}–{sorted_tcs[-1][1]['page_no']} · {len(sorted_tcs)} TCS rows",
+                    "meta": f"Pages {min_page_seen}–{max_page_seen} · {total_tcs_checked} TCS rows",
                     "conf": "PyMuPDF Stitcher 99%",
                     "tag": f"{len(gaps_overlaps)} CHAINAGE BREAKS",
                     "header": "CROSS-PAGE STITCHED TCS SCHEDULE AUDIT",
-                    "before": f"Parsed {len(sorted_tcs)} TCS intervals across multi-page Schedule B.",
-                    "highlight": f"{first_g['kind']} of {first_g['delta_m']:+.1f} m between {first_g['prev_end']} (p.{first_g['prev_page']}) and {first_g['curr_start']} (p.{first_g['curr_page']})",
+                    "before": f"Parsed {total_tcs_checked} TCS intervals grouped per document and corridor side.",
+                    "highlight": f"[{first_g['side']}] {first_g['kind']} of {first_g['delta_m']:+.1f} m between {first_g['prev_end']} (p.{first_g['prev_page']}) and {first_g['curr_start']} (p.{first_g['curr_page']})",
                     "after": "Expand grouped items below to inspect every TCS boundary discontinuity.",
                     "bboxClass": "bbox-err",
                 },
@@ -1390,7 +1408,7 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
             finding_fingerprint=f_fp,
         )
 
-        if sig in seen_boq_sig and status == "OK":
+        if sig in seen_boq_sig and status == "OK" and r["qty"] > 0 and are_boq_specs_compatible(seen_boq_sig[sig].description, r["description"], seen_boq_sig[sig].unit, r["unit"]):
             prev_item = seen_boq_sig[sig]
             prev_item.status = "ERR_DUP"
             prev_item.note = f"Duplicate of {r['item_no']}"
@@ -1398,10 +1416,12 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
             boq_obj.note = f"Duplicate of {prev_item.item_no} (+{fmt_inr(r['stated'])})"
             boq_obj.tfidf_dupe_of = prev_item.item_no
         else:
-            # Pure-Python TF-IDF Cosine Semantic Duplicate Check (same unit & similar qty within 2%)
+            # Pure-Python TF-IDF Cosine Semantic Duplicate Check (same unit, compatible eng. specs & qty within 2%)
             for prev_doc, prev_r, prev_obj in created_boq_objs:
                 if prev_r["unit"].lower() == r["unit"].lower() and prev_r["qty"] > 0:
                     if abs(prev_r["qty"] - r["qty"]) / max(prev_r["qty"], 1.0) <= 0.02:
+                        if not are_boq_specs_compatible(prev_r["description"], r["description"], prev_r["unit"], r["unit"]):
+                            continue
                         sim = tfidf_cosine_similarity(prev_r["description"], r["description"], boq_corpus)
                         if sim >= 0.72:
                             tfidf_dupe = prev_obj.item_no

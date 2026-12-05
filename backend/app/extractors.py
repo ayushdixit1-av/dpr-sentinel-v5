@@ -161,6 +161,20 @@ def _tokenize(text: str) -> List[str]:
     return [tok for tok in re.findall(r"[a-z0-9]+", (text or "").lower()) if len(tok) > 1]
 
 
+def _is_column_number_row(item_no: str, desc: str, unit: str, qty: float, rate: float, stated: float) -> bool:
+    """Reject Excel/PDF column-index header rows like '1 | 2 | 3 | 4 | 5 | 6 | 7 | 8'."""
+    d_clean = (desc or "").strip()
+    u_clean = (unit or "").strip()
+    if not d_clean or re.fullmatch(r"[\d.\-/\s()]+", d_clean):
+        return True
+    if not u_clean or re.fullmatch(r"[\d.\-/\s()]+", u_clean):
+        return True
+    # Also catch sequential small-integer header strips (e.g., item=1, qty=4, rate=5, stated=6)
+    if re.fullmatch(r"[1-9]", (item_no or "").strip()) and len(d_clean) <= 3:
+        return True
+    return False
+
+
 def tfidf_cosine_similarity(text_a: str, text_b: str, corpus: Optional[List[str]] = None) -> float:
     """Zero-bloat pure-Python TF-IDF cosine similarity for BOQ semantic dupes & Tier-2 header mapping."""
     ta = _tokenize(text_a)
@@ -187,6 +201,41 @@ def tfidf_cosine_similarity(text_a: str, text_b: str, corpus: Optional[List[str]
     if na == 0.0 or nb == 0.0:
         return 0.0
     return round(dot / (na * nb), 4)
+
+
+_ROMAN_OR_NUM_GRADE = {"1": "i", "2": "ii", "3": "iii", "4": "iv", "5": "v", "i": "i", "ii": "ii", "iii": "iii", "iv": "iv", "v": "v"}
+
+
+def extract_engineering_spec_tokens(text: str) -> Dict[str, set]:
+    """Extract critical engineering grade & dimension tokens so TF-IDF never confuses M30 vs M35 or 1000mm vs 1200mm."""
+    s = text or ""
+    mm_vals = set()
+    for m in re.findall(r"\b(\d{2,4}(?:\.\d+)?)\s*mm\b", s, re.IGNORECASE):
+        f = float(m)
+        mm_vals.add(f"{int(f)}mm" if f.is_integer() else f"{f}mm")
+    specs: Dict[str, set] = {
+        "concrete": {f"m{m}" for m in re.findall(r"\bM\s*[-–]?\s*(10|15|20|25|30|35|40|45|50|55|60|65|70|75|80)\b", s, re.IGNORECASE)},
+        "steel": {f"fe{m.lower()}" for m in re.findall(r"\bFe\s*[-–]?\s*(415|500D?|550D?|600)\b", s, re.IGNORECASE)},
+        "mix_grade": {f"grade_{_ROMAN_OR_NUM_GRADE[g.lower()]}" for g in re.findall(r"\b(?:Grading|Grade|Gr\.?)\s*[-–:]?\s*(III|II|IV|I|V|[1-5])\b", s, re.IGNORECASE)},
+        "vg_grade": {f"vg{m}" for m in re.findall(r"\bVG\s*[-–]?\s*(10|20|30|40)\b", s, re.IGNORECASE)},
+        "np_class": {f"np{m}" for m in re.findall(r"\bNP\s*[-–]?\s*([1-4])\b", s, re.IGNORECASE)},
+        "mm_dim": mm_vals,
+    }
+    return specs
+
+
+def are_boq_specs_compatible(desc_a: str, desc_b: str, unit_a: str = "", unit_b: str = "") -> bool:
+    """Hard deterministic guard: block TF-IDF duplicate match if units or any engineering spec family conflict."""
+    ua = (unit_a or "").strip().lower()
+    ub = (unit_b or "").strip().lower()
+    if ua and ub and ua != ub:
+        return False
+    sa = extract_engineering_spec_tokens(desc_a)
+    sb = extract_engineering_spec_tokens(desc_b)
+    for family in sa:
+        if sa[family] and sb[family] and sa[family] != sb[family]:
+            return False
+    return True
 
 
 def compute_stratified_mad(
@@ -624,11 +673,22 @@ def extract_pdf_intelligence(pdf_bytes: bytes, filename: str, doc_type: str) -> 
                 })
 
         # ---------- C-LEVEL PyMuPDF find_tables() + CROSS-PAGE STITCHER ----------
-        try:
-            tbl_finder = page.find_tables()
-            found_tables = tbl_finder.tables if tbl_finder else []
-        except Exception:
+        # Guard against >45s hangs on dense CAD vector drawings (19,000+ vector primitives/page)
+        is_heavy_cad = (doc_type_u == "DRAWING")
+        if not is_heavy_cad:
+            try:
+                is_heavy_cad = len(page.get_drawings()) > 1500
+            except Exception:
+                is_heavy_cad = False
+
+        if is_heavy_cad:
             found_tables = []
+        else:
+            try:
+                tbl_finder = page.find_tables()
+                found_tables = tbl_finder.tables if tbl_finder else []
+            except Exception:
+                found_tables = []
 
         for tbl in found_tables:
             raw_rows = tbl.extract() or []
@@ -831,6 +891,8 @@ def extract_pdf_intelligence(pdf_bytes: bytes, filename: str, doc_type: str) -> 
                             stated = parse_number(cells[5])
                             if qty is None or rate is None or stated is None:
                                 continue
+                            if _is_column_number_row(item_no, desc, unit, qty, rate, stated):
+                                continue
                             rb = row_objs[r_i].bbox if r_i < len(row_objs) else (40, 120, pw - 40, 145)
                             x0, y0, x1, y1 = rb
                             bbox_pct = {
@@ -1019,12 +1081,14 @@ def extract_excel_intelligence(xlsx_bytes: bytes, filename: str, doc_type: str) 
                             "snippet": f"{sname.strip()} row {r_idx} ({row_label}): {val.strip()}",
                         })
 
-        # Content-Signature Sheet Classification (Header row detection within top 8 rows)
+        # Content-Signature Sheet Classification (Header row detection within top 25 non-empty rows for multi-sheet NHAI estimates)
         hdr_idx, hdr_row = None, []
         header_blob = ""
-        for idx_in_buf, (r_idx, rvals) in enumerate(rows_buf[:8]):
+        for idx_in_buf, (r_idx, rvals) in enumerate(rows_buf[:25]):
             blob = " ".join(str(v).lower() for v in rvals if v is not None)
-            if any(k in blob for k in ("pvi station", "start station", "tangency constraint", "grade in", "formula e", "unit", "quantity", "amount")):
+            if any(k in blob for k in ("pvi station", "start station", "tangency constraint", "grade in", "formula e")) or (
+                any(k in blob for k in ("qty", "quantity")) and "rate" in blob
+            ):
                 hdr_idx = idx_in_buf
                 hdr_row = rvals
                 header_blob = blob
@@ -1212,8 +1276,8 @@ def extract_excel_intelligence(xlsx_bytes: bytes, filename: str, doc_type: str) 
                     "design_speed_kmph": spd,
                 }
 
-        # D) Excel BOQ Sheet Detection (Content-Signature: Description + Unit + Qty + Rate + Amount)
-        elif ("qty" in header_blob or "quantity" in header_blob) and "rate" in header_blob and ("amount" in header_blob or "cost" in header_blob):
+        # D) Excel BOQ Sheet Detection (Content-Signature: Description + Unit + Qty + Rate + Amount/Cost/Total)
+        elif ("qty" in header_blob or "quantity" in header_blob) and "rate" in header_blob and any(k in header_blob for k in ("amount", "cost", "total")):
             col_map, _, _ = map_headers_cascade(hdr_row)
             i_qty = col_map.get("qty")
             i_rate = col_map.get("rate")
@@ -1234,6 +1298,10 @@ def extract_excel_intelligence(xlsx_bytes: bytes, filename: str, doc_type: str) 
                     rate = parse_number(g(i_rate))
                     stated = parse_number(g(i_amt))
                     if not desc or qty is None or rate is None or stated is None:
+                        continue
+                    if _is_column_number_row(item_no, desc, unit, qty, rate, stated):
+                        continue
+                    if re.match(r"^(?:sub[\s-]*total|grand\s+total|total|carried\s+over|brought\s+forward)\b", desc, re.IGNORECASE):
                         continue
                     boq_rows.append({
                         "item_no": item_no or str(r_idx),
@@ -1274,12 +1342,16 @@ def extract_excel_intelligence(xlsx_bytes: bytes, filename: str, doc_type: str) 
                         if val is not None:
                             formula_lookup[(sn.strip(), r_idx)] = str(val)
             wb_f.close()
-            # Determine if sibling rows use formulas; flag static literal overrides!
-            has_any_formula = any(v.startswith("=") for v in formula_lookup.values())
+            # Determine per-sheet if sibling rows use formulas; flag static literal overrides!
+            sheet_has_formula: Dict[str, bool] = {}
+            for (sn_k, _), f_val in formula_lookup.items():
+                if f_val.startswith("="):
+                    sheet_has_formula[sn_k] = True
             for br in boq_rows:
-                f_str = formula_lookup.get((br.get("sheet", ""), br.get("row", 0)))
+                sh = br.get("sheet", "")
+                f_str = formula_lookup.get((sh, br.get("row", 0)))
                 br["formula_str"] = f_str
-                if has_any_formula and f_str and not f_str.startswith("="):
+                if sheet_has_formula.get(sh) and f_str and not f_str.startswith("="):
                     br["is_hardcoded_override"] = True
         except Exception:
             pass
