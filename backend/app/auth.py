@@ -16,12 +16,13 @@ JWT_SECRET = os.getenv("JWT_SECRET") or "dpr-sentinel-v5-dev-secret-change-in-re
 JWT_ALGO = "HS256"
 JWT_EXPIRY_HOURS = 24
 
-VALID_ROLES: Set[str] = {"ADMIN", "LEAD_ENGINEER", "REVIEWER", "VIEWER"}
+VALID_ROLES: Set[str] = {"ADMIN", "LEAD_ENGINEER", "REVIEWER", "CONSULTANT", "VIEWER"}
 
 ROLE_LABELS: Dict[str, str] = {
     "ADMIN": "Admin (NHAI HQ)",
     "LEAD_ENGINEER": "Lead Engineer (NHAI PIU)",
     "REVIEWER": "DPR Reviewer (Technical)",
+    "CONSULTANT": "Consultant (Gate-1 Linter)",
     "VIEWER": "Viewer (Read-Only)",
 }
 
@@ -52,6 +53,16 @@ ROLE_PERMISSIONS: Dict[str, Dict[str, bool]] = {
         "can_upload_pdf": True,
         "can_run_pipeline": True,
         "can_decide_finding": True,
+        "can_export_report": True,
+        "can_email_report": False,
+        "can_manage_users": False,
+    },
+    "CONSULTANT": {
+        "can_create_project": True,
+        "can_delete_project": False,
+        "can_upload_pdf": True,
+        "can_run_pipeline": True,
+        "can_decide_finding": False,  # Strictly blocked from NHAI Officer Sign-Off (Gate-2)
         "can_export_report": True,
         "can_email_report": False,
         "can_manage_users": False,
@@ -118,7 +129,7 @@ def get_optional_user(
         decoded = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGO])
         user_id = int(decoded["sub"])
     except Exception:
-        raise HTTPException(status_code=401, detail="Invalid or expired session token. Please sign in again.")
+        raise HTTPException(status_code=401, detail="Invalid or expired session token. Please log in again.")
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=401, detail="User account no longer exists.")
@@ -130,7 +141,7 @@ def require_roles(allowed_roles: Set[str]) -> Callable:
         if user is None:
             raise HTTPException(
                 status_code=401,
-                detail="Authentication required. Sign in with your email OTP to perform this action.",
+                detail="Authentication required. Log in or register via Email OTP to perform this action.",
             )
         if user.role not in allowed_roles:
             allowed_str = ", ".join(sorted(allowed_roles))
@@ -152,7 +163,7 @@ async def send_brevo_email(
 ) -> Dict[str, object]:
     api_key = (os.getenv("BREVO_API_KEY") or "").strip()
     sender_email = (os.getenv("BREVO_SENDER_EMAIL") or "").strip()
-    sender_name = (os.getenv("BREVO_SENDER_NAME") or "DPR Sentinel v5.0").strip()
+    sender_name = (os.getenv("BREVO_SENDER_NAME") or "DPR Sentinel v5.5").strip()
 
     if not api_key or not sender_email:
         return {
@@ -183,57 +194,63 @@ async def send_brevo_email(
         return {"sent": True, "provider": "brevo", "messageId": data.get("messageId")}
 
 
-def build_otp_email_html(otp: str, role: str, recipient_name: str) -> str:
+def build_otp_email_html(otp: str, role: str, recipient_name: str, mode: str = "login") -> str:
     role_label = ROLE_LABELS.get(role, role)
+    action_title = "Complete Your Registration" if mode == "register" else "Your One-Time Login Code"
+    action_line = (
+        f"Hello {recipient_name}, use the 6-digit code below to register your DPR Sentinel v5.5 account as <strong>{role_label}</strong>."
+        if mode == "register"
+        else f"Hello {recipient_name}, use the 6-digit code below to log in to DPR Sentinel v5.5 ({role_label})."
+    )
     return f"""
     <div style="font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:0 auto;padding:28px;background:#fafafa;color:#09090b;border:1px solid #e4e4e7;border-radius:12px;">
-      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#2563eb;margin-bottom:8px;">DPR Sentinel v5.0 · NHAI Verification</div>
-      <h2 style="margin:0 0 10px;font-size:20px;font-weight:700;color:#09090b;">Your One-Time Sign-In Code</h2>
-      <p style="margin:0 0 18px;font-size:13.5px;line-height:1.6;color:#3f3f46;">
-        Hello {recipient_name}, use the 6-digit code below to sign in to DPR Sentinel v5.0 as <strong>{role_label}</strong>. This code expires in <strong>10 minutes</strong>.
-      </p>
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#2563eb;margin-bottom:8px;">DPR Sentinel v5.5 · NHAI Verification</div>
+      <h2 style="margin:0 0 10px;font-size:20px;font-weight:700;color:#09090b;">{action_title}</h2>
+      <p style="margin:0 0 18px;font-size:13.5px;line-height:1.6;color:#3f3f46;">{action_line} This code expires in <strong>10 minutes</strong>.</p>
       <div style="background:#ffffff;border:1px solid #d4d4d8;border-radius:10px;padding:18px;text-align:center;font-family:JetBrains Mono,monospace;font-size:32px;font-weight:700;letter-spacing:0.28em;color:#09090b;">
         {otp}
       </div>
       <p style="margin:18px 0 0;font-size:12px;color:#71717a;line-height:1.5;">
-        If you did not request this verification code, you can safely ignore this email. All sign-offs are recorded in the immutable Neon PostgreSQL audit trail.
+        All officer sign-offs are recorded in the tamper-evident SHA-256 hash-chained PostgreSQL audit trail.
       </p>
     </div>
     """
 
 
-def build_audit_summary_email_html(project_name: str, code_pack: str, findings: list, sender_actor: str) -> str:
-    confirmed = sum(1 for f in findings if f["classification"] == "CONFIRMED")
-    potential = sum(1 for f in findings if f["classification"] == "POTENTIAL")
-    unable = sum(1 for f in findings if f["classification"] == "UNABLE_TO_VALIDATE")
+def build_audit_summary_email_html(project_name: str, code_pack: str, findings: list, sender_actor: str, gate1_status: str = "PENDING") -> str:
+    crit = sum(1 for f in findings if f.get("severity") == "CRITICAL")
+    maj = sum(1 for f in findings if f.get("severity") == "MAJOR")
+    minr = sum(1 for f in findings if f.get("severity") == "MINOR")
+    adv = sum(1 for f in findings if f.get("severity") == "ADVISORY")
     rows_html = "".join(
         f"""<tr>
             <td style="padding:8px;border-bottom:1px solid #e4e4e7;font-family:monospace;font-weight:600;">{f['id']}</td>
-            <td style="padding:8px;border-bottom:1px solid #e4e4e7;">{f['category']}</td>
+            <td style="padding:8px;border-bottom:1px solid #e4e4e7;font-weight:600;">{f.get('severity','MAJOR')}</td>
             <td style="padding:8px;border-bottom:1px solid #e4e4e7;">{f['classification']}</td>
             <td style="padding:8px;border-bottom:1px solid #e4e4e7;">{f['decision']}</td>
-            <td style="padding:8px;border-bottom:1px solid #e4e4e7;">{f['summary']}</td>
+            <td style="padding:8px;border-bottom:1px solid #e4e4e7;">{f['summary']}<br/><span style="color:#2563eb;font-size:11px;">Action: {f.get('suggestedAction','')}</span></td>
         </tr>"""
         for f in findings
     )
     return f"""
-    <div style="font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;max-width:680px;margin:0 auto;padding:24px;background:#ffffff;color:#09090b;border:1px solid #e4e4e7;border-radius:12px;">
-      <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#2563eb;">DPR Sentinel v5.0 · Engineering Verification Brief</div>
+    <div style="font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;max-width:720px;margin:0 auto;padding:24px;background:#ffffff;color:#09090b;border:1px solid #e4e4e7;border-radius:12px;">
+      <div style="font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#2563eb;">DPR Sentinel v5.5 · Official NHAI Verification Brief · Machine-Generated For Officer Review</div>
       <h2 style="margin:6px 0 4px;font-size:18px;">{project_name}</h2>
-      <p style="margin:0 0 16px;font-size:12.5px;color:#71717a;">Standards: {code_pack} · Sent by {sender_actor}</p>
-      <div style="display:flex;gap:12px;margin-bottom:16px;font-size:12.5px;">
-        <span style="padding:6px 10px;border-radius:6px;background:#fef2f2;color:#dc2626;font-weight:600;">Confirmed: {confirmed}</span>
-        <span style="padding:6px 10px;border-radius:6px;background:#fffbeb;color:#d97706;font-weight:600;">Potential: {potential}</span>
-        <span style="padding:6px 10px;border-radius:6px;background:#f4f4f5;color:#52525b;font-weight:600;">Unable: {unable}</span>
+      <p style="margin:0 0 14px;font-size:12.5px;color:#71717a;">Standards: {code_pack} · Gate-1 Status: <strong>{gate1_status}</strong> · Sent by {sender_actor}</p>
+      <div style="display:flex;gap:10px;margin-bottom:16px;font-size:12px;">
+        <span style="padding:5px 10px;border-radius:6px;background:#fef2f2;color:#dc2626;font-weight:600;">Critical: {crit}</span>
+        <span style="padding:5px 10px;border-radius:6px;background:#fffbeb;color:#d97706;font-weight:600;">Major: {maj}</span>
+        <span style="padding:5px 10px;border-radius:6px;background:#eff6ff;color:#2563eb;font-weight:600;">Minor: {minr}</span>
+        <span style="padding:5px 10px;border-radius:6px;background:#f4f4f5;color:#52525b;font-weight:600;">Advisory: {adv}</span>
       </div>
       <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left;">
         <thead>
           <tr style="background:#f4f4f5;color:#52525b;">
-            <th style="padding:8px;">ID</th><th style="padding:8px;">Category</th><th style="padding:8px;">Status</th><th style="padding:8px;">Decision</th><th style="padding:8px;">Observation</th>
+            <th style="padding:8px;">ID</th><th style="padding:8px;">Severity</th><th style="padding:8px;">Gate</th><th style="padding:8px;">Decision</th><th style="padding:8px;">Observation & Suggested Action</th>
           </tr>
         </thead>
         <tbody>{rows_html}</tbody>
       </table>
-      <p style="margin:16px 0 0;font-size:11.5px;color:#71717a;">Inspect full bounding-box evidence live at https://ayushdixit1-av.github.io/dpr-sentinel-v5/</p>
+      <p style="margin:16px 0 0;font-size:11.5px;color:#71717a;">Notice: Pending Field & Geotechnical Appraisal. Inspect live evidence at https://ayushdixit1-av.github.io/dpr-sentinel-v5/</p>
     </div>
     """

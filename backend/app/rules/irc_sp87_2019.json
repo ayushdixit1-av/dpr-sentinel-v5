@@ -1,0 +1,41 @@
+{
+  "pack_id": "IRC:SP:87-2019",
+  "title": "Manual of Specifications and Standards for Six Laning of Highways (Second Revision)",
+  "effective_date": "2019-12-01",
+  "circular_cutoff": "2025-03-31",
+  "horizontal_radius_m": {
+    "100": { "ruling": 400.0, "abs_min": 360.0, "e_max_plain": 5.0, "e_max_rolling": 7.0, "clause": "IRC:SP:87-2019 Cl. 2.9.2" },
+    "80":  { "ruling": 250.0, "abs_min": 230.0, "e_max_plain": 5.0, "e_max_rolling": 7.0, "clause": "IRC:SP:87-2019 Cl. 2.9.2" },
+    "60":  { "ruling": 130.0, "abs_min": 110.0, "e_max_plain": 7.0, "e_max_rolling": 7.0, "clause": "IRC:SP:87-2019 Cl. 2.9.2" }
+  },
+  "ruling_gradient_pct": {
+    "plain_rolling": 3.3,
+    "mountainous": 5.0,
+    "steep": 6.0,
+    "clause": "IRC:SP:87-2019 Cl. 2.9.5"
+  },
+  "limiting_gradient_pct": {
+    "plain_rolling": 5.0,
+    "mountainous": 6.0,
+    "steep": 7.0
+  },
+  "vertical_k_min_ssd": {
+    "100": { "crest": 73.6, "sag": 51.5, "clause": "IRC:SP:23-1983 & IRC:SP:87-2019" },
+    "80":  { "crest": 37.7, "sag": 31.5, "clause": "IRC:SP:23-1983 & IRC:SP:87-2019" }
+  },
+  "min_tangent_between_spirals_m": 3.0,
+  "min_paved_shoulder_m": 1.50,
+  "min_vup_vertical_clearance_m": 5.50,
+  "min_lvup_vertical_clearance_m": 4.00,
+  "min_svup_vertical_clearance_m": 4.00,
+  "boq_math_tolerance_inr": 1.0,
+  "boq_drawing_qty_tolerance_pct": 5.0,
+  "chainage_end_drift_tolerance_m": 0.5,
+  "tcs_gap_overlap_tolerance_m": 1.0,
+  "vector_first_min_pct": 80.0,
+  "stratified_mad": {
+    "min_group_size": 8,
+    "z_threshold": 3.5,
+    "stratify_by": ["unit", "work_category"]
+  }
+}

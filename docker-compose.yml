@@ -1,0 +1,60 @@
+# Sovereign On-Premise / NIC MeghRaj Deployment Blueprint (DPR Sentinel v5.5)
+# Zero external data egress: PostgreSQL 16 + MinIO S3 ObjectStore + FastAPI Engine + Static Intranet UI
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dpr_sentinel
+      POSTGRES_USER: nhai_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_sovereign_pg}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nhai_admin -d dpr_sentinel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_USER:-nhai_minio}
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:-change_me_sovereign_s3}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://nhai_admin:${POSTGRES_PASSWORD:-change_me_sovereign_pg}@postgres:5432/dpr_sentinel
+      JWT_SECRET: ${JWT_SECRET:-change_me_32_byte_secret}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "8000:8000"
+
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+    ports:
+      - "8080:80"
+
+volumes:
+  pg_data:
+  minio_data:

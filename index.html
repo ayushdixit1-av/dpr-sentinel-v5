@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DPR Sentinel v5.0 — Engineering Verification Platform</title>
-  <meta name="description" content="DPR Sentinel v5.0 — Engineering document intelligence, cross-document reconciliation, IRC/MoRTH compliance, BOQ audit, Evidence Graph traceability, and Brevo Email OTP RBAC." />
+  <title>DPR Sentinel v5.5 — Dual-Gate NHAI Engineering Document Intelligence</title>
+  <meta name="description" content="DPR Sentinel v5.5 — Dual-Gate Hybrid Neuro-Symbolic Engineering Document Intelligence, Multi-Modal Reconciliation (PDF/Excel/KMZ/CAD), Declarative IRC/MoRTH/SoR Validation, and Locked 5-Role RBAC." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -256,7 +256,7 @@
           </div>
           <div class="flex items-center gap-1.5 min-w-0">
             <span class="font-semibold text-[13.5px] tracking-tight truncate">DPR Sentinel</span>
-            <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">v5.0</span>
+            <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">v5.5</span>
           </div>
         </div>
         <button id="openApiModalBtn" title="Backend Connection Settings" class="pill pill-muted font-mono text-[10.5px] cursor-pointer hover:opacity-80">
@@ -275,7 +275,7 @@
         <div id="projectMetaBadges" class="flex flex-wrap gap-1.5"></div>
         <button id="loadSampleBtn" class="btn-ghost w-full py-1.5 px-2.5 text-[11.5px] flex items-center justify-center gap-1.5">
           <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-          <span>Load Sample NHAI Data</span>
+          <span>Load Public NH-44 Sandbox</span>
         </button>
       </div>
 
@@ -283,7 +283,7 @@
       <nav id="sidebarNav" class="p-2.5 flex flex-row lg:flex-col gap-0.5 overflow-x-auto lg:overflow-visible flex-1">
         <button data-tab="overview" class="nav-item active text-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span>Overview</span>
+          <span>Overview &amp; Gate 1</span>
         </button>
         <button data-tab="findings" class="nav-item justify-between text-left">
           <span class="flex items-center gap-2.5">
@@ -298,7 +298,7 @@
         </button>
         <button data-tab="boq" class="nav-item text-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
-          <span>BOQ &amp; Cost Audit</span>
+          <span>BOQ &amp; SoR Audit</span>
         </button>
         <button data-tab="audit" class="nav-item text-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7.5 12 12 15 14"/></svg>
@@ -306,7 +306,7 @@
         </button>
         <button data-tab="benchmarks" class="nav-item text-left">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          <span>Benchmarks &amp; Reports</span>
+          <span>Telemetry &amp; Reports</span>
         </button>
         <button id="navAdminBtn" data-tab="admin" class="nav-item text-left hidden">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -314,15 +314,18 @@
         </button>
       </nav>
 
-      <!-- Real Authenticated Account Card (JWT + Brevo OTP) -->
+      <!-- Real Authenticated Account Card (Register & Login ONLY — No Recovery) -->
       <div class="p-3.5 border-t hairline space-y-2.5">
         <div id="authUserCard" class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-medium text-[var(--fg-muted)]">Not Signed In</span>
-            <span class="pill pill-muted font-mono text-[10px]">Guest · Viewer</span>
+            <span class="text-[11px] font-medium text-[var(--fg-muted)]">Guest Session</span>
+            <span class="pill pill-muted font-mono text-[10px]">VIEWER</span>
           </div>
-          <p class="text-[11px] text-[var(--fg-muted)]">Read-only mode. Sign in with Brevo Email OTP to upload PDFs or sign off findings.</p>
-          <button id="sidebarSignInBtn" class="btn-primary w-full py-2 text-xs">Sign In with Email OTP</button>
+          <p class="text-[11px] text-[var(--fg-muted)]">Read-only mode. Log in or register via Email OTP.</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="openAuthModal('login')" class="btn-primary py-1.5 text-xs">Log In</button>
+            <button onclick="openAuthModal('register')" class="btn-ghost py-1.5 text-xs">Register</button>
+          </div>
         </div>
       </div>
     </aside>
@@ -331,15 +334,15 @@
     <main class="flex-1 min-w-0 flex flex-col">
       <header class="sticky top-0 z-30 h-14 px-6 border-b hairline flex items-center justify-between gap-4 backdrop-blur-md" style="background:var(--glass);">
         <div class="min-w-0 flex items-center gap-2.5">
-          <h1 id="pageTitle" class="text-[14.5px] font-semibold tracking-tight truncate">Overview</h1>
+          <h1 id="pageTitle" class="text-[14.5px] font-semibold tracking-tight truncate">Overview &amp; Gate 1</h1>
           <span class="text-[var(--fg-muted)] hidden md:inline">/</span>
-          <p id="pageSubtitle" class="text-xs text-[var(--fg-muted)] truncate hidden md:block">Document quality gate &amp; cross-document reconciliation</p>
+          <p id="pageSubtitle" class="text-xs text-[var(--fg-muted)] truncate hidden md:block">Dual-Gate Neuro-Symbolic Verification · Machine-Generated For NHAI Officer Review</p>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
           <button id="headerAuthBtn" class="btn-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5">
             <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            <span id="headerAuthLabel">Sign In</span>
+            <span id="headerAuthLabel">Log In</span>
           </button>
           <button id="themeToggleBtn" aria-label="Toggle color theme" class="btn-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5">
             <svg id="themeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -356,13 +359,13 @@
         </div>
       </header>
 
-      <!-- Live Pipeline Strip -->
+      <!-- Live Pipeline / Async Job Strip -->
       <div id="pipelineBanner" class="hidden px-6 py-3.5 border-b hairline bg-[var(--surface)]">
         <div class="max-w-[1380px] mx-auto space-y-2.5">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-xs font-medium">
               <span class="w-2 h-2 rounded-full pulse-dot" style="background:var(--accent)"></span>
-              <span id="pipelineStatusText">Running verification pipeline...</span>
+              <span id="pipelineStatusText">Running v5.5 Neuro-Symbolic verification pipeline...</span>
             </div>
             <span id="pipelinePct" class="text-xs font-mono tabular text-[var(--fg-muted)]">0%</span>
           </div>
@@ -370,11 +373,11 @@
             <div id="pipelineBarFill" class="h-full rounded-full transition-all duration-500" style="width:0%;background:var(--accent);"></div>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="pipelineSteps">
-            <div data-step="0" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">1 · Quality &amp; OCR</div>
-            <div data-step="1" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">2 · Entity &amp; Units</div>
-            <div data-step="2" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">3 · Reconciliation</div>
-            <div data-step="3" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">4 · IRC &amp; BOQ</div>
-            <div data-step="4" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">5 · Evidence Gate</div>
+            <div data-step="0" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">1 · Vector-First Gate</div>
+            <div data-step="1" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">2 · Multi-Modal Parse</div>
+            <div data-step="2" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">3 · Spatial &amp; Sched-D</div>
+            <div data-step="3" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">4 · Pinned IRC &amp; BOQ</div>
+            <div data-step="4" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">5 · Taint-Cap Gate</div>
           </div>
         </div>
       </div>
@@ -385,30 +388,50 @@
         <span id="toastMsg">Saved</span>
       </div>
 
-      <div class="p-6 flex-1 max-w-[1380px] w-full mx-auto space-y-6">
+      <div class="p-6 flex-1 max-w-[1380px] w-full mx-auto space-y-5">
 
-        <!-- ==================== TAB 1: OVERVIEW ==================== -->
-        <section id="tab-overview" class="tab-panel panel-enter space-y-6">
+        <!-- ==================== TAB 1: OVERVIEW & GATE 1 ==================== -->
+        <section id="tab-overview" class="tab-panel panel-enter space-y-5">
+          <!-- Dual-Gate Banner + H3 Scope Boundary -->
+          <div id="gate1Banner" class="card p-4 flex flex-wrap items-center justify-between gap-3"></div>
+
           <div class="grid grid-cols-2 xl:grid-cols-4 gap-4" id="kpiCards"></div>
+
+          <!-- Interactive Corridor Chainage Heatbar (SVG) -->
+          <div class="card p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-[13px] font-semibold tracking-tight">Corridor Chainage Heatbar</h2>
+                <p id="corridorHeatbarMeta" class="text-[11.5px] text-[var(--fg-muted)]">Every georeferenced finding plotted along design chainage — click any pin to inspect evidence</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-mono text-[var(--fg-muted)]">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span>Critical</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span>Major</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>Minor</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--fg-muted)"></span>Advisory</span>
+              </div>
+            </div>
+            <div id="overviewCorridorStrip" class="w-full overflow-x-auto"></div>
+          </div>
 
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
             <div class="xl:col-span-2 card overflow-hidden">
               <div class="px-5 py-4 border-b hairline flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 class="text-[13.5px] font-semibold tracking-tight">Document Quality Gate</h2>
-                  <p class="text-xs text-[var(--fg-muted)] mt-0.5">PDF integrity, scan DPI check, missing-page detection, and immutable SHA-256 versioning</p>
+                  <h2 class="text-[13.5px] font-semibold tracking-tight">Document Quality &amp; Vector-First Gate (H7)</h2>
+                  <p class="text-xs text-[var(--fg-muted)] mt-0.5">Multi-modal ingestion (.pdf, .xlsx, .csv, .kmz, .zip) with &gt;=80% digital-text anti-gaming verification</p>
                 </div>
-                <span class="font-mono text-[11px] text-[var(--fg-muted)] bg-[var(--surface-subtle)] px-2.5 py-1 rounded-md">PyMuPDF · pdfplumber · Neon DB</span>
+                <span class="font-mono text-[11px] text-[var(--fg-muted)] bg-[var(--surface-subtle)] px-2.5 py-1 rounded-md">PyMuPDF · openpyxl RO · KMZ · HTTP 206</span>
               </div>
               <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left">
                   <thead class="text-[11px] uppercase tracking-wider text-[var(--fg-muted)] border-b hairline">
                     <tr>
                       <th class="px-5 py-3 font-medium">Document</th>
-                      <th class="px-3 py-3 font-medium">Version</th>
-                      <th class="px-3 py-3 font-medium text-right">Pages</th>
+                      <th class="px-3 py-3 font-medium">Format</th>
+                      <th class="px-3 py-3 font-medium text-right">Pages/Sheets</th>
+                      <th class="px-3 py-3 font-medium text-right">Vector %</th>
                       <th class="px-3 py-3 font-medium">Gate</th>
-                      <th class="px-3 py-3 font-medium text-right">OCR</th>
                       <th class="px-5 py-3 font-medium text-right">SHA-256</th>
                     </tr>
                   </thead>
@@ -417,51 +440,53 @@
               </div>
             </div>
 
-            <!-- Upload Card (RBAC-aware) -->
+            <!-- Multi-Format Async Upload Card (RBAC-aware) -->
             <div class="card p-5 flex flex-col justify-between gap-4">
               <div class="space-y-3.5">
                 <div class="flex items-center justify-between gap-2">
                   <div>
-                    <h2 class="text-[13.5px] font-semibold tracking-tight">Upload Project PDF</h2>
-                    <p class="text-xs text-[var(--fg-muted)] mt-0.5">Ingest real DPR, Schedule, Drawing, or BOQ PDFs.</p>
+                    <h2 class="text-[13.5px] font-semibold tracking-tight">Upload DPR Package</h2>
+                    <p class="text-xs text-[var(--fg-muted)] mt-0.5">PDF Schedules, Civil 3D Excel (.xlsx), GIS (.kmz), BOQ, or .zip bundle.</p>
                   </div>
                   <span id="uploadRbacBadge" class="pill pill-muted font-mono text-[10px]">RBAC</span>
                 </div>
                 <div class="space-y-3">
                   <div class="space-y-1">
-                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">Document Category</label>
+                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">Document Category (Auto-detected for .xlsx/.kmz/.zip)</label>
                     <select id="uploadDocType" class="input-clean w-full text-xs px-3 py-2 cursor-pointer">
+                      <option value="SCHEDULE">Technical Schedule (Schedule A/B/C/D)</option>
+                      <option value="ALIGNMENT">Civil 3D Curve / Alignment Report (.xlsx/.csv)</option>
+                      <option value="GIS">GIS Corridor Alignment (.kmz/.kml)</option>
                       <option value="DPR">Main DPR Report (Volume I)</option>
-                      <option value="SCHEDULE">Technical Schedule (Schedule B/C)</option>
-                      <option value="DRAWING">Engineering Drawing (Plan / TCS / GAD)</option>
-                      <option value="BOQ">Bill of Quantities (BOQ PDF)</option>
+                      <option value="DRAWING">Engineering Drawing (Plan / Profile / TCS / GAD)</option>
+                      <option value="BOQ">Bill of Quantities (PDF or Excel BOQ)</option>
                     </select>
                   </div>
                   <div id="liveUploadBox" class="space-y-1.5">
-                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">PDF File (max 25 MB)</label>
-                    <input id="pdfFileInput" type="file" accept=".pdf" class="input-clean w-full text-xs p-2 cursor-pointer" />
+                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">File (.pdf, .xlsx, .csv, .kmz, .zip · max 35 MB)</label>
+                    <input id="pdfFileInput" type="file" accept=".pdf,.xlsx,.csv,.kmz,.kml,.zip" class="input-clean w-full text-xs p-2 cursor-pointer" />
+                  </div>
+                  <div id="asyncJobBox" class="hidden p-2.5 rounded-lg bg-[var(--bg)] border hairline space-y-1.5 text-[11px] font-mono">
+                    <div class="flex justify-between"><span id="asyncJobLabel">Queued…</span><span id="asyncJobPct">0%</span></div>
+                    <div class="w-full h-1 rounded-full bg-[var(--surface-subtle)] overflow-hidden"><div id="asyncJobBar" class="h-full rounded-full" style="width:0%;background:var(--accent);"></div></div>
                   </div>
                   <div id="demoUploadBox" class="space-y-1 hidden">
-                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">Demo Quality Profile (Offline Mode)</label>
-                    <select id="uploadCondition" class="input-clean w-full text-xs px-3 py-2 cursor-pointer">
-                      <option value="clean">Clean Vector PDF · 300 DPI · Complete</option>
-                      <option value="lowdpi">Scanned Drawing · 145 DPI (Warning)</option>
-                      <option value="missing">Truncated PDF · Missing Pages 18–19 (Fail)</option>
-                    </select>
+                    <label class="block text-[11px] font-medium text-[var(--fg-muted)]">Offline Demo Mode</label>
+                    <p class="text-[11px] text-[var(--fg-muted)]">Connect Render API to run real multi-modal async ingestion.</p>
                   </div>
                 </div>
               </div>
-              <button id="uploadDocBtn" class="btn-primary w-full py-2.5 px-4 text-xs">Upload &amp; Verify Document</button>
+              <button id="uploadDocBtn" class="btn-primary w-full py-2.5 px-4 text-xs">Upload &amp; Queue Verification</button>
             </div>
           </div>
 
           <div class="space-y-3">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">Cross-Document Reconciliation Matrix</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Deterministic SI-normalised comparisons across all submitted project volumes</p>
+                <h2 class="text-[13.5px] font-semibold tracking-tight">4-Way Cross-Modal Reconciliation Matrix</h2>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Deterministic SI-normalised comparisons across Technical Schedules, Civil 3D Excel, GIS KMZ, CAD &amp; BOQ</p>
               </div>
-              <span class="text-[11px] font-mono text-[var(--fg-muted)]">SI Base · m, m², m³, INR</span>
+              <span class="text-[11px] font-mono text-[var(--fg-muted)]">Zero-LLM Math · H1 Taint Cap Active</span>
             </div>
             <div id="reconPairsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
           </div>
@@ -469,22 +494,31 @@
 
         <!-- ==================== TAB 2: FINDINGS WORKBENCH ==================== -->
         <section id="tab-findings" class="tab-panel panel-enter hidden space-y-4">
-          <div class="card p-3 flex flex-wrap items-center gap-2.5">
-            <div class="relative flex-1 min-w-[220px]">
-              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
-              <input id="findingSearch" type="text" placeholder="Search chainage, structure ID, IRC clause, or observation..." class="input-clean w-full text-xs pl-9 pr-3 py-2" />
+          <div class="card p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-mono text-[var(--fg-muted)]">
+              <span>MACHINE-GENERATED · FOR NHAI OFFICER REVIEW</span>
+              <span id="findingsHeatbarCount">0 pinned observations</span>
             </div>
+            <div id="findingsCorridorStrip" class="w-full overflow-x-auto"></div>
+          </div>
+
+          <div class="card p-3 flex flex-wrap items-center gap-2.5">
+            <div class="relative flex-1 min-w-[200px]">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+              <input id="findingSearch" type="text" placeholder="Search chainage, curve, IRC clause, or observation..." class="input-clean w-full text-xs pl-9 pr-3 py-2" />
+            </div>
+            <select id="filterSeverity" class="input-clean text-xs px-3 py-2 cursor-pointer">
+              <option value="ALL">All Severities</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="MAJOR">Major</option>
+              <option value="MINOR">Minor</option>
+              <option value="ADVISORY">Advisory</option>
+            </select>
             <select id="filterCategory" class="input-clean text-xs px-3 py-2 cursor-pointer">
               <option value="ALL">All Categories</option>
-              <option value="DPR ↔ Schedule">DPR ↔ Schedule</option>
-              <option value="DPR ↔ Drawing">DPR ↔ Drawing</option>
-              <option value="BOQ ↔ Drawing">BOQ ↔ Drawing</option>
-              <option value="Schedule ↔ Schedule">Schedule ↔ Schedule</option>
-              <option value="IRC/MoRTH Compliance">IRC/MoRTH Compliance</option>
-              <option value="BOQ Validation">BOQ Validation</option>
             </select>
             <select id="filterClass" class="input-clean text-xs px-3 py-2 cursor-pointer">
-              <option value="ALL">All Classifications</option>
+              <option value="ALL">All Gates</option>
               <option value="CONFIRMED">Confirmed</option>
               <option value="POTENTIAL">Potential</option>
               <option value="UNABLE_TO_VALIDATE">Unable to Validate</option>
@@ -492,6 +526,7 @@
             <select id="filterDecision" class="input-clean text-xs px-3 py-2 cursor-pointer">
               <option value="ALL">All Decisions</option>
               <option value="PENDING">Pending</option>
+              <option value="NEEDS_RE_REVIEW">Needs Re-Review</option>
               <option value="APPROVED">Approved</option>
               <option value="REJECTED">Rejected</option>
               <option value="MODIFIED">Modified</option>
@@ -503,11 +538,10 @@
               <table class="w-full text-xs text-left">
                 <thead class="text-[11px] uppercase tracking-wider text-[var(--fg-muted)] border-b hairline">
                   <tr>
-                    <th class="px-5 py-3 font-medium">Finding &amp; Entity</th>
-                    <th class="px-3 py-3 font-medium">Category</th>
-                    <th class="px-3 py-3 font-medium">Observation</th>
-                    <th class="px-3 py-3 font-medium">Classification</th>
-                    <th class="px-3 py-3 font-medium text-right">Conf.</th>
+                    <th class="px-5 py-3 font-medium">Finding &amp; Chainage</th>
+                    <th class="px-3 py-3 font-medium">Severity</th>
+                    <th class="px-3 py-3 font-medium">Observation &amp; Clause</th>
+                    <th class="px-3 py-3 font-medium">Evidence Gate</th>
                     <th class="px-3 py-3 font-medium">Review</th>
                     <th class="px-5 py-3 font-medium text-right">Action</th>
                   </tr>
@@ -521,9 +555,11 @@
         <!-- ==================== TAB 3: EVIDENCE VIEWER ==================== -->
         <section id="tab-evidence" class="tab-panel panel-enter hidden space-y-5">
           <div class="card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+            <div class="flex items-center gap-2 flex-wrap min-w-0">
               <select id="evidenceFindingSelect" class="input-clean text-xs px-3 py-1.5 font-medium max-w-md cursor-pointer"></select>
+              <span id="evSeverityBadge"></span>
               <span id="evClassBadge"></span>
+              <span id="evTaintBadge"></span>
               <span id="evDecisionBadge"></span>
             </div>
             <div class="flex items-center gap-1.5">
@@ -532,6 +568,9 @@
             </div>
           </div>
 
+          <!-- Suggested Compliance Action & Clause Strip -->
+          <div id="evActionBox" class="card p-4 flex flex-col md:flex-row md:items-center justify-between gap-3"></div>
+
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
             <div class="card overflow-hidden flex flex-col">
               <div class="px-4 py-3 border-b hairline flex items-center justify-between gap-3">
@@ -539,7 +578,7 @@
                   <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:var(--accent)"></span><span id="leftDocTitle" class="text-xs font-semibold truncate">Source Document</span></div>
                   <div id="leftDocMeta" class="text-[11px] text-[var(--fg-muted)] font-mono mt-0.5 truncate">Page · BBox</div>
                 </div>
-                <span id="leftDocConf" class="pill pill-ok font-mono shrink-0">99.1%</span>
+                <span id="leftDocConf" class="pill pill-ok font-mono shrink-0">99.4%</span>
               </div>
               <div id="leftDocCanvas" class="p-4 bg-[var(--bg)] flex-1"></div>
             </div>
@@ -550,35 +589,44 @@
                   <div class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:var(--err)"></span><span id="rightDocTitle" class="text-xs font-semibold truncate">Counterpart Document</span></div>
                   <div id="rightDocMeta" class="text-[11px] text-[var(--fg-muted)] font-mono mt-0.5 truncate">Page · BBox</div>
                 </div>
-                <span id="rightDocConf" class="pill pill-info font-mono shrink-0">98.8%</span>
+                <span id="rightDocConf" class="pill pill-info font-mono shrink-0">100%</span>
               </div>
               <div id="rightDocCanvas" class="p-4 bg-[var(--bg)] flex-1"></div>
             </div>
           </div>
 
+          <!-- Anti-Fatigue Rolled-Up Child Items Drawer (visible when groupedCount > 1) -->
+          <div id="evChildItemsCard" class="hidden card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Rolled-Up Sub-Items (Anti-Fatigue Grouping)</h3>
+              <span id="evChildCountBadge" class="pill pill-warn font-mono">0 items</span>
+            </div>
+            <div id="evChildItemsBody" class="max-h-52 overflow-y-auto text-[11.5px] font-mono space-y-1"></div>
+          </div>
+
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
             <div class="card p-5 space-y-3.5">
-              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Normalisation &amp; Deterministic Rule</h3>
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Normalisation, Fingerprint &amp; Rule Proof</h3>
               <div id="evNormDetails" class="space-y-3 text-xs"></div>
             </div>
 
             <div class="card p-5 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Evidence Graph</h3>
-                <span class="pill pill-ok font-mono">Sufficiency Pass</span>
+                <span id="evGraphGateBadge" class="pill pill-ok font-mono">Sufficiency Pass</span>
               </div>
               <div id="evidenceGraphContainer" class="w-full overflow-x-auto pt-1"></div>
             </div>
 
-            <!-- RBAC-Guarded Sign-Off -->
+            <!-- RBAC-Guarded Gate-2 Officer Sign-Off (Consultant strictly blocked!) -->
             <div class="card p-5 flex flex-col justify-between gap-4">
               <div class="space-y-3">
                 <div class="flex items-center justify-between gap-2">
-                  <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Engineer Sign-Off</h3>
+                  <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Gate-2 NHAI Officer Sign-Off</h3>
                   <span id="signoffRolePill" class="pill pill-muted font-mono text-[10px]">Guest</span>
                 </div>
-                <p id="signoffHelpText" class="text-xs text-[var(--fg-muted)]">Recorded immutably to Neon PostgreSQL with your verified email &amp; role.</p>
-                <textarea id="decisionComment" rows="3" placeholder="Add verification rationale or instruction to DPR consultant..." class="input-clean w-full text-xs p-3 resize-none"></textarea>
+                <p id="signoffHelpText" class="text-xs text-[var(--fg-muted)]">Recorded into the SHA-256 hash-chained PostgreSQL audit trail. Auto-invalidates to NEEDS_RE_REVIEW if evidence mutates.</p>
+                <textarea id="decisionComment" rows="3" placeholder="Add NHAI officer verification rationale or compliance instruction..." class="input-clean w-full text-xs p-3 resize-none"></textarea>
                 <div id="modifyValueWrap" class="hidden space-y-1.5">
                   <label class="text-[11px] font-medium text-[var(--fg-muted)]">Verified Override Value</label>
                   <input id="modifyValueInput" type="text" placeholder="e.g., Retain 2 × 4.0 m per Hydrology Report" class="input-clean w-full text-xs px-3 py-2" />
@@ -593,35 +641,36 @@
                 <button id="submitModifyBtn" class="hidden btn-primary w-full py-2 text-xs">Commit Modified Value</button>
               </div>
               <div id="decisionLockedNotice" class="hidden p-3 rounded-lg bg-[var(--bg)] border hairline space-y-2 text-center">
-                <div class="text-xs text-[var(--fg-muted)]">Sign-off requires <strong>Reviewer</strong>, <strong>Lead Engineer</strong>, or <strong>Admin</strong> role.</div>
-                <button onclick="openAuthModal()" class="btn-primary w-full py-2 text-xs">Sign In via Brevo Email OTP</button>
+                <div class="text-xs text-[var(--fg-muted)]">Gate-2 sign-off requires <strong>Reviewer</strong>, <strong>Lead Engineer</strong>, or <strong>Admin</strong> role (Consultants &amp; Viewers blocked).</div>
+                <button onclick="openAuthModal('login')" class="btn-primary w-full py-2 text-xs">Log In via Email OTP</button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== TAB 4: BOQ & COST AUDIT ==================== -->
+        <!-- ==================== TAB 4: BOQ & SoR AUDIT ==================== -->
         <section id="tab-boq" class="tab-panel panel-enter hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="boqSummaryCards"></div>
           <div class="card overflow-hidden">
             <div class="px-5 py-4 border-b hairline flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">BOQ &amp; Cost Verification Ledger</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Deterministic Qty × Rate math, subtotal rollups, duplicate line items, and drawing quantity parity</p>
+                <h2 class="text-[13.5px] font-semibold tracking-tight">BOQ, Pinned SoR &amp; Stratified MAD Ledger</h2>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Zero-LLM Qty × Rate math, Excel formula-override audit, TF-IDF semantic duplicates, pinned State/MoRTH SoR bands &amp; Stratified MAD (N &gt;= 8)</p>
               </div>
-              <span class="pill pill-muted font-mono">Deterministic Engine · 0% LLM Math</span>
+              <span id="boqSorPinBadge" class="pill pill-muted font-mono">Pinned SoR</span>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead class="text-[11px] uppercase tracking-wider text-[var(--fg-muted)] border-b hairline">
                   <tr>
                     <th class="px-5 py-3 font-medium">Item</th>
-                    <th class="px-3 py-3 font-medium">Description</th>
+                    <th class="px-3 py-3 font-medium">Description &amp; Category</th>
                     <th class="px-3 py-3 font-medium">Unit</th>
                     <th class="px-3 py-3 font-medium text-right">Qty</th>
                     <th class="px-3 py-3 font-medium text-right">Rate (₹)</th>
                     <th class="px-3 py-3 font-medium text-right">Stated (₹)</th>
                     <th class="px-3 py-3 font-medium text-right">Computed (₹)</th>
+                    <th class="px-3 py-3 font-medium">SoR Band</th>
                     <th class="px-5 py-3 font-medium text-right">Audit Status</th>
                   </tr>
                 </thead>
@@ -631,19 +680,15 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 5: REVISIONS & AUDIT ==================== -->
+        <!-- ==================== TAB 5: REVISIONS & HASH-CHAINED AUDIT ==================== -->
         <section id="tab-audit" class="tab-panel panel-enter hidden space-y-5">
           <div class="card p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">Submission Revision Diff · R0 → R1</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Automated regression tracking between consultant DPR submissions</p>
+                <h2 class="text-[13.5px] font-semibold tracking-tight">Live Revision &amp; Evidence-Hash Ledger</h2>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Computed live from PostgreSQL content-addressed fingerprints &amp; evidence_hash checks (zero hardcoded data)</p>
               </div>
-              <div class="flex flex-wrap gap-1.5">
-                <span class="pill pill-ok font-mono"><span class="pill-dot" style="background:var(--ok)"></span>4 Resolved</span>
-                <span class="pill pill-warn font-mono"><span class="pill-dot" style="background:var(--warn)"></span>4 Open</span>
-                <span class="pill pill-err font-mono"><span class="pill-dot" style="background:var(--err)"></span>2 New</span>
-              </div>
+              <div id="revDiffBadges" class="flex flex-wrap gap-1.5"></div>
             </div>
             <div id="revisionDiffList" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
           </div>
@@ -651,8 +696,8 @@
           <div class="card overflow-hidden">
             <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">Immutable Audit Trail</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Append-only authenticated decision log persisted in Neon PostgreSQL</p>
+                <h2 class="text-[13.5px] font-semibold tracking-tight">Tamper-Evident SHA-256 Hash-Chained Audit Trail</h2>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Append-only CAG/Vigilance-grade decision log linking prev_event_hash → event_hash</p>
               </div>
               <span id="auditCountBadge" class="pill pill-muted font-mono tabular">0 events</span>
             </div>
@@ -661,10 +706,11 @@
                 <thead class="text-[11px] uppercase tracking-wider text-[var(--fg-muted)] border-b hairline">
                   <tr>
                     <th class="px-5 py-3 font-medium">Timestamp</th>
-                    <th class="px-3 py-3 font-medium">Authenticated Actor</th>
-                    <th class="px-3 py-3 font-medium">Reference</th>
+                    <th class="px-3 py-3 font-medium">Actor &amp; Role</th>
+                    <th class="px-3 py-3 font-medium">Ref</th>
                     <th class="px-3 py-3 font-medium">Action</th>
-                    <th class="px-5 py-3 font-medium">Justification / Override</th>
+                    <th class="px-3 py-3 font-medium">Justification</th>
+                    <th class="px-5 py-3 font-medium text-right">Hash Chain</th>
                   </tr>
                 </thead>
                 <tbody id="auditTableBody" class="divide-y hairline"></tbody>
@@ -673,15 +719,15 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 6: BENCHMARKS & REPORTS ==================== -->
+        <!-- ==================== TAB 6: LIVE TELEMETRY & REPORTS ==================== -->
         <section id="tab-benchmarks" class="tab-panel panel-enter hidden space-y-5">
           <div class="card p-5 space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">Golden DPR Benchmark Evaluation</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">6 manually verified NHAI DPR packages · 184 annotated ground-truth discrepancies</p>
+                <h2 class="text-[13.5px] font-semibold tracking-tight">Live Verification Telemetry &amp; Rule Governance</h2>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">100% computed from active Neon PostgreSQL Evidence Graph (zero static/hardcoded benchmark percentages)</p>
               </div>
-              <span class="pill pill-ok font-mono"><span class="pill-dot" style="background:var(--ok)"></span>Suite v5.0.2 Passed</span>
+              <span id="telemetryPinBadge" class="pill pill-info font-mono">Pinned Rule Pack</span>
             </div>
             <div id="benchmarkCards" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5"></div>
             <div class="space-y-3.5 pt-4 border-t hairline" id="benchmarkBars"></div>
@@ -690,29 +736,28 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div class="card p-5 flex flex-col justify-between gap-4">
               <div class="space-y-1.5">
-                <h3 class="text-[13.5px] font-semibold tracking-tight">Traceable PDF Report</h3>
-                <p class="text-xs text-[var(--fg-muted)] leading-relaxed">Executive verification brief with IRC/MoRTH citations, SHA-256 versions, and engineer sign-offs.</p>
+                <h3 class="text-[13.5px] font-semibold tracking-tight">Official NHAI Scrutiny PDF</h3>
+                <p class="text-xs text-[var(--fg-muted)] leading-relaxed">Executive brief with 4-tier severity, IRC/MoRTH clauses, suggested compliance actions, and officer sign-offs.</p>
               </div>
               <button id="openPdfPreviewBtn" class="btn-primary py-2.5 px-4 text-xs self-start">Preview &amp; Print PDF</button>
             </div>
             <div class="card p-5 flex flex-col justify-between gap-4">
               <div class="space-y-1.5">
-                <h3 class="text-[13.5px] font-semibold tracking-tight">Excel &amp; CSV Audit Export</h3>
-                <p class="text-xs text-[var(--fg-muted)] leading-relaxed">Multi-sheet Excel workbook (Findings, BOQ Audit, Audit Trail) or flat CSV straight from Neon DB.</p>
+                <h3 class="text-[13.5px] font-semibold tracking-tight">NHAI Scrutiny Register (.xlsx / .csv)</h3>
+                <p class="text-xs text-[var(--fg-muted)] leading-relaxed">Multi-sheet Excel workbook (Scrutiny Register, BOQ Audit, Hash-Chained Audit Trail) straight from PostgreSQL.</p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="exportXlsxBtn" class="btn-primary py-2.5 px-4 text-xs">Excel (.xlsx)</button>
                 <button id="exportCsvBtn2" class="btn-ghost py-2.5 px-4 text-xs">CSV</button>
               </div>
             </div>
-            <!-- Brevo Email Verification Brief -->
             <div class="card p-5 flex flex-col justify-between gap-4">
               <div class="space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <h3 class="text-[13.5px] font-semibold tracking-tight">Email Audit Brief (Brevo)</h3>
                   <span class="pill pill-info font-mono text-[10px]">Lead / Admin</span>
                 </div>
-                <p class="text-xs text-[var(--fg-muted)]">Dispatch this project's verification table directly to an NHAI officer or DPR consultant inbox.</p>
+                <p class="text-xs text-[var(--fg-muted)]">Dispatch this project's scrutiny register directly to an NHAI officer or consultant inbox.</p>
                 <input id="emailReportRecipient" type="email" placeholder="recipient@gmail.com" class="input-clean w-full text-xs px-3 py-2" />
               </div>
               <button id="sendEmailSummaryBtn" class="btn-primary py-2.5 px-4 text-xs self-start">Send via Brevo</button>
@@ -725,8 +770,8 @@
           <div class="card overflow-hidden">
             <div class="px-5 py-4 border-b hairline flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">User Directory &amp; Role-Based Access Control (Admin Only)</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Manage verified email accounts and promote or restrict roles live in Neon PostgreSQL</p>
+                <h2 class="text-[13.5px] font-semibold tracking-tight">User Directory &amp; Locked 5-Role RBAC (Admin Only)</h2>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Only NHAI HQ Admins can promote or restrict user roles; every role change is hash-chained</p>
               </div>
               <button id="refreshUsersBtn" class="btn-ghost h-8 px-3 text-xs">Refresh Directory</button>
             </div>
@@ -751,55 +796,67 @@
     </main>
   </div>
 
-  <!-- ==================== BREVO EMAIL OTP LOGIN MODAL ==================== -->
+  <!-- ==================== REGISTER & LOGIN ONLY MODAL (NO RECOVERY OPTION) ==================== -->
   <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="card max-w-md w-full p-6 space-y-5" style="box-shadow:var(--shadow-float);">
       <div class="flex items-start justify-between gap-3">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--accent)]">
             <span class="w-1.5 h-1.5 rounded-full" style="background:var(--accent)"></span>
-            Brevo Email OTP · JWT RBAC
+            Brevo Email OTP · Locked 5-Role RBAC
           </div>
-          <h2 class="text-base font-semibold tracking-tight">Sign In to DPR Sentinel v5.0</h2>
-          <p class="text-xs text-[var(--fg-muted)]">Select your engineering role and verify your email with a 6-digit one-time code.</p>
+          <h2 id="authModalTitle" class="text-base font-semibold tracking-tight">Log In to DPR Sentinel v5.5</h2>
+          <p id="authModalSub" class="text-xs text-[var(--fg-muted)]">Enter your registered email to receive a 6-digit login code.</p>
         </div>
         <button id="closeAuthModalBtn" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] p-1">✕</button>
       </div>
 
-      <!-- Step 1: Email & Role -->
+      <!-- Strict 2-Mode Switcher: Log In | Register ONLY (No Recovery) -->
+      <div class="grid grid-cols-2 p-1 rounded-lg bg-[var(--bg)] border hairline gap-1">
+        <button type="button" id="authModeLoginBtn" class="py-1.5 rounded-md text-xs font-semibold transition-all">Log In</button>
+        <button type="button" id="authModeRegisterBtn" class="py-1.5 rounded-md text-xs font-semibold transition-all">Register</button>
+      </div>
+
+      <!-- Step 1: Credentials -->
       <div id="authStep1" class="space-y-4">
         <div class="space-y-3">
           <div class="space-y-1">
-            <label class="text-[11px] font-medium text-[var(--fg-muted)]">Work or Personal Email</label>
+            <label class="text-[11px] font-medium text-[var(--fg-muted)]">Email Address</label>
             <input id="authEmailInput" type="email" placeholder="you@gmail.com" class="input-clean w-full text-xs px-3 py-2.5" />
           </div>
-          <div class="space-y-1">
-            <label class="text-[11px] font-medium text-[var(--fg-muted)]">Full Name</label>
-            <input id="authNameInput" type="text" placeholder="Ayush Dixit" class="input-clean w-full text-xs px-3 py-2.5" />
-          </div>
-          <div class="space-y-1.5">
-            <label class="text-[11px] font-medium text-[var(--fg-muted)]">Select Role (Enforced on Every API Endpoint)</label>
-            <div class="grid grid-cols-2 gap-2" id="roleCardsGrid">
-              <button type="button" data-role="ADMIN" class="role-option">
-                <div class="text-xs font-semibold">Admin</div>
-                <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Full access + Users &amp; Roles</div>
-              </button>
-              <button type="button" data-role="LEAD_ENGINEER" class="role-option selected">
-                <div class="text-xs font-semibold">Lead Engineer</div>
-                <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Projects, Upload, Sign-Off, Email</div>
-              </button>
-              <button type="button" data-role="REVIEWER" class="role-option">
-                <div class="text-xs font-semibold">DPR Reviewer</div>
-                <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Upload PDF, Pipeline, Sign-Off</div>
-              </button>
-              <button type="button" data-role="VIEWER" class="role-option">
-                <div class="text-xs font-semibold">Viewer</div>
-                <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Strict Read-Only Audit</div>
-              </button>
+          <div id="registerFieldsWrap" class="hidden space-y-3">
+            <div class="space-y-1">
+              <label class="text-[11px] font-medium text-[var(--fg-muted)]">Full Name</label>
+              <input id="authNameInput" type="text" placeholder="Ayush Dixit" class="input-clean w-full text-xs px-3 py-2.5" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-[11px] font-medium text-[var(--fg-muted)]">Select Account Role (Locked After Registration)</label>
+              <div class="grid grid-cols-2 gap-2" id="roleCardsGrid">
+                <button type="button" data-role="ADMIN" class="role-option">
+                  <div class="text-xs font-semibold">Admin (HQ)</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Full access + Role control</div>
+                </button>
+                <button type="button" data-role="LEAD_ENGINEER" class="role-option selected">
+                  <div class="text-xs font-semibold">Lead Engineer</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Gate-2 Sign-Off + Email</div>
+                </button>
+                <button type="button" data-role="REVIEWER" class="role-option">
+                  <div class="text-xs font-semibold">DPR Reviewer</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Upload + Gate-2 Sign-Off</div>
+                </button>
+                <button type="button" data-role="CONSULTANT" class="role-option">
+                  <div class="text-xs font-semibold">Consultant</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Gate-1 Pre-Subm. Linter</div>
+                </button>
+                <button type="button" data-role="VIEWER" class="role-option col-span-2">
+                  <div class="text-xs font-semibold">Viewer (Read-Only)</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Inspect &amp; Export Scrutiny Reports Only</div>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-        <button id="requestOtpBtn" class="btn-primary w-full py-2.5 text-xs">Send 6-Digit OTP via Brevo</button>
+        <button id="requestOtpBtn" class="btn-primary w-full py-2.5 text-xs">Send Login OTP via Brevo</button>
         <button id="continueGuestBtn" class="btn-ghost w-full py-2 text-xs">Continue as Read-Only Guest</button>
       </div>
 
@@ -811,9 +868,9 @@
           <label class="text-[11px] font-medium text-[var(--fg-muted)]">Enter 6-Digit Verification Code</label>
           <input id="authOtpInput" type="text" maxlength="6" inputmode="numeric" placeholder="000000" class="input-clean w-full text-center text-xl font-mono font-semibold tracking-[0.4em] py-3" />
         </div>
-        <button id="verifyOtpBtn" class="btn-primary w-full py-2.5 text-xs">Verify Code &amp; Sign In</button>
+        <button id="verifyOtpBtn" class="btn-primary w-full py-2.5 text-xs">Verify Code &amp; Continue</button>
         <div class="flex items-center justify-between text-xs">
-          <button id="backToStep1Btn" class="text-[var(--fg-muted)] hover:text-[var(--fg)]">← Change Email / Role</button>
+          <button id="backToStep1Btn" class="text-[var(--fg-muted)] hover:text-[var(--fg)]">← Back</button>
           <button id="resendOtpBtn" class="text-[var(--accent)] hover:underline">Resend Code</button>
         </div>
       </div>
@@ -841,36 +898,54 @@
     </div>
   </div>
 
-  <!-- New Project Modal -->
+  <!-- New Project Modal (H8 Pinned Rule Pack Binding + Privacy) -->
   <div id="newProjectModal" class="hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
     <div class="card max-w-md w-full p-5 space-y-4" style="box-shadow:var(--shadow-float);">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-semibold">Create New Highway Project</h3>
+        <h3 class="text-sm font-semibold">Create Pinned Highway Project</h3>
         <button id="closeNewProjModal" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]">✕</button>
       </div>
       <div class="space-y-3">
         <div class="space-y-1">
           <label class="text-[11px] font-medium text-[var(--fg-muted)]">Project Name</label>
-          <input id="newProjName" type="text" placeholder="NH-19 6-Laning Package IV (Km 0+000 to Km 38+400)" class="input-clean w-full text-xs px-3 py-2" />
+          <input id="newProjName" type="text" placeholder="NH-753B 4-Laning GJ/MH Border–Netrang (Km 116+670 to 172+900)" class="input-clean w-full text-xs px-3 py-2" />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div class="space-y-1">
-            <label class="text-[11px] font-medium text-[var(--fg-muted)]">IRC Standard</label>
+            <label class="text-[11px] font-medium text-[var(--fg-muted)]">Pinned IRC Rule Pack</label>
             <select id="newProjCode" class="input-clean w-full text-xs px-2.5 py-2">
               <option value="IRC:SP:84-2019">IRC:SP:84-2019 (4-Lane)</option>
               <option value="IRC:SP:87-2019">IRC:SP:87-2019 (6-Lane)</option>
-              <option value="IRC:SP:73-2018">IRC:SP:73-2018 (2-Lane)</option>
             </select>
           </div>
           <div class="space-y-1">
             <label class="text-[11px] font-medium text-[var(--fg-muted)]">Contract Mode</label>
             <select id="newProjMode" class="input-clean w-full text-xs px-2.5 py-2">
-              <option value="EPC">EPC</option>
               <option value="HAM">HAM</option>
+              <option value="EPC">EPC</option>
               <option value="BOT">BOT (Toll)</option>
             </select>
           </div>
+          <div class="space-y-1">
+            <label class="text-[11px] font-medium text-[var(--fg-muted)]">State SoR Code</label>
+            <select id="newProjState" class="input-clean w-full text-xs px-2.5 py-2">
+              <option value="GJ">GJ (Gujarat 2025)</option>
+              <option value="IN">IN (All-India MoRTH 2025)</option>
+              <option value="MH">MH (Unconfigured → Safe Gate)</option>
+            </select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[11px] font-medium text-[var(--fg-muted)]">Terrain Class</label>
+            <select id="newProjTerrain" class="input-clean w-full text-xs px-2.5 py-2">
+              <option value="plain_rolling">Plain / Rolling (3.3%)</option>
+              <option value="mountainous">Mountainous (5.0%)</option>
+            </select>
+          </div>
         </div>
+        <label class="flex items-center gap-2 text-xs text-[var(--fg-secondary)] cursor-pointer pt-1">
+          <input id="newProjPrivate" type="checkbox" checked class="rounded" />
+          <span>Private Confidential Workspace (Requires JWT login to view/export)</span>
+        </label>
       </div>
       <div class="flex items-center justify-end gap-2 pt-1">
         <button id="cancelNewProjBtn" class="btn-ghost px-3 py-1.5 text-xs">Cancel</button>
@@ -884,8 +959,8 @@
     <div class="card max-w-3xl w-full max-h-[86vh] flex flex-col overflow-hidden" style="box-shadow:var(--shadow-float);">
       <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-semibold tracking-tight">DPR Sentinel v5.0 — Verification Report</h3>
-          <p class="text-xs text-[var(--fg-muted)]">Generated deterministically from live Evidence Graph state</p>
+          <h3 class="text-sm font-semibold tracking-tight">DPR Sentinel v5.5 — Official NHAI Scrutiny Brief</h3>
+          <p class="text-xs text-[var(--fg-muted)]">Machine-Generated · For NHAI Officer Review · Pending Field &amp; Geotechnical Appraisal</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="window.print()" class="btn-primary h-8 px-3.5 text-xs">Print / Save PDF</button>
@@ -929,7 +1004,8 @@
     let IS_LIVE_API = false;
     let AUTH_TOKEN = (() => { try { return localStorage.getItem("dpr_sentinel_jwt") || ""; } catch (_) { return ""; } })();
     let CURRENT_USER = null; // { id, email, fullName, role, roleLabel, permissions }
-    let SELECTED_LOGIN_ROLE = "LEAD_ENGINEER";
+    let AUTH_MODE = "login"; // strictly 'login' | 'register' (NO recovery!)
+    let SELECTED_REGISTER_ROLE = "LEAD_ENGINEER";
     let PENDING_OTP_EMAIL = "";
 
     const GUEST_PERMISSIONS = {
@@ -939,38 +1015,40 @@
     };
     const getPerms = () => (CURRENT_USER && CURRENT_USER.permissions) ? CURRENT_USER.permissions : GUEST_PERMISSIONS;
 
-    // ==================== DEMO FALLBACK ====================
+    // ==================== OFFLINE SANDBOX FALLBACK (ZERO HARDCODED FAKE METRICS) ====================
     const DEMO_PROJECTS = [{
-      id: "demo-nh44", slug: "nh44-demo", name: "NH-44 4-Laning Package III (Km 0+000 to Km 45+200)",
-      codePack: "IRC:SP:84-2019", morth: "MoRTH 5th Rev", revision: "Rev R1", mode: "EPC", isSample: true,
+      id: "demo-nh44", slug: "nh44-demo", name: "NH-44 4-Laning Package III (Km 0+000 to Km 45+200 · Sandbox)",
+      codePack: "IRC:SP:84-2019", morth: "MoRTH 5th Rev", stateCode: "IN", sorYear: 2025, circularCutoff: "2025-03-31",
+      terrainClass: "plain_rolling", revision: "Rev R1", mode: "EPC", isSample: true, isPrivate: false, gate1Status: "BLOCKED",
+      corridorBounds: { minM: 0, maxM: 45200, minLabel: "Km 0+000", maxLabel: "Km 45+200", lengthKm: 45.2 },
+      telemetry: { severityCounts: { CRITICAL: 1, MAJOR: 0, MINOR: 0, ADVISORY: 0 }, classificationCounts: { CONFIRMED: 1, POTENTIAL: 0, UNABLE_TO_VALIDATE: 0 }, decisionCounts: { PENDING: 1, APPROVED: 0, REJECTED: 0, MODIFIED: 0, NEEDS_RE_REVIEW: 0 }, aiTaintedFindings: 0, canonicalEntities: 5, scheduleDDeviations: 0, totalDocuments: 5, vectorCompliantDocs: 5 },
+      revisionDiff: { openCriticalMajor: [{ id: "FND-101", entity: "Structure BC-14 · Km 14+200", severity: "CRITICAL", note: "Structural span mismatch 2 x 4.0 m vs 2 x 3.0 m", decision: "PENDING" }], needsReReview: [], signedOff: [] },
       documents: [
-        { id: null, docCode: "DOC-01", name: "Main_DPR_Report_Vol1_R1.pdf", type: "DPR", version: "v1.2", pages: 2, gate: "PASS", gateNote: "Vector PDF · 0 blank pages", ocr: "99.1%", sha: "a84f2c…91d0" },
-        { id: null, docCode: "DOC-02", name: "Schedule_B_Scope_of_Project_R1.pdf", type: "SCHEDULE", version: "v1.1", pages: 1, gate: "PASS", gateNote: "Clean tables · Headers intact", ocr: "98.8%", sha: "7c19be…40a2" },
-        { id: null, docCode: "DOC-03", name: "GAD_Drawings_Culverts_Bridges.pdf", type: "DRAWING", version: "v1.0", pages: 3, gate: "WARN", gateNote: "Page 3 flagged as low-DPI scan (185 DPI)", ocr: "91.4%", sha: "e30d11…5b7f" },
-        { id: null, docCode: "DOC-04", name: "Bill_of_Quantities_Cost_Est_R1.pdf", type: "BOQ", version: "v1.2", pages: 1, gate: "PASS", gateNote: "All BOQ items parsed cleanly", ocr: "99.4%", sha: "44b89c…2e11" },
-        { id: null, docCode: "DOC-05", name: "Schedule_C_Project_Facilities.pdf", type: "SCHEDULE", version: "v1.0", pages: 1, gate: "PASS", gateNote: "Vector PDF · Complete", ocr: "98.2%", sha: "9f03aa…77c8" }
+        { id: null, docCode: "DOC-01", name: "Main_DPR_Report_Vol1_R1.pdf", fileFormat: "PDF", type: "DPR", version: "v1.2", pages: 2, vectorPct: 100, gate: "PASS", gateNote: "Vector PDF (100% digital)", ocr: "99.4%", sha: "a84f2c…91d0" },
+        { id: null, docCode: "DOC-02", name: "Schedule_B_Scope_of_Project_R1.pdf", fileFormat: "PDF", type: "SCHEDULE", version: "v1.1", pages: 1, vectorPct: 100, gate: "PASS", gateNote: "Vector PDF (100% digital)", ocr: "99.4%", sha: "7c19be…40a2" },
+        { id: null, docCode: "DOC-03", name: "GAD_Drawings_Culverts_Bridges.pdf", fileFormat: "PDF", type: "DRAWING", version: "v1.0", pages: 3, vectorPct: 100, gate: "WARN", gateNote: "Page 3 low-DPI scan (<200 DPI)", ocr: "82.1%", sha: "e30d11…5b7f" },
+        { id: null, docCode: "DOC-04", name: "Bill_of_Quantities_Cost_Est_R1.pdf", fileFormat: "PDF", type: "BOQ", version: "v1.2", pages: 1, vectorPct: 100, gate: "PASS", gateNote: "All BOQ items parsed cleanly", ocr: "99.4%", sha: "44b89c…2e11" },
+        { id: null, docCode: "DOC-05", name: "Schedule_C_Project_Facilities.pdf", fileFormat: "PDF", type: "SCHEDULE", version: "v1.0", pages: 1, vectorPct: 100, gate: "PASS", gateNote: "Vector PDF (100% digital)", ocr: "99.4%", sha: "9f03aa…77c8" }
       ],
       findings: [
         {
-          id: "FND-101", entityId: "BC-14", entityLabel: "Structure BC-14 · Ch. 14+200", category: "DPR ↔ Schedule",
-          classification: "CONFIRMED", confidence: 98, decision: "PENDING",
+          id: "FND-101", fingerprint: "demo101fp", evidenceHash: "demo101ev", aiTainted: false,
+          entityId: "BC-14", entityLabel: "Structure BC-14 · Km 14+200", category: "DPR ↔ Schedule",
+          severity: "CRITICAL", classification: "CONFIRMED", confidence: 99, decision: "PENDING",
+          chainageM: 14200, chainageLabel: "Km 14+200", codeClause: "IRC:SP:84-2019 Cl. 7.3 · Structural Span Consistency",
+          suggestedAction: "Reconcile hydraulic ventway & structural span of BC-14 between DPR Vol-I and Schedule B, updating GAD and BOQ quantities.",
+          groupedCount: 1, childItems: [],
           summary: "Structural span mismatch for BC-14: DPR specifies 2 x 4.0 m (8.0 m) vs. Schedule 2 x 3.0 m (6.0 m) (−25.0%).",
-          leftDoc: { title: "Main_DPR_Report_Vol1_R1.pdf", meta: "Page 1 · BBox [51, 148, 420, 14]", conf: "OCR 99.1%", tag: "ANCHOR A · DPR", header: "CHAPTER 4: HYDROLOGY & CROSS-DRAINAGE", before: "Adequate ventway proposed.", highlight: "Sl. 14 | Structure ID: BC-14 | Ch. 14+200 km | Proposed Span: 2 x 4.0 m x 3.0 m", after: "Conforms to MoRTH Section 2500.", bboxClass: "bbox-primary" },
-          rightDoc: { title: "Schedule_B_Scope_of_Project_R1.pdf", meta: "Page 1 · BBox [51, 118, 412, 14]", conf: "OCR 98.8%", tag: "ANCHOR B · CONFLICT (−25%)", header: "SCHEDULE-B: CULVERT SCHEDULE", before: "New box culverts to 4-lane width.", highlight: "Sl. 14 | Ch. 14+200 | BC-14 | Span Arrangement: 2 x 3.0 m x 3.0 m", after: "Subject to Authority Engineer approval.", bboxClass: "bbox-err" },
-          norm: { entityMatch: "L1 Exact ID (BC-14) + L2 Chainage (14,200.0 m)", leftRaw: "2 x 4.0 m → 8.0 m", rightRaw: "2 x 3.0 m → 6.0 m", delta: "−2.0 m (−25.0%)", rule: "Cross-Doc Tolerance: 0%", sufficiency: "2/2 evidence anchors verified" }
+          leftDoc: { title: "Main_DPR_Report_Vol1_R1.pdf", meta: "Page 1 · BBox [51, 148, 420, 14]", conf: "Vector 99.4%", tag: "ANCHOR A · DPR", header: "CHAPTER 4: HYDROLOGY & CROSS-DRAINAGE", before: "Adequate ventway proposed.", highlight: "Sl. 14 | Structure ID: BC-14 | Ch. 14+200 km | Proposed Span: 2 x 4.0 m x 3.0 m", after: "Conforms to MoRTH Section 2500.", bboxClass: "bbox-primary" },
+          rightDoc: { title: "Schedule_B_Scope_of_Project_R1.pdf", meta: "Page 1 · BBox [51, 118, 412, 14]", conf: "Vector 99.4%", tag: "ANCHOR B · CONFLICT (−25%)", header: "SCHEDULE-B: CULVERT SCHEDULE", before: "New box culverts to 4-lane width.", highlight: "Sl. 14 | Ch. 14+200 | BC-14 | Span Arrangement: 2 x 3.0 m x 3.0 m", after: "Subject to Authority Engineer approval.", bboxClass: "bbox-err" },
+          norm: { entityMatch: "L1 Exact ID (BC-14) + L2 Chainage (Km 14+200)", leftRaw: "2 x 4.0 m → 8.0 m", rightRaw: "2 x 3.0 m → 6.0 m", delta: "−2.0 m (−25.0%)", rule: "Cross-Doc Tolerance: 0%", sufficiency: "2/2 PDF bounding-box anchors verified" }
         }
       ],
       boqItems: [
-        { item: "4.08", desc: "Dense Bituminous Macadam (DBM) Grading II VG-30", unit: "Cum", qty: 18450, rate: 7850, stated: 154832500, computed: 144832500, status: "ERR_MATH", note: "Math +₹1.00 Cr", findingId: "FND-101" }
+        { item: "4.08", desc: "Dense Bituminous Macadam (DBM) Grading II VG-30", workCategory: "PAVEMENT", unit: "Cum", qty: 18450, rate: 7850, stated: 154832500, computed: 144832500, sorBandStatus: "IN_BAND (MORTH_505_DBM)", status: "ERR_MATH", note: "Math +₹1.00 Cr", findingId: "FND-101" }
       ],
-      auditLog: [{ time: "2026-12-05 02:00", user: "System", findingId: "DEMO", action: "INGESTED", note: "Offline fallback dataset active." }]
+      auditLog: [{ time: "2026-12-05 16:00", user: "System", role: "SYSTEM", findingId: "DEMO", action: "INGESTED", note: "Offline sandbox active — connect Render API for live Neon PostgreSQL verification.", prevHash: "GENESIS", eventHash: "demo000001" }]
     }];
-
-    const DEFAULT_REV_DIFF = [
-      { group: "Resolved in R1", pill: "pill-ok", dot: "var(--ok)", items: ["MNB-01 abutment concrete grade updated M25 → M30", "BOQ Bill 2 subtotal formula mismatch fixed (₹14.2 L)", "Chainage gap Km 22+400 – 22+600 closed in Alignment Table", "IRC:SP:84 median width corrected 3.5 m → 4.5 m"] },
-      { group: "Still Open from R0", pill: "pill-warn", dot: "var(--warn)", items: ["BC-14 Box Culvert span 2×4.0 m vs 2×3.0 m", "TCS-02 paved shoulder 1.25 m (< 1.50 m)", "VUP-02 vertical clearance scan ambiguity", "Missing Schedule B Annex-IV for Toll Plaza"] },
-      { group: "Newly Introduced in R1", pill: "pill-err", dot: "var(--err)", items: ["BOQ Item 4.08 DBM arithmetic error (+₹1.00 Cr)", "MNB-04 M35 qty revised up in BOQ without updating GAD"] }
-    ];
 
     let projectList = [];
     let currentProject = DEMO_PROJECTS[0];
@@ -983,13 +1061,13 @@
       document.getElementById("toastMsg").textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3400);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 3800);
     }
 
     // ==================== API HELPER (WITH JWT HEADER) ====================
     async function apiFetch(path, options = {}) {
       const ctrl = new AbortController();
-      const timeout = setTimeout(() => ctrl.abort(), options.timeoutMs || 18000);
+      const timeout = setTimeout(() => ctrl.abort(), options.timeoutMs || 25000);
       const headers = { ...(options.headers || {}) };
       if (AUTH_TOKEN) headers["Authorization"] = `Bearer ${AUTH_TOKEN}`;
       try {
@@ -998,7 +1076,7 @@
         if (!res.ok) {
           let detail = `HTTP ${res.status}`;
           try { const j = await res.json(); detail = j.detail || detail; } catch (_) {}
-          if (res.status === 401) {
+          if (res.status === 401 && !path.startsWith("/api/auth/")) {
             AUTH_TOKEN = "";
             CURRENT_USER = null;
             try { localStorage.removeItem("dpr_sentinel_jwt"); } catch (_) {}
@@ -1017,10 +1095,11 @@
       if (role === "ADMIN") return "pill-err";
       if (role === "LEAD_ENGINEER") return "pill-info";
       if (role === "REVIEWER") return "pill-ok";
+      if (role === "CONSULTANT") return "pill-warn";
       return "pill-muted";
     }
 
-    // ==================== RBAC UI ENFORCEMENT ====================
+    // ==================== RBAC UI ENFORCEMENT (LOCKED 5-ROLE) ====================
     function applyRbacUI() {
       const perms = getPerms();
       const card = document.getElementById("authUserCard");
@@ -1035,50 +1114,45 @@
             <span class="pill ${roleBadgeClass(CURRENT_USER.role)} font-mono text-[10px]">${CURRENT_USER.role}</span>
           </div>
           <div class="text-[11px] font-mono text-[var(--fg-muted)] truncate">${CURRENT_USER.email}</div>
-          <div class="grid grid-cols-2 gap-1.5 pt-1">
-            <button onclick="openAuthModal()" class="btn-ghost py-1.5 text-[11px]">Switch Role</button>
-            <button onclick="signOut()" class="btn-ghost py-1.5 text-[11px]">Sign Out</button>
-          </div>
+          <button onclick="signOut()" class="btn-ghost w-full py-1.5 text-[11px] mt-1">Log Out</button>
         `;
       } else {
-        headerLabel.textContent = "Sign In";
+        headerLabel.textContent = "Log In";
         card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-medium text-[var(--fg-muted)]">Guest Session</span>
             <span class="pill pill-muted font-mono text-[10px]">VIEWER</span>
           </div>
-          <p class="text-[11px] text-[var(--fg-muted)] leading-relaxed">Read-only mode. Sign in with Brevo Email OTP to unlock role actions.</p>
-          <button onclick="openAuthModal()" class="btn-primary w-full py-2 text-xs">Sign In with Email OTP</button>
+          <p class="text-[11px] text-[var(--fg-muted)] leading-relaxed">Read-only mode. Log in or register via Email OTP.</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="openAuthModal('login')" class="btn-primary py-1.5 text-xs">Log In</button>
+            <button onclick="openAuthModal('register')" class="btn-ghost py-1.5 text-xs">Register</button>
+          </div>
         `;
       }
 
-      // Admin-only Users & Roles nav tab
       adminNav.classList.toggle("hidden", !perms.can_manage_users);
       if (!perms.can_manage_users && activeTab === "admin") switchTab("overview");
 
-      // New Project button
       const newProjBtn = document.getElementById("openNewProjectBtn");
       newProjBtn.textContent = perms.can_create_project ? "+ New" : "🔒 New";
-      newProjBtn.title = perms.can_create_project ? "Create a new project" : "Requires Admin or Lead Engineer role";
+      newProjBtn.title = perms.can_create_project ? "Create a new pinned highway project" : "Requires Admin, Lead Engineer, or Consultant role";
 
-      // Upload card RBAC
       const upBadge = document.getElementById("uploadRbacBadge");
       const upBtn = document.getElementById("uploadDocBtn");
       if (perms.can_upload_pdf) {
         upBadge.className = "pill pill-ok font-mono text-[10px]";
-        upBadge.textContent = "Unlocked";
-        upBtn.textContent = "Upload & Verify Document";
+        upBadge.textContent = CURRENT_USER && CURRENT_USER.role === "CONSULTANT" ? "Gate-1" : "Unlocked";
+        upBtn.textContent = "Upload & Queue Verification";
       } else {
         upBadge.className = "pill pill-muted font-mono text-[10px]";
         upBadge.textContent = "Read-Only";
-        upBtn.textContent = "Sign In to Upload PDF";
+        upBtn.textContent = "Log In to Upload DPR";
       }
 
-      // Run Pipeline button
       const pipeBtn = document.getElementById("runPipelineTopBtn");
       pipeBtn.style.opacity = perms.can_run_pipeline ? "1" : "0.65";
 
-      // Evidence Viewer Sign-Off Panel
       const signoffPill = document.getElementById("signoffRolePill");
       signoffPill.className = `pill ${CURRENT_USER ? roleBadgeClass(CURRENT_USER.role) : "pill-muted"} font-mono text-[10px]`;
       signoffPill.textContent = CURRENT_USER ? CURRENT_USER.role : "GUEST";
@@ -1086,7 +1160,6 @@
       document.getElementById("decisionComment").disabled = !perms.can_decide_finding;
       document.getElementById("decisionLockedNotice").classList.toggle("hidden", perms.can_decide_finding);
 
-      // Email Summary button
       const emailBtn = document.getElementById("sendEmailSummaryBtn");
       emailBtn.textContent = perms.can_email_report ? "Send via Brevo" : "🔒 Lead / Admin Only";
     }
@@ -1109,15 +1182,33 @@
       }
     }
 
-    // ==================== AUTH MODAL FLOW (BREVO OTP) ====================
-    window.openAuthModal = function() {
+    // ==================== AUTH MODAL FLOW: ONLY REGISTER & LOGIN (ZERO RECOVERY) ====================
+    function setAuthMode(mode) {
+      AUTH_MODE = (mode === "register") ? "register" : "login";
+      const isReg = AUTH_MODE === "register";
+      const loginTab = document.getElementById("authModeLoginBtn");
+      const regTab = document.getElementById("authModeRegisterBtn");
+      loginTab.style.background = isReg ? "transparent" : "var(--surface)";
+      loginTab.style.color = isReg ? "var(--fg-muted)" : "var(--fg)";
+      loginTab.style.boxShadow = isReg ? "none" : "var(--shadow-sm)";
+      regTab.style.background = isReg ? "var(--surface)" : "transparent";
+      regTab.style.color = isReg ? "var(--fg)" : "var(--fg-muted)";
+      regTab.style.boxShadow = isReg ? "var(--shadow-sm)" : "none";
+
+      document.getElementById("registerFieldsWrap").classList.toggle("hidden", !isReg);
+      document.getElementById("authModalTitle").textContent = isReg ? "Register for DPR Sentinel v5.5" : "Log In to DPR Sentinel v5.5";
+      document.getElementById("authModalSub").textContent = isReg
+        ? "Create a new verified account with your engineering role via 6-digit Email OTP."
+        : "Enter your registered email to receive a 6-digit login code. Role is locked to your account.";
+      document.getElementById("requestOtpBtn").textContent = isReg ? "Send Registration OTP via Brevo" : "Send Login OTP via Brevo";
+      document.getElementById("verifyOtpBtn").textContent = isReg ? "Verify Code & Complete Registration" : "Verify Code & Log In";
       document.getElementById("authStep1").classList.remove("hidden");
       document.getElementById("authStep2").classList.add("hidden");
+    }
+
+    window.openAuthModal = function(mode = "login") {
+      setAuthMode(mode);
       document.getElementById("authModal").classList.remove("hidden");
-      if (CURRENT_USER) {
-        document.getElementById("authEmailInput").value = CURRENT_USER.email;
-        document.getElementById("authNameInput").value = CURRENT_USER.fullName;
-      }
     };
 
     window.signOut = function() {
@@ -1125,10 +1216,12 @@
       CURRENT_USER = null;
       try { localStorage.removeItem("dpr_sentinel_jwt"); } catch (_) {}
       applyRbacUI();
-      showToast("Signed out · Switched to Read-Only Guest mode");
+      showToast("Logged out · Switched to Read-Only Guest mode");
     };
 
-    document.getElementById("headerAuthBtn").addEventListener("click", openAuthModal);
+    document.getElementById("authModeLoginBtn").addEventListener("click", () => setAuthMode("login"));
+    document.getElementById("authModeRegisterBtn").addEventListener("click", () => setAuthMode("register"));
+    document.getElementById("headerAuthBtn").addEventListener("click", () => openAuthModal("login"));
     document.getElementById("closeAuthModalBtn").addEventListener("click", () => document.getElementById("authModal").classList.add("hidden"));
     document.getElementById("continueGuestBtn").addEventListener("click", () => {
       document.getElementById("authModal").classList.add("hidden");
@@ -1139,24 +1232,29 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll("#roleCardsGrid .role-option").forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
-        SELECTED_LOGIN_ROLE = btn.dataset.role;
+        SELECTED_REGISTER_ROLE = btn.dataset.role;
       });
     });
 
     async function sendOtpRequest() {
       const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
-      const full_name = document.getElementById("authNameInput").value.trim();
       if (!email || !email.includes("@")) return showToast("Enter a valid email address");
       if (!IS_LIVE_API) return showToast("Backend API offline — connect Render API first");
+
+      const isReg = AUTH_MODE === "register";
+      const full_name = document.getElementById("authNameInput").value.trim();
+      if (isReg && full_name.length < 2) return showToast("Enter your full name to register");
 
       const btn = document.getElementById("requestOtpBtn");
       btn.disabled = true;
       btn.textContent = "Sending OTP via Brevo…";
       try {
-        const res = await apiFetch("/api/auth/request-otp", {
+        const endpoint = isReg ? "/api/auth/register/request-otp" : "/api/auth/login/request-otp";
+        const body = isReg ? { email, full_name, role: SELECTED_REGISTER_ROLE } : { email };
+        const res = await apiFetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, full_name, role: SELECTED_LOGIN_ROLE })
+          body: JSON.stringify(body)
         });
         PENDING_OTP_EMAIL = email;
         document.getElementById("authStep1").classList.add("hidden");
@@ -1173,10 +1271,10 @@
         document.getElementById("authOtpInput").focus();
         showToast(res.status === "sent" ? `OTP sent to ${email} via Brevo` : "Sandbox OTP generated");
       } catch (err) {
-        showToast(`OTP request failed: ${err.message}`);
+        showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Send 6-Digit OTP via Brevo";
+        btn.textContent = isReg ? "Send Registration OTP via Brevo" : "Send Login OTP via Brevo";
       }
     }
 
@@ -1189,39 +1287,45 @@
 
     document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
       const otp = document.getElementById("authOtpInput").value.trim();
-      if (otp.length !== 6) return showToast("Enter the 6-digit code");
+      if (otp.length !== 6) return showToast("Enter the 6-digit numeric code");
+      const isReg = AUTH_MODE === "register";
       const btn = document.getElementById("verifyOtpBtn");
       btn.disabled = true;
       btn.textContent = "Verifying…";
       try {
-        const res = await apiFetch("/api/auth/verify-otp", {
+        const endpoint = isReg ? "/api/auth/register/verify-otp" : "/api/auth/login/verify-otp";
+        const res = await apiFetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: PENDING_OTP_EMAIL, otp })
+          body: JSON.stringify({ email: PENDING_OTP_EMAIL, otp, mode: AUTH_MODE })
         });
         AUTH_TOKEN = res.accessToken;
         CURRENT_USER = res.user;
         try { localStorage.setItem("dpr_sentinel_jwt", AUTH_TOKEN); } catch (_) {}
         document.getElementById("authModal").classList.add("hidden");
         applyRbacUI();
+        projectList = await apiFetch("/api/projects");
+        if (projectList.length) {
+          currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
+          activeFindingId = currentProject.findings[0]?.id || "";
+        }
         renderAll();
-        showToast(`Signed in as ${CURRENT_USER.fullName} (${CURRENT_USER.roleLabel})`);
+        showToast(`${isReg ? "Registered" : "Logged in"} as ${CURRENT_USER.fullName} (${CURRENT_USER.roleLabel})`);
       } catch (err) {
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "Verify Code & Sign In";
+        btn.textContent = isReg ? "Verify Code & Complete Registration" : "Verify Code & Log In";
       }
     });
 
     // ==================== BOOTSTRAP ====================
     async function initBackend() {
       try {
-        await apiFetch("/api/health", { timeoutMs: 7000 });
+        await apiFetch("/api/health", { timeoutMs: 8000 });
         IS_LIVE_API = true;
         updateConnectionUI();
 
-        // Validate saved JWT if present
         if (AUTH_TOKEN) {
           try {
             const me = await apiFetch("/api/auth/me");
@@ -1235,20 +1339,14 @@
 
         projectList = await apiFetch("/api/projects");
         if (!projectList.length) {
-          currentProject = await apiFetch("/api/projects/seed-sample", { method: "POST", timeoutMs: 25000 });
+          currentProject = await apiFetch("/api/projects/seed-sample", { method: "POST", timeoutMs: 30000 });
           projectList = await apiFetch("/api/projects");
         } else {
           currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
         }
         activeFindingId = currentProject.findings[0]?.id || "";
         renderAll();
-
-        // Prompt sign-in once if user is not authenticated yet
-        if (!CURRENT_USER) {
-          openAuthModal();
-        } else {
-          showToast(`Welcome back, ${CURRENT_USER.fullName} (${CURRENT_USER.role})`);
-        }
+        if (CURRENT_USER) showToast(`Welcome back, ${CURRENT_USER.fullName} (${CURRENT_USER.role})`);
       } catch (_) {
         IS_LIVE_API = false;
         updateConnectionUI();
@@ -1260,27 +1358,72 @@
       }
     }
 
-    // ==================== RENDER HELPERS ====================
+    // ==================== PILL & HEATBAR RENDER HELPERS ====================
+    function severityPill(sev) {
+      const s = (sev || "MAJOR").toUpperCase();
+      if (s === "CRITICAL") return `<span class="pill pill-err font-mono"><span class="pill-dot" style="background:var(--err)"></span>CRITICAL</span>`;
+      if (s === "MAJOR") return `<span class="pill pill-warn font-mono"><span class="pill-dot" style="background:var(--warn)"></span>MAJOR</span>`;
+      if (s === "MINOR") return `<span class="pill pill-info font-mono"><span class="pill-dot" style="background:var(--accent)"></span>MINOR</span>`;
+      return `<span class="pill pill-muted font-mono"><span class="pill-dot" style="background:var(--fg-muted)"></span>ADVISORY</span>`;
+    }
     function classPill(cls) {
-      if (cls === "CONFIRMED") return `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Confirmed</span>`;
-      if (cls === "POTENTIAL") return `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Potential</span>`;
-      return `<span class="pill pill-muted"><span class="pill-dot" style="background:var(--fg-muted)"></span>Unable to Validate</span>`;
+      if (cls === "CONFIRMED") return `<span class="pill pill-err">Confirmed</span>`;
+      if (cls === "POTENTIAL") return `<span class="pill pill-warn">Potential</span>`;
+      return `<span class="pill pill-muted">Unable to Validate</span>`;
     }
     function decisionPill(dec) {
       if (dec === "APPROVED") return `<span class="pill pill-ok">Approved</span>`;
       if (dec === "REJECTED") return `<span class="pill pill-err">Rejected</span>`;
       if (dec === "MODIFIED") return `<span class="pill pill-warn">Modified</span>`;
-      return `<span class="pill pill-muted">Pending</span>`;
+      if (dec === "NEEDS_RE_REVIEW") return `<span class="pill pill-err font-mono">NEEDS RE-REVIEW</span>`;
+      return `<span class="pill pill-muted">Pending Review</span>`;
+    }
+
+    function renderCorridorHeatbar(containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const bounds = currentProject.corridorBounds || { minM: 0, maxM: 50000, minLabel: "Km 0+000", maxLabel: "Km 50+000", lengthKm: 50 };
+      const findings = currentProject.findings || [];
+      const pinned = findings.filter(f => typeof f.chainageM === "number");
+      const span = Math.max(1, bounds.maxM - bounds.minM);
+      const sevColor = (s) => s === "CRITICAL" ? "var(--err)" : s === "MAJOR" ? "var(--warn)" : s === "MINOR" ? "var(--accent)" : "var(--fg-muted)";
+
+      const pinsSvg = pinned.map((f, idx) => {
+        const pct = Math.max(0.02, Math.min(0.98, (f.chainageM - bounds.minM) / span));
+        const cx = (30 + pct * 840).toFixed(1);
+        const cy = 22 + (idx % 3) * 8;
+        const col = sevColor(f.severity);
+        return `<g style="cursor:pointer" onclick="openEvidence('${f.id}')">
+          <title>${f.id} · ${f.severity} · ${f.chainageLabel || ""} · ${f.entityLabel}</title>
+          <line x1="${cx}" y1="${cy}" x2="${cx}" y2="48" stroke="${col}" stroke-width="1.3" opacity="0.55"/>
+          <circle cx="${cx}" cy="${cy}" r="5.5" fill="${col}" stroke="var(--surface)" stroke-width="1.5"/>
+        </g>`;
+      }).join("");
+
+      const midM = (bounds.minM + bounds.maxM) / 2;
+      const midLbl = `Km ${Math.floor(midM / 1000)}+${String(Math.round(midM % 1000)).padStart(3, "0")}`;
+
+      el.innerHTML = `<svg viewBox="0 0 900 72" class="w-full min-w-[540px] h-auto">
+        <line x1="30" y1="48" x2="870" y2="48" stroke="var(--border-strong)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="30" cy="48" r="4" fill="var(--fg)"/>
+        <circle cx="870" cy="48" r="4" fill="var(--fg)"/>
+        ${pinsSvg}
+        <text x="30" y="66" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${bounds.minLabel}</text>
+        <text x="450" y="66" text-anchor="middle" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${midLbl} · ${bounds.lengthKm} km corridor · ${pinned.length} georeferenced pins</text>
+        <text x="870" y="66" text-anchor="end" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${bounds.maxLabel}</text>
+      </svg>`;
+      const meta = document.getElementById("findingsHeatbarCount");
+      if (meta) meta.textContent = `${pinned.length} georeferenced · ${findings.length - pinned.length} corridor-wide`;
     }
 
     const TAB_META = {
-      overview: ["Overview", "Document quality gate & cross-document reconciliation"],
-      findings: ["Findings Workbench", "Filter and triage reconciliation, IRC/MoRTH, and BOQ observations"],
-      evidence: ["Evidence Viewer", "Real PDF.js bounding-box inspector, Evidence Graph & RBAC sign-off"],
-      boq: ["BOQ & Cost Audit", "Zero-LLM deterministic arithmetic, rollups & duplicate checks"],
-      audit: ["Revisions & Audit Trail", "R0 → R1 regression diff and authenticated Neon PostgreSQL log"],
-      benchmarks: ["Benchmarks & Reports", "Golden DPR accuracy metrics, Excel/CSV & Brevo Email Briefs"],
-      admin: ["Users & Roles (RBAC)", "Admin-only directory to manage engineer roles in Neon PostgreSQL"]
+      overview: ["Overview & Gate 1", "Dual-Gate Pre-Submission Linter, Vector-First Gate & 4-Way Reconciliation"],
+      findings: ["Findings Workbench", "Machine-Generated Observations · 4-Tier NHAI Severity & Evidence Gate"],
+      evidence: ["Evidence Viewer", "Split PDF.js HTTP-206 Bounding-Box Inspector, Evidence Graph & Gate-2 Sign-Off"],
+      boq: ["BOQ & SoR Audit", "Zero-LLM Arithmetic, Formula Audit, Pinned MoRTH SoR & Stratified MAD"],
+      audit: ["Revisions & Hash Audit", "Live Evidence-Hash Diff & SHA-256 Hash-Chained Audit Trail"],
+      benchmarks: ["Telemetry & Reports", "100% Live PostgreSQL Telemetry & Official NHAI Scrutiny Register Exports"],
+      admin: ["Users & Roles (5-Role RBAC)", "Admin-Only Role Management logged in SHA-256 Hash Chain"]
     };
     const TAB_ORDER = ["overview", "findings", "evidence", "boq", "audit", "benchmarks"];
 
@@ -1312,10 +1455,11 @@
       sel.value = String(currentProject.id);
       document.getElementById("projectMetaBadges").innerHTML = `
         <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-secondary)]">${currentProject.codePack}</span>
-        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${currentProject.morth}</span>
+        <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${currentProject.stateCode || "GJ"}:${currentProject.sorYear || 2025} SoR</span>
         <span class="font-mono text-[10.5px] px-2 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">${currentProject.mode}</span>
+        ${currentProject.isPrivate ? `<span class="font-mono text-[10px] px-2 py-0.5 rounded pill-warn">PRIVATE</span>` : ""}
       `;
-      document.getElementById("navFindingsCount").textContent = (currentProject.findings || []).filter(f => f.decision === "PENDING").length;
+      document.getElementById("navFindingsCount").textContent = (currentProject.findings || []).filter(f => f.decision === "PENDING" || f.decision === "NEEDS_RE_REVIEW").length;
     }
 
     function renderOverview() {
@@ -1323,55 +1467,111 @@
       const findings = p.findings || [];
       const boqs = p.boqItems || [];
       const docs = p.documents || [];
-      const confirmed = findings.filter(f => f.classification === "CONFIRMED").length;
-      const potential = findings.filter(f => f.classification === "POTENTIAL").length;
-      const unable = findings.filter(f => f.classification === "UNABLE_TO_VALIDATE").length;
+      const sev = (p.telemetry && p.telemetry.severityCounts) || {
+        CRITICAL: findings.filter(f => f.severity === "CRITICAL").length,
+        MAJOR: findings.filter(f => f.severity === "MAJOR").length,
+        MINOR: findings.filter(f => f.severity === "MINOR").length,
+        ADVISORY: findings.filter(f => f.severity === "ADVISORY").length,
+      };
+      const confCrit = findings.filter(f => f.severity === "CRITICAL" && f.classification === "CONFIRMED").length;
+      const g1Blocked = p.gate1Status === "BLOCKED" || confCrit > 0;
+
+      // Dual-Gate Banner + H3 Scope Boundary Stamp
+      const banner = document.getElementById("gate1Banner");
+      banner.innerHTML = g1Blocked
+        ? `<div class="flex items-center gap-3 min-w-0">
+             <span class="pill pill-err font-mono shrink-0"><span class="pill-dot" style="background:var(--err)"></span>GATE 1: BLOCKED</span>
+             <div class="text-xs text-[var(--fg-secondary)]"><strong>${confCrit} CONFIRMED CRITICAL</strong> blocker(s) detected. Consultant must resolve before NHAI Gate-2 appraisal submission.</div>
+           </div>
+           <span class="font-mono text-[10.5px] text-[var(--fg-muted)] shrink-0">MACHINE-GENERATED · FOR NHAI OFFICER REVIEW</span>`
+        : `<div class="flex items-center gap-3 min-w-0">
+             <span class="pill pill-ok font-mono shrink-0"><span class="pill-dot" style="background:var(--ok)"></span>GATE 1: CLEAN</span>
+             <div class="text-xs text-[var(--fg-secondary)]"><strong>0 Confirmed Critical Blockers</strong> · Ready for Gate-2 NHAI Officer Appraisal · <em>Pending Field &amp; Geotechnical Appraisal</em></div>
+           </div>
+           <span class="font-mono text-[10.5px] text-[var(--fg-muted)] shrink-0">MACHINE-GENERATED · FOR NHAI OFFICER REVIEW</span>`;
+
       const mathVar = boqs.reduce((acc, it) => acc + Math.max(0, (it.stated || 0) - Math.round((it.qty || 0) * (it.rate || 0))), 0);
       const dupItems = boqs.filter(i => i.status === "ERR_DUP");
       const dupVar = dupItems.length >= 2 ? dupItems[dupItems.length - 1].stated : 0;
 
       document.getElementById("kpiCards").innerHTML = `
-        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Confirmed Issues</span><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${confirmed}</div><div class="text-[11.5px] text-[var(--fg-muted)]">100% evidence-anchored</div></div>
-        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Potential Review</span><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${potential}</div><div class="text-[11.5px] text-[var(--fg-muted)]">Borderline OCR or tolerance</div></div>
-        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Unable to Validate</span><span class="w-2 h-2 rounded-full" style="background:var(--fg-muted)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${unable}</div><div class="text-[11.5px] text-[var(--fg-muted)]">Missing annexure / scan gate</div></div>
-        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Flagged Cost Leakage</span><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span></div><div class="text-2xl font-semibold tracking-tight tabular font-mono">${fmtINR(mathVar + dupVar)}</div><div class="text-[11.5px] text-[var(--fg-muted)]">BOQ math + duplicate items</div></div>
+        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Critical (Approval Blockers)</span><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${sev.CRITICAL}</div><div class="text-[11.5px] text-[var(--fg-muted)]">${confCrit} confirmed at Gate-1</div></div>
+        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Major Observations</span><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${sev.MAJOR}</div><div class="text-[11.5px] text-[var(--fg-muted)]">Schedule, Excel &amp; IRC review</div></div>
+        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Minor &amp; Advisory</span><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span></div><div class="text-2xl font-semibold tracking-tight tabular">${sev.MINOR + sev.ADVISORY}</div><div class="text-[11.5px] text-[var(--fg-muted)]">${(p.telemetry || {}).scheduleDDeviations || 0} Schedule-D rules active</div></div>
+        <div class="card p-4 space-y-2"><div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>BOQ Exposure / Entities</span><span class="w-2 h-2 rounded-full" style="background:var(--ok)"></span></div><div class="text-2xl font-semibold tracking-tight tabular font-mono">${(mathVar + dupVar) > 0 ? fmtINR(mathVar + dupVar) : ((p.telemetry || {}).canonicalEntities || 0) + " assets"}</div><div class="text-[11.5px] text-[var(--fg-muted)]">${(mathVar + dupVar) > 0 ? "Math + duplicate leakage" : "Indexed in Evidence Graph"}</div></div>
       `;
+
+      renderCorridorHeatbar("overviewCorridorStrip");
 
       const docBody = document.getElementById("docTableBody");
       docBody.innerHTML = !docs.length
-        ? `<tr><td colspan="6" class="px-5 py-8 text-center text-[var(--fg-muted)]">No PDFs uploaded yet. Upload PDFs or click <strong>Load Sample NHAI Data</strong>.</td></tr>`
+        ? `<tr><td colspan="6" class="px-5 py-8 text-center text-[var(--fg-muted)]">No files uploaded yet. Upload .pdf, .xlsx, .kmz, or .zip — or click <strong>Load Public NH-44 Sandbox</strong>.</td></tr>`
         : docs.map(d => {
-            const gPill = d.gate === "PASS" ? `<span class="pill pill-ok"><span class="pill-dot" style="background:var(--ok)"></span>Pass</span>` : d.gate === "WARN" ? `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Warn</span>` : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Fail</span>`;
-            return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3"><div class="font-medium text-[var(--fg)]">${d.name}</div><div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${d.type} · ${d.gateNote}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${d.version}</td><td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${d.pages}</td><td class="px-3 py-3">${gPill}</td><td class="px-3 py-3 font-mono tabular text-right">${d.ocr}</td><td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${d.sha}</td></tr>`;
+            const gPill = d.gate === "PASS" ? `<span class="pill pill-ok"><span class="pill-dot" style="background:var(--ok)"></span>Pass</span>`
+              : d.gate === "WARN" ? `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Warn</span>`
+              : d.gate === "NON_DIGITAL_SUBMISSION" ? `<span class="pill pill-err font-mono">NON-DIGITAL BLOCK</span>`
+              : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Fail</span>`;
+            return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3"><div class="font-medium text-[var(--fg)]">${d.name}</div><div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${d.type} · ${d.gateNote}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${d.fileFormat || "PDF"}</td><td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${d.pages}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-3">${gPill}</td><td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${d.sha}</td></tr>`;
           }).join("");
 
-      const pairs = ["DPR ↔ Schedule", "DPR ↔ Drawing", "BOQ ↔ Drawing", "Schedule ↔ Schedule"];
-      document.getElementById("reconPairsGrid").innerHTML = pairs.map(pair => {
+      const cats = [...new Set(["3-Way GIS ↔ Excel ↔ Schedule", "Technical Schedule Validation", "Civil 3D / Excel Audit", "IRC/MoRTH Compliance", "Schedule-D Deviation Governance", "DPR ↔ Schedule", "BOQ Validation", "Schedule Completeness"])];
+      const activeCats = cats.filter(c => findings.some(f => f.category === c)).slice(0, 8);
+      const displayCats = activeCats.length ? activeCats : ["DPR ↔ Schedule", "DPR ↔ Drawing", "BOQ ↔ Drawing", "Schedule ↔ Schedule"];
+      document.getElementById("reconPairsGrid").innerHTML = displayCats.map(pair => {
         const count = findings.filter(f => f.category === pair).length;
-        const pill = count > 0 ? `<span class="pill pill-err font-mono tabular">${count} issue${count === 1 ? "" : "s"}</span>` : `<span class="pill pill-ok font-mono">Clean</span>`;
-        return `<button onclick="jumpToCategory('${pair}')" class="card-interactive p-4 text-left flex flex-col justify-between gap-3"><div class="flex items-center justify-between gap-2"><span class="text-[13px] font-semibold tracking-tight">${pair}</span>${pill}</div><div class="flex items-center justify-between text-[11.5px] text-[var(--fg-muted)]"><span>Inspect reconciliation pair</span><span>→</span></div></button>`;
+        const pill = count > 0 ? `<span class="pill pill-err font-mono tabular">${count} finding${count === 1 ? "" : "s"}</span>` : `<span class="pill pill-ok font-mono">Clean</span>`;
+        return `<button onclick="jumpToCategory('${pair}')" class="card-interactive p-4 text-left flex flex-col justify-between gap-3"><div class="flex items-center justify-between gap-2"><span class="text-[12.5px] font-semibold tracking-tight">${pair}</span>${pill}</div><div class="flex items-center justify-between text-[11.5px] text-[var(--fg-muted)]"><span>Inspect observations</span><span>→</span></div></button>`;
       }).join("");
     }
 
-    window.jumpToCategory = function(cat) { document.getElementById("filterCategory").value = cat; switchTab("findings"); };
+    window.jumpToCategory = function(cat) {
+      const sel = document.getElementById("filterCategory");
+      if (![...sel.options].some(o => o.value === cat)) {
+        const opt = document.createElement("option"); opt.value = cat; opt.textContent = cat; sel.appendChild(opt);
+      }
+      sel.value = cat;
+      switchTab("findings");
+    };
 
     function renderFindings() {
       const findings = currentProject.findings || [];
+      renderCorridorHeatbar("findingsCorridorStrip");
+
+      // Populate dynamic category filter options from actual findings
+      const catSel = document.getElementById("filterCategory");
+      const prevCat = catSel.value;
+      const uniqCats = [...new Set(findings.map(f => f.category))];
+      catSel.innerHTML = `<option value="ALL">All Categories</option>` + uniqCats.map(c => `<option value="${c}">${c}</option>`).join("");
+      if (uniqCats.includes(prevCat)) catSel.value = prevCat;
+
       const q = document.getElementById("findingSearch").value.trim().toLowerCase();
-      const cat = document.getElementById("filterCategory").value;
+      const sev = document.getElementById("filterSeverity").value;
+      const cat = catSel.value;
       const cls = document.getElementById("filterClass").value;
       const dec = document.getElementById("filterDecision").value;
       const filtered = findings.filter(f => {
+        if (sev !== "ALL" && (f.severity || "MAJOR") !== sev) return false;
         if (cat !== "ALL" && f.category !== cat) return false;
         if (cls !== "ALL" && f.classification !== cls) return false;
         if (dec !== "ALL" && f.decision !== dec) return false;
-        if (q && !(f.id + " " + f.entityLabel + " " + f.summary + " " + f.category).toLowerCase().includes(q)) return false;
+        if (q && !(f.id + " " + f.entityLabel + " " + f.summary + " " + f.category + " " + (f.codeClause || "") + " " + (f.chainageLabel || "")).toLowerCase().includes(q)) return false;
         return true;
       });
       const tbody = document.getElementById("findingsTableBody");
       tbody.innerHTML = !filtered.length
-        ? `<tr><td colspan="7" class="px-5 py-10 text-center text-[var(--fg-muted)]">No findings match the current filter criteria.</td></tr>`
-        : filtered.map(f => `<tr class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors" onclick="openEvidence('${f.id}')"><td class="px-5 py-3.5"><div class="font-mono font-semibold text-[var(--fg)]">${f.id}</div><div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${f.entityLabel}</div></td><td class="px-3 py-3.5 whitespace-nowrap"><span class="pill pill-muted">${f.category}</span></td><td class="px-3 py-3.5 max-w-md text-[var(--fg-secondary)] leading-relaxed">${f.summary}</td><td class="px-3 py-3.5 whitespace-nowrap">${classPill(f.classification)}</td><td class="px-3 py-3.5 font-mono tabular text-right">${f.confidence}%</td><td class="px-3 py-3.5 whitespace-nowrap">${decisionPill(f.decision)}</td><td class="px-5 py-3.5 text-right"><span class="text-xs font-medium text-[var(--accent)] hover:underline">Inspect →</span></td></tr>`).join("");
+        ? `<tr><td colspan="6" class="px-5 py-10 text-center text-[var(--fg-muted)]">No findings match the current filter criteria.</td></tr>`
+        : filtered.map(f => `<tr class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors" onclick="openEvidence('${f.id}')">
+            <td class="px-5 py-3.5">
+              <div class="flex items-center gap-1.5"><span class="font-mono font-semibold text-[var(--fg)]">${f.id}</span>${f.groupedCount > 1 ? `<span class="pill pill-muted font-mono text-[10px]">×${f.groupedCount} rolled up</span>` : ""}</div>
+              <div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${f.entityLabel}</div>
+              ${f.chainageLabel ? `<div class="text-[10.5px] font-mono text-[var(--accent)] mt-0.5">${f.chainageLabel}</div>` : ""}
+            </td>
+            <td class="px-3 py-3.5 whitespace-nowrap">${severityPill(f.severity)}</td>
+            <td class="px-3 py-3.5 max-w-md"><div class="text-[var(--fg-secondary)] leading-relaxed">${f.summary}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)] mt-1">${f.codeClause || f.category}</div></td>
+            <td class="px-3 py-3.5 whitespace-nowrap space-y-1"><div>${classPill(f.classification)}</div>${f.aiTainted ? `<div><span class="pill pill-warn font-mono text-[9.5px]">AI-TAINTED CAP</span></div>` : ""}</td>
+            <td class="px-3 py-3.5 whitespace-nowrap">${decisionPill(f.decision)}</td>
+            <td class="px-5 py-3.5 text-right"><span class="text-xs font-medium text-[var(--accent)] hover:underline">Inspect →</span></td>
+          </tr>`).join("");
     }
 
     window.openEvidence = function(id) { activeFindingId = id; switchTab("evidence"); };
@@ -1381,14 +1581,21 @@
       const container = document.getElementById(containerId);
       const fallbackHtml = `<div class="doc-sheet p-5 space-y-3.5 font-mono"><div class="text-[11px] font-semibold tracking-wider text-[var(--fg-muted)] pb-2.5 border-b hairline">${doc.header || doc.title}</div>${doc.before ? `<p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${doc.before}</p>` : ""}<div class="bbox-box ${doc.bboxClass || "bbox-primary"} space-y-1.5"><div class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)]" style="box-shadow:0 0 0 1px var(--border);">${doc.tag || "EVIDENCE ANCHOR"}</div><div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${doc.highlight || ""}</div></div>${doc.after ? `<p class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${doc.after}</p>` : ""}</div>`;
 
-      if (IS_LIVE_API && doc.document_id && window.pdfjsLib) {
-        container.innerHTML = `<div class="p-8 text-center text-xs text-[var(--fg-muted)] font-mono">Rendering PDF page ${doc.page_no || 1} from Neon DB…</div>`;
+      const isPdf = (doc.title || "").toLowerCase().endsWith(".pdf");
+      if (IS_LIVE_API && doc.document_id && isPdf && window.pdfjsLib) {
+        container.innerHTML = `<div class="p-8 text-center text-xs text-[var(--fg-muted)] font-mono">Streaming PDF page ${doc.page_no || 1} via HTTP 206…</div>`;
         try {
           const url = `${API_BASE}/api/documents/${doc.document_id}/file`;
           let pdfDoc = pdfCache.get(url);
-          if (!pdfDoc) { pdfDoc = await pdfjsLib.getDocument(url).promise; pdfCache.set(url, pdfDoc); }
+          if (!pdfDoc) {
+            pdfDoc = await pdfjsLib.getDocument({
+              url,
+              httpHeaders: AUTH_TOKEN ? { Authorization: `Bearer ${AUTH_TOKEN}` } : {}
+            }).promise;
+            pdfCache.set(url, pdfDoc);
+          }
           const page = await pdfDoc.getPage(Math.min(Math.max(1, doc.page_no || 1), pdfDoc.numPages));
-          const vp = page.getViewport({ scale: 1.25 });
+          const vp = page.getViewport({ scale: 1.2 });
           const wrap = document.createElement("div");
           wrap.className = "space-y-2.5";
           const stage = document.createElement("div");
@@ -1419,17 +1626,17 @@
 
     function renderEvidenceGraph(f) {
       const nodes = [
-        { x: 165, y: 90, label: f.id, sub: (f.classification || "").replace(/_/g, " ") },
-        { x: 52, y: 26, label: "Source Doc", sub: "Anchor A" },
-        { x: 278, y: 26, label: "Counterpart", sub: "Anchor B" },
-        { x: 52, y: 152, label: f.entityId, sub: "Entity" },
-        { x: 165, y: 164, label: f.decision, sub: "Decision" },
-        { x: 278, y: 152, label: "Rule Engine", sub: f.confidence + "% conf" }
+        { x: 165, y: 90, label: f.id, sub: (f.severity || "MAJOR") },
+        { x: 52, y: 26, label: "Source A", sub: ((f.leftDoc||{}).title || "").slice(0,12) },
+        { x: 278, y: 26, label: "Counterpart", sub: ((f.rightDoc||{}).title || "").slice(0,12) },
+        { x: 52, y: 152, label: (f.entityId || "").slice(0,12), sub: f.chainageLabel || "Corridor" },
+        { x: 165, y: 164, label: f.decision, sub: (f.fingerprint || "").slice(0,8) },
+        { x: 278, y: 152, label: f.aiTainted ? "AI Tainted" : "Deterministic", sub: f.confidence + "% conf" }
       ];
       const edges = [`M 165 90 Q 110 55 52 26`, `M 165 90 Q 220 55 278 26`, `M 165 90 Q 110 125 52 152`, `M 165 90 L 165 164`, `M 165 90 Q 220 125 278 152`];
       const edgeSvg = edges.map(d => `<path d="${d}" fill="none" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="3 3"/>`).join("");
       const nodeSvg = nodes.map((n, idx) => idx === 0
-        ? `<g><circle cx="${n.x}" cy="${n.y}" r="31" fill="var(--cta-bg)" /><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--cta-fg)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${n.label}</text><text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="var(--cta-fg)" opacity="0.78" font-size="8.5">${n.sub.slice(0,11)}</text></g>`
+        ? `<g><circle cx="${n.x}" cy="${n.y}" r="31" fill="var(--cta-bg)" /><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--cta-fg)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${n.label}</text><text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="var(--cta-fg)" opacity="0.78" font-size="8.5">${n.sub}</text></g>`
         : `<g><rect x="${n.x - 46}" y="${n.y - 17}" width="92" height="34" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600">${n.label}</text><text x="${n.x}" y="${n.y + 10}" text-anchor="middle" fill="var(--fg-muted)" font-size="8.5" font-family="JetBrains Mono, monospace">${n.sub}</text></g>`
       ).join("");
       document.getElementById("evidenceGraphContainer").innerHTML = `<svg viewBox="0 0 330 190" class="w-full h-auto">${edgeSvg}${nodeSvg}</svg>`;
@@ -1442,27 +1649,67 @@
         select.innerHTML = `<option>No findings available</option>`;
         return;
       }
-      select.innerHTML = findings.map(f => `<option value="${f.id}">${f.id} — ${f.entityLabel}</option>`).join("");
+      select.innerHTML = findings.map(f => `<option value="${f.id}">${f.id} [${f.severity || "MAJOR"}] — ${f.entityLabel}</option>`).join("");
       if (!findings.some(f => f.id === activeFindingId)) activeFindingId = findings[0].id;
       select.value = activeFindingId;
       const f = findings.find(item => item.id === activeFindingId);
+      document.getElementById("evSeverityBadge").innerHTML = severityPill(f.severity);
       document.getElementById("evClassBadge").innerHTML = classPill(f.classification);
+      document.getElementById("evTaintBadge").innerHTML = f.aiTainted ? `<span class="pill pill-warn font-mono text-[10px]">H1 AI-TAINTED CAP</span>` : "";
       document.getElementById("evDecisionBadge").innerHTML = decisionPill(f.decision);
-      document.getElementById("leftDocTitle").textContent = f.leftDoc.title || "Source";
-      document.getElementById("leftDocMeta").textContent = f.leftDoc.meta || "";
-      document.getElementById("leftDocConf").textContent = f.leftDoc.conf || "";
-      renderDocCanvas("leftDocCanvas", f.leftDoc);
-      document.getElementById("rightDocTitle").textContent = f.rightDoc.title || "Counterpart";
-      document.getElementById("rightDocMeta").textContent = f.rightDoc.meta || "";
-      document.getElementById("rightDocConf").textContent = f.rightDoc.conf || "";
-      renderDocCanvas("rightDocCanvas", f.rightDoc);
+
+      // Suggested Compliance Action + Clause Strip
+      document.getElementById("evActionBox").innerHTML = `
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--accent)]">
+            <span>SUGGESTED COMPLIANCE ACTION</span>
+            <span class="text-[var(--fg-muted)]">·</span>
+            <span class="text-[var(--fg-muted)]">${f.codeClause || f.category}</span>
+          </div>
+          <div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${f.suggestedAction || "Review evidence anchors and issue compliance observation to DPR consultant."}</div>
+        </div>
+        <span class="pill pill-muted font-mono text-[10px] shrink-0">FOR NHAI OFFICER REVIEW</span>
+      `;
+
+      document.getElementById("leftDocTitle").textContent = (f.leftDoc || {}).title || "Source";
+      document.getElementById("leftDocMeta").textContent = (f.leftDoc || {}).meta || "";
+      document.getElementById("leftDocConf").textContent = (f.leftDoc || {}).conf || "";
+      renderDocCanvas("leftDocCanvas", f.leftDoc || {});
+      document.getElementById("rightDocTitle").textContent = (f.rightDoc || {}).title || "Counterpart";
+      document.getElementById("rightDocMeta").textContent = (f.rightDoc || {}).meta || "";
+      document.getElementById("rightDocConf").textContent = (f.rightDoc || {}).conf || "";
+      renderDocCanvas("rightDocCanvas", f.rightDoc || {});
+
+      // Rolled-up child items drawer
+      const childCard = document.getElementById("evChildItemsCard");
+      const children = f.childItems || [];
+      if (children.length > 1) {
+        childCard.classList.remove("hidden");
+        document.getElementById("evChildCountBadge").textContent = `${f.groupedCount || children.length} items rolled up`;
+        document.getElementById("evChildItemsBody").innerHTML = children.map((c, idx) =>
+          `<div class="px-2.5 py-1.5 rounded bg-[var(--bg)] border hairline flex flex-wrap justify-between gap-2"><span>#${idx + 1} · ${Object.entries(c).filter(([k]) => !k.endsWith("_m")).map(([k, v]) => `${k}: ${v}`).join(" | ")}</span></div>`
+        ).join("");
+      } else {
+        childCard.classList.add("hidden");
+      }
+
       const n = f.norm || {};
-      document.getElementById("evNormDetails").innerHTML = `<div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Hierarchical Entity Match</span><span class="font-medium text-[var(--fg)]">${n.entityMatch || "—"}</span></div><div class="grid grid-cols-2 gap-2.5"><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Left Normalised</span><span class="font-mono font-semibold tabular">${n.leftRaw || "—"}</span></div><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Right Normalised</span><span class="font-mono font-semibold tabular">${n.rightRaw || "—"}</span></div></div><div class="p-3 rounded-lg pill-err flex flex-col items-start gap-0.5"><span class="text-[11px] font-semibold uppercase tracking-wide">Variance / Delta</span><span class="text-xs font-medium">${n.delta || "—"}</span></div><div class="pt-1 space-y-1 text-[11.5px] text-[var(--fg-muted)]"><div><strong class="text-[var(--fg-secondary)] font-medium">Rule:</strong> ${n.rule || "—"}</div><div><strong class="text-[var(--fg-secondary)] font-medium">Evidence:</strong> ${n.sufficiency || "—"}</div></div>`;
+      document.getElementById("evNormDetails").innerHTML = `
+        <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Entity &amp; Spatial Match</span><span class="font-medium text-[var(--fg)]">${n.entityMatch || "—"}</span></div>
+        <div class="grid grid-cols-2 gap-2.5"><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Left Normalised</span><span class="font-mono font-semibold tabular">${n.leftRaw || "—"}</span></div><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Right Normalised</span><span class="font-mono font-semibold tabular">${n.rightRaw || "—"}</span></div></div>
+        <div class="p-3 rounded-lg ${f.severity === "ADVISORY" ? "pill-info" : "pill-err"} flex flex-col items-start gap-0.5"><span class="text-[11px] font-semibold uppercase tracking-wide">Variance / Delta</span><span class="text-xs font-medium">${n.delta || "—"}</span></div>
+        ${n.scheduleDContext ? `<div class="p-2.5 rounded-lg pill-info text-[11px] leading-relaxed"><strong>Schedule-D Path B Context:</strong> ${n.scheduleDContext}</div>` : ""}
+        <div class="pt-1 space-y-1 text-[11px] text-[var(--fg-muted)] font-mono">
+          <div><strong class="text-[var(--fg-secondary)]">Rule:</strong> ${n.rule || "—"}</div>
+          <div><strong class="text-[var(--fg-secondary)]">Fingerprint:</strong> ${f.fingerprint || "—"} · <strong>EvHash:</strong> ${f.evidenceHash || "—"}</div>
+        </div>`;
+      document.getElementById("evGraphGateBadge").textContent = f.aiTainted ? "H1 Taint Cap" : f.classification;
       renderEvidenceGraph(f);
     }
 
     function renderBoq() {
       const boqs = currentProject.boqItems || [];
+      document.getElementById("boqSorPinBadge").textContent = `Pinned SoR: ${currentProject.stateCode || "GJ"}:${currentProject.sorYear || 2025}`;
       let statedTotal = 0, computedTotal = 0;
       boqs.forEach(it => { statedTotal += it.stated || 0; computedTotal += Math.round((it.qty || 0) * (it.rate || 0)); });
       const dupItems = boqs.filter(i => i.status === "ERR_DUP");
@@ -1475,37 +1722,71 @@
       `;
       const tbody = document.getElementById("boqTableBody");
       tbody.innerHTML = !boqs.length
-        ? `<tr><td colspan="8" class="px-5 py-10 text-center text-[var(--fg-muted)]">No BOQ PDF parsed yet.</td></tr>`
+        ? `<tr><td colspan="9" class="px-5 py-10 text-center text-[var(--fg-muted)]">No PDF or Excel BOQ uploaded in this project yet.</td></tr>`
         : boqs.map(it => {
             const comp = Math.round((it.qty || 0) * (it.rate || 0));
-            const pill = it.status === "OK" ? `<span class="pill pill-ok"><span class="pill-dot" style="background:var(--ok)"></span>${it.note}</span>` : it.status === "WARN_DRW" ? `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>${it.note}</span>` : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>${it.note}</span>`;
+            const pill = it.status === "OK" ? `<span class="pill pill-ok">${it.note}</span>` : it.status.startsWith("WARN") ? `<span class="pill pill-warn">${it.note}</span>` : `<span class="pill pill-err">${it.note}</span>`;
             const clickAttr = it.findingId ? `onclick="openEvidence('${it.findingId}')" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
-            return `<tr ${clickAttr}><td class="px-5 py-3 font-mono font-semibold">${it.item}</td><td class="px-3 py-3 text-[var(--fg-secondary)]">${it.desc}</td><td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${it.unit}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.qty).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.rate).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${fmtINR(it.stated)}</td><td class="px-3 py-3 font-mono tabular text-right font-medium">${fmtINR(comp)}</td><td class="px-5 py-3 text-right">${pill}</td></tr>`;
+            return `<tr ${clickAttr}><td class="px-5 py-3 font-mono font-semibold">${it.item}</td><td class="px-3 py-3"><div class="text-[var(--fg-secondary)]">${it.desc}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)]">${it.workCategory || "GENERAL"}${it.isHardcodedOverride ? " · HARDCODED AMOUNT" : ""}${it.tfidfDupeOf ? ` · TF-IDF DUPE OF ${it.tfidfDupeOf}` : ""}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${it.unit}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.qty).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.rate).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${fmtINR(it.stated)}</td><td class="px-3 py-3 font-mono tabular text-right font-medium">${fmtINR(comp)}</td><td class="px-3 py-3 font-mono text-[10.5px] text-[var(--fg-muted)]">${it.sorBandStatus || "—"}</td><td class="px-5 py-3 text-right">${pill}</td></tr>`;
           }).join("");
     }
 
     function renderAudit() {
-      document.getElementById("revisionDiffList").innerHTML = DEFAULT_REV_DIFF.map(col => `<div class="p-4 rounded-xl bg-[var(--bg)] border hairline space-y-3"><span class="pill ${col.pill}"><span class="pill-dot" style="background:${col.dot}"></span>${col.group}</span><ul class="space-y-2 text-xs text-[var(--fg-secondary)] leading-relaxed">${col.items.map(i => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1 h-1 rounded-full shrink-0" style="background:${col.dot}"></span><span>${i}</span></li>`).join("")}</ul></div>`).join("");
+      const rd = currentProject.revisionDiff || { openCriticalMajor: [], needsReReview: [], signedOff: [] };
+      document.getElementById("revDiffBadges").innerHTML = `
+        <span class="pill pill-err font-mono">${rd.openCriticalMajor.length} Open Critical/Major</span>
+        <span class="pill pill-warn font-mono">${rd.needsReReview.length} Needs Re-Review</span>
+        <span class="pill pill-ok font-mono">${rd.signedOff.length} Signed Off</span>
+      `;
+      const cols = [
+        { group: "Open Critical & Major", pill: "pill-err", dot: "var(--err)", items: rd.openCriticalMajor },
+        { group: "Needs Re-Review (Hash Mutated)", pill: "pill-warn", dot: "var(--warn)", items: rd.needsReReview },
+        { group: "Signed Off (Decision Preserved)", pill: "pill-ok", dot: "var(--ok)", items: rd.signedOff }
+      ];
+      document.getElementById("revisionDiffList").innerHTML = cols.map(col => `
+        <div class="p-4 rounded-xl bg-[var(--bg)] border hairline space-y-3">
+          <span class="pill ${col.pill}"><span class="pill-dot" style="background:${col.dot}"></span>${col.group} (${col.items.length})</span>
+          <ul class="space-y-2 text-xs text-[var(--fg-secondary)] leading-relaxed">
+            ${col.items.length ? col.items.map(i => `<li onclick="openEvidence('${i.id}')" class="cursor-pointer hover:underline flex items-start gap-2"><span class="mt-1.5 w-1 h-1 rounded-full shrink-0" style="background:${col.dot}"></span><span><strong class="font-mono">${i.id}</strong> · ${i.entity}: ${i.note}</span></li>`).join("") : `<li class="text-[var(--fg-muted)]">None in current revision.</li>`}
+          </ul>
+        </div>`).join("");
+
       const logs = currentProject.auditLog || [];
-      document.getElementById("auditCountBadge").textContent = `${logs.length} events`;
+      document.getElementById("auditCountBadge").textContent = `${logs.length} hash-chained events`;
       document.getElementById("auditTableBody").innerHTML = logs.map(ev => {
-        const pill = ev.action === "APPROVED" ? "pill-ok" : ev.action === "REJECTED" ? "pill-err" : ev.action === "MODIFIED" ? "pill-warn" : "pill-info";
-        return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3 font-mono tabular text-[var(--fg-muted)] whitespace-nowrap">${ev.time}</td><td class="px-3 py-3 whitespace-nowrap font-medium">${ev.user}</td><td class="px-3 py-3 font-mono font-semibold">${ev.findingId}</td><td class="px-3 py-3"><span class="pill ${pill} font-mono">${ev.action}</span></td><td class="px-5 py-3 text-[var(--fg-secondary)]">${ev.note}</td></tr>`;
+        const pill = ev.action === "APPROVED" ? "pill-ok" : (ev.action === "REJECTED" || ev.action === "NEEDS_RE_REVIEW") ? "pill-err" : ev.action === "MODIFIED" ? "pill-warn" : "pill-info";
+        return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3 font-mono tabular text-[var(--fg-muted)] whitespace-nowrap">${ev.time}</td><td class="px-3 py-3"><div class="font-medium">${ev.user}</div><div class="text-[10px] font-mono text-[var(--fg-muted)]">${ev.role || "SYSTEM"}</div></td><td class="px-3 py-3 font-mono font-semibold">${ev.findingId}</td><td class="px-3 py-3"><span class="pill ${pill} font-mono">${ev.action}</span></td><td class="px-3 py-3 text-[var(--fg-secondary)]">${ev.note}</td><td class="px-5 py-3 font-mono text-[10.5px] text-right text-[var(--fg-muted)] whitespace-nowrap">${ev.prevHash || "GENESIS"} → <strong class="text-[var(--fg)]">${ev.eventHash || "—"}</strong></td></tr>`;
       }).join("");
     }
 
     function renderBenchmarks() {
+      const t = currentProject.telemetry || {};
+      const sev = t.severityCounts || { CRITICAL: 0, MAJOR: 0, MINOR: 0, ADVISORY: 0 };
+      const cls = t.classificationCounts || { CONFIRMED: 0, POTENTIAL: 0, UNABLE_TO_VALIDATE: 0 };
+      const totalF = Math.max(1, (currentProject.findings || []).length);
+      const totalD = Math.max(1, t.totalDocuments || (currentProject.documents || []).length);
+      const vecPct = Math.round(((t.vectorCompliantDocs ?? totalD) / totalD) * 100);
+      const detPct = Math.round((((currentProject.findings || []).length - (t.aiTaintedFindings || 0)) / totalF) * 100);
+
+      document.getElementById("telemetryPinBadge").textContent = `${currentProject.codePack} · ${currentProject.stateCode || "GJ"}:${currentProject.sorYear || 2025} SoR · Cutoff ${currentProject.circularCutoff || "2025-03-31"}`;
+
       const metrics = [
-        { label: "Precision", val: "94.2%", dot: "var(--ok)" }, { label: "Recall", val: "91.8%", dot: "var(--accent)" },
-        { label: "F1 Score", val: "93.0%", dot: "var(--accent)" }, { label: "False-Positive", val: "4.1%", dot: "var(--ok)" },
-        { label: "Extraction Acc.", val: "96.7%", dot: "var(--fg-muted)" }, { label: "Entity Match", val: "95.4%", dot: "var(--fg-muted)" }
+        { label: "Gate-1 Status", val: currentProject.gate1Status || "PENDING", dot: currentProject.gate1Status === "BLOCKED" ? "var(--err)" : "var(--ok)" },
+        { label: "Canonical Entities", val: String(t.canonicalEntities || 0), dot: "var(--accent)" },
+        { label: "Schedule-D Rules", val: String(t.scheduleDDeviations || 0), dot: "var(--ok)" },
+        { label: "Vector-First Pass", val: `${vecPct}%`, dot: vecPct === 100 ? "var(--ok)" : "var(--err)" },
+        { label: "Deterministic Proof", val: `${detPct}%`, dot: "var(--accent)" },
+        { label: "AI-Tainted Capped", val: String(t.aiTaintedFindings || 0), dot: "var(--warn)" }
       ];
       document.getElementById("benchmarkCards").innerHTML = metrics.map(m => `<div class="p-3.5 rounded-xl bg-[var(--bg)] border hairline space-y-1.5"><div class="flex items-center justify-between text-[11px] text-[var(--fg-muted)]"><span>${m.label}</span><span class="w-1.5 h-1.5 rounded-full" style="background:${m.dot}"></span></div><div class="text-xl font-semibold font-mono tabular tracking-tight">${m.val}</div></div>`).join("");
+
       const bars = [
-        { name: "BOQ Arithmetic & Rollup Checks", pct: 99.6 }, { name: "IRC / MoRTH Deterministic Compliance Rules", pct: 96.2 },
-        { name: "DPR ↔ Technical Schedule Reconciliation", pct: 94.8 }, { name: "BOQ ↔ Engineering Drawing Quantity Parity", pct: 89.5 }
+        { name: `Confirmed Deterministic Findings (${cls.CONFIRMED})`, pct: Math.round((cls.CONFIRMED / totalF) * 100), color: "var(--err)" },
+        { name: `Potential / AI-Tainted Findings (${cls.POTENTIAL})`, pct: Math.round((cls.POTENTIAL / totalF) * 100), color: "var(--warn)" },
+        { name: `Unable to Validate / Missing Evidence (${cls.UNABLE_TO_VALIDATE})`, pct: Math.round((cls.UNABLE_TO_VALIDATE / totalF) * 100), color: "var(--fg-muted)" },
+        { name: `Critical + Major Severity Share (${sev.CRITICAL + sev.MAJOR} of ${(currentProject.findings || []).length})`, pct: Math.round(((sev.CRITICAL + sev.MAJOR) / totalF) * 100), color: "var(--accent)" }
       ];
-      document.getElementById("benchmarkBars").innerHTML = `<div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Module F1 Breakdown</div>${bars.map(b => `<div class="space-y-1.5"><div class="flex justify-between text-xs"><span class="text-[var(--fg-secondary)]">${b.name}</span><span class="font-mono tabular font-medium">${b.pct}%</span></div><div class="w-full h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden"><div class="h-full rounded-full" style="width:${b.pct}%;background:var(--accent);"></div></div></div>`).join("")}`;
+      document.getElementById("benchmarkBars").innerHTML = `<div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Live Active-Project Verification Distribution (Neon PostgreSQL)</div>${bars.map(b => `<div class="space-y-1.5"><div class="flex justify-between text-xs"><span class="text-[var(--fg-secondary)]">${b.name}</span><span class="font-mono tabular font-medium">${b.pct}%</span></div><div class="w-full h-1.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden"><div class="h-full rounded-full" style="width:${b.pct}%;background:${b.color};"></div></div></div>`).join("")}`;
     }
 
     async function loadAdminUsers() {
@@ -1522,7 +1803,7 @@
             <td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${u.lastLoginAt}</td>
             <td class="px-5 py-3 text-right">
               <select onchange="changeUserRole(${u.id}, this.value)" class="input-clean text-xs px-2.5 py-1.5">
-                ${["ADMIN", "LEAD_ENGINEER", "REVIEWER", "VIEWER"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${r}</option>`).join("")}
+                ${["ADMIN", "LEAD_ENGINEER", "REVIEWER", "CONSULTANT", "VIEWER"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${r}</option>`).join("")}
               </select>
             </td>
           </tr>
@@ -1569,48 +1850,86 @@
 
     document.getElementById("loadSampleBtn").addEventListener("click", async () => {
       if (!IS_LIVE_API) return showToast("Offline demo sample active");
-      if (!getPerms().can_upload_pdf) {
-        openAuthModal();
-        return showToast("Sign in as Reviewer, Lead Engineer, or Admin to reset sample data");
+      if (!getPerms().can_decide_finding) {
+        openAuthModal("login");
+        return showToast("Log in as Reviewer, Lead Engineer, or Admin to reset the public NH-44 sandbox");
       }
-      showToast("Generating 5 real NHAI PDFs & running 5-stage pipeline in Neon…");
+      showToast("Seeding synthetic NH-44 sandbox & running v5.5 pipeline in Neon…");
       try {
         currentProject = await apiFetch("/api/projects/seed-sample?force_reset=true", { method: "POST", timeoutMs: 30000 });
         projectList = await apiFetch("/api/projects");
         activeFindingId = currentProject.findings[0]?.id || "";
         pdfCache.clear();
         renderAll();
-        showToast("Sample NH-44 project & 5 real PDFs loaded into Neon DB!");
+        showToast("Public NH-44 synthetic sandbox loaded in Neon PostgreSQL!");
       } catch (err) { showToast(err.message); }
     });
 
+    // Multi-Format Async HTTP 202 Upload + Live Job Polling
     document.getElementById("uploadDocBtn").addEventListener("click", async () => {
       if (!getPerms().can_upload_pdf) {
-        openAuthModal();
-        return showToast("RBAC: Sign in as Reviewer, Lead Engineer, or Admin to upload PDFs");
+        openAuthModal("login");
+        return showToast("RBAC: Log in as Consultant, Reviewer, Lead Engineer, or Admin to upload DPR files");
       }
       const docType = document.getElementById("uploadDocType").value;
       const fileInput = document.getElementById("pdfFileInput");
       const file = fileInput.files[0];
-      if (!file) return showToast("Please choose a .pdf file first");
+      if (!file) return showToast("Choose a .pdf, .xlsx, .csv, .kmz, or .zip file first");
+
       const fd = new FormData();
       fd.append("doc_type", docType);
       fd.append("version", "v1.0");
       fd.append("file", file);
-      showToast(`Uploading ${file.name} & running Quality Gate…`);
+
+      const jobBox = document.getElementById("asyncJobBox");
+      const jobLbl = document.getElementById("asyncJobLabel");
+      const jobPct = document.getElementById("asyncJobPct");
+      const jobBar = document.getElementById("asyncJobBar");
+      jobBox.classList.remove("hidden");
+      jobLbl.textContent = `Uploading ${file.name}…`;
+      jobPct.textContent = "5%";
+      jobBar.style.width = "5%";
+
       try {
-        currentProject = await apiFetch(`/api/projects/${currentProject.id}/documents`, { method: "POST", body: fd, timeoutMs: 30000 });
+        const queued = await apiFetch(`/api/projects/${currentProject.id}/documents`, { method: "POST", body: fd, timeoutMs: 45000 });
         fileInput.value = "";
+        if (queued.jobId) {
+          showToast(`Job #${queued.jobId} queued (${queued.filesQueued} file(s))`);
+          let done = false;
+          for (let attempt = 0; attempt < 90; attempt++) {
+            await new Promise(r => setTimeout(r, 900));
+            const st = await apiFetch(`/api/jobs/${queued.jobId}`);
+            jobLbl.textContent = `${st.status} · ${st.filename}`;
+            jobPct.textContent = `${st.progressPct}%`;
+            jobBar.style.width = `${st.progressPct}%`;
+            if (st.status === "READY") {
+              done = true;
+              showToast(`Verified ${st.filename} in ${(st.durationMs / 1000).toFixed(1)}s · Gate 1: ${st.gate1Status}`);
+              break;
+            }
+            if (st.status === "FAILED") {
+              throw new Error(st.errorMsg || "Ingestion job failed");
+            }
+          }
+          if (!done) showToast("Job still processing — click Refresh shortly");
+          currentProject = await apiFetch(`/api/projects/${currentProject.id}`);
+        } else {
+          currentProject = queued;
+        }
         activeFindingId = currentProject.findings[0]?.id || "";
+        pdfCache.clear();
         renderAll();
-        showToast(`Ingested ${file.name} & updated findings in Neon DB`);
-      } catch (err) { showToast(err.message); }
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        setTimeout(() => jobBox.classList.add("hidden"), 2500);
+      }
     });
 
     document.getElementById("runPipelineTopBtn").addEventListener("click", async () => {
       if (IS_LIVE_API && !getPerms().can_run_pipeline) {
-        openAuthModal();
-        return showToast("RBAC: Sign in as Reviewer, Lead Engineer, or Admin to run the pipeline");
+        openAuthModal("login");
+        return showToast("RBAC: Log in as Consultant, Reviewer, Lead Engineer, or Admin to run the pipeline");
       }
       const banner = document.getElementById("pipelineBanner");
       const statusText = document.getElementById("pipelineStatusText");
@@ -1618,36 +1937,36 @@
       const barFill = document.getElementById("pipelineBarFill");
       const steps = Array.from(document.querySelectorAll("#pipelineSteps > div"));
       const msgs = [
-        "Stage 1 · Running PyMuPDF & pdfplumber bounding-box extraction",
-        "Stage 2 · Resolving hierarchical entities & normalising units to SI",
-        "Stage 3 · Reconciling DPR ↔ Schedule ↔ Drawing ↔ BOQ matrices",
-        "Stage 4 · Evaluating IRC/MoRTH rules & zero-LLM BOQ arithmetic",
-        "Stage 5 · Enforcing Evidence Sufficiency Gate & committing to Neon DB"
+        "Stage 1 · Enforcing Vector-First Anti-Gaming Gate (>=80% digital text)",
+        "Stage 2 · Parsing Multi-Modal PDF Schedules, Streaming Excel & GIS KMZ",
+        "Stage 3 · Resolving Track/Side Spatial Graph & Dual-Path Schedule-D Overrides",
+        "Stage 4 · Evaluating Pinned IRC/MoRTH/SoR JSON Rules & TF-IDF / MAD BOQ",
+        "Stage 5 · Enforcing Hard AI Taint Cap, SHA-256 Fingerprints & Gate-1 Status"
       ];
       banner.classList.remove("hidden");
       barFill.style.width = "0%";
       steps.forEach(s => { s.className = "px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]"; });
-      const apiPromise = IS_LIVE_API ? apiFetch(`/api/projects/${currentProject.id}/run`, { method: "POST", timeoutMs: 30000 }) : Promise.resolve(null);
+      const apiPromise = IS_LIVE_API ? apiFetch(`/api/projects/${currentProject.id}/run`, { method: "POST", timeoutMs: 45000 }) : Promise.resolve(null);
       for (let i = 0; i < steps.length; i++) {
         statusText.textContent = msgs[i]; pctEl.textContent = `${(i + 1) * 20}%`; barFill.style.width = `${(i + 1) * 20}%`;
         if (i > 0) steps[i - 1].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-ok font-medium";
         steps[i].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-info font-semibold";
-        await new Promise(r => setTimeout(r, 450));
+        await new Promise(r => setTimeout(r, 400));
       }
       try {
         const res = await apiPromise;
         if (res && res.project) { currentProject = res.project; activeFindingId = currentProject.findings[0]?.id || ""; renderAll(); }
         steps[steps.length - 1].className = "px-2.5 py-1.5 rounded-md text-[11.5px] pill-ok font-medium";
-        statusText.textContent = "Pipeline complete · Evidence Graph updated in Neon PostgreSQL";
-        showToast("5-Stage Verification Pipeline complete");
+        statusText.textContent = `Pipeline complete · Gate 1: ${currentProject.gate1Status} · Evidence Graph committed`;
+        showToast(`v5.5 Verification complete (Gate 1: ${currentProject.gate1Status})`);
       } catch (err) { showToast(err.message); }
-      setTimeout(() => banner.classList.add("hidden"), 2000);
+      setTimeout(() => banner.classList.add("hidden"), 2200);
     });
 
     async function recordDecision(action, overrideText) {
       if (!getPerms().can_decide_finding) {
-        openAuthModal();
-        return showToast("RBAC: Sign in as Reviewer, Lead Engineer, or Admin to sign off");
+        openAuthModal("login");
+        return showToast("RBAC: Gate-2 Officer Sign-Off requires Reviewer, Lead Engineer, or Admin role");
       }
       const f = (currentProject.findings || []).find(item => item.id === activeFindingId);
       if (!f || !f.dbId) return;
@@ -1663,7 +1982,7 @@
         document.getElementById("modifyValueWrap").classList.add("hidden");
         document.getElementById("submitModifyBtn").classList.add("hidden");
         renderAll();
-        showToast(`${f.id} signed off as ${action} by ${CURRENT_USER.email}`);
+        showToast(`${f.id} signed off as ${action} · Hash-chained to Neon PostgreSQL`);
       } catch (err) { showToast(err.message); }
     }
 
@@ -1678,11 +1997,10 @@
       recordDecision("MODIFIED", val);
     });
 
-    // Brevo Email Summary Report
     document.getElementById("sendEmailSummaryBtn").addEventListener("click", async () => {
       if (!getPerms().can_email_report) {
-        openAuthModal();
-        return showToast("RBAC: Only Lead Engineer or Admin can email official audit briefs");
+        openAuthModal("login");
+        return showToast("RBAC: Only Lead Engineer or Admin can email official NHAI scrutiny briefs");
       }
       const recipient = document.getElementById("emailReportRecipient").value.trim();
       if (!recipient || !recipient.includes("@")) return showToast("Enter a valid recipient email");
@@ -1697,13 +2015,13 @@
         document.getElementById("emailReportRecipient").value = "";
         currentProject = await apiFetch(`/api/projects/${currentProject.id}`);
         renderAll();
-        showToast(`Verification Brief sent via Brevo to ${recipient}`);
+        showToast(`Scrutiny Brief sent via Brevo to ${recipient}`);
       } catch (err) { showToast(err.message); }
       finally { btn.disabled = false; btn.textContent = "Send via Brevo"; }
     });
 
     // Filters & Navigation
-    ["findingSearch", "filterCategory", "filterClass", "filterDecision"].forEach(id => {
+    ["findingSearch", "filterSeverity", "filterCategory", "filterClass", "filterDecision"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderFindings);
       document.getElementById(id).addEventListener("change", renderFindings);
     });
@@ -1721,15 +2039,25 @@
       renderEvidenceViewer();
     });
 
-    function downloadCsv() {
-      if (IS_LIVE_API) { window.open(`${API_BASE}/api/projects/${currentProject.id}/export.csv`, "_blank"); return showToast("Downloading live CSV"); }
-      showToast("Connect Render API for live export");
+    async function downloadAuthFile(path, filename) {
+      if (!IS_LIVE_API) return showToast("Connect Render API for live export");
+      try {
+        const headers = AUTH_TOKEN ? { Authorization: `Bearer ${AUTH_TOKEN}` } : {};
+        const resp = await fetch(`${API_BASE}${path}`, { headers });
+        if (!resp.ok) throw new Error(`Export failed (HTTP ${resp.status})`);
+        const blob = await resp.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Downloaded ${filename}`);
+      } catch (err) { showToast(err.message); }
     }
-    document.getElementById("exportCsvTopBtn").addEventListener("click", downloadCsv);
-    document.getElementById("exportCsvBtn2").addEventListener("click", downloadCsv);
-    document.getElementById("exportXlsxBtn").addEventListener("click", () => {
-      if (IS_LIVE_API) { window.open(`${API_BASE}/api/projects/${currentProject.id}/export.xlsx`, "_blank"); showToast("Downloading multi-sheet Excel"); }
-    });
+    document.getElementById("exportCsvTopBtn").addEventListener("click", () => downloadAuthFile(`/api/projects/${currentProject.id}/export.csv`, `NHAI_Scrutiny_${currentProject.slug}.csv`));
+    document.getElementById("exportCsvBtn2").addEventListener("click", () => downloadAuthFile(`/api/projects/${currentProject.id}/export.csv`, `NHAI_Scrutiny_${currentProject.slug}.csv`));
+    document.getElementById("exportXlsxBtn").addEventListener("click", () => downloadAuthFile(`/api/projects/${currentProject.id}/export.xlsx`, `NHAI_Scrutiny_${currentProject.slug}.xlsx`));
 
     // Modals: API, New Project, PDF
     document.getElementById("openApiModalBtn").addEventListener("click", () => { document.getElementById("apiUrlInput").value = API_BASE; document.getElementById("apiModal").classList.remove("hidden"); });
@@ -1745,8 +2073,8 @@
 
     document.getElementById("openNewProjectBtn").addEventListener("click", () => {
       if (!getPerms().can_create_project) {
-        openAuthModal();
-        return showToast("RBAC: Only Admin or Lead Engineer can create new projects");
+        openAuthModal("login");
+        return showToast("RBAC: Log in as Admin, Lead Engineer, or Consultant to create projects");
       }
       document.getElementById("newProjectModal").classList.remove("hidden");
     });
@@ -1758,20 +2086,28 @@
         currentProject = await apiFetch("/api/projects", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, code_pack: document.getElementById("newProjCode").value, mode: document.getElementById("newProjMode").value })
+          body: JSON.stringify({
+            name,
+            code_pack: document.getElementById("newProjCode").value,
+            mode: document.getElementById("newProjMode").value,
+            state_code: document.getElementById("newProjState").value,
+            sor_year: 2025,
+            terrain_class: document.getElementById("newProjTerrain").value,
+            is_private: document.getElementById("newProjPrivate").checked
+          })
         });
         projectList = await apiFetch("/api/projects");
         activeFindingId = "";
         renderAll();
         document.getElementById("newProjName").value = "";
         document.getElementById("newProjectModal").classList.add("hidden");
-        showToast(`Created '${name}' in Neon PostgreSQL`);
+        showToast(`Created '${name}' pinned to ${currentProject.stateCode}:${currentProject.sorYear} SoR`);
       } catch (err) { showToast(err.message); }
     });
 
     document.getElementById("openPdfPreviewBtn").addEventListener("click", () => {
       const p = currentProject;
-      document.getElementById("pdfModalBody").innerHTML = `<div class="p-4 rounded-xl bg-[var(--bg)] border hairline flex flex-wrap justify-between gap-2"><div><div class="font-semibold text-sm">${p.name}</div><div class="text-[var(--fg-muted)] mt-0.5">${p.codePack} · ${p.morth} · ${p.revision} (${p.mode})</div></div><div class="font-mono tabular text-right text-[var(--fg-secondary)]"><div>Total Findings: ${(p.findings||[]).length}</div><div>Approved: ${(p.findings||[]).filter(f => f.decision === "APPROVED").length} · Pending: ${(p.findings||[]).filter(f => f.decision === "PENDING").length}</div></div></div><div class="space-y-3">${(p.findings||[]).map(f => `<div class="p-4 rounded-xl border hairline space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-mono font-semibold">${f.id} — ${f.entityLabel}</span><span class="flex items-center gap-1.5">${classPill(f.classification)} ${decisionPill(f.decision)}</span></div><div class="text-[var(--fg-secondary)]">${f.summary}</div><div class="text-[11px] text-[var(--fg-muted)] font-mono">Source A: ${(f.leftDoc||{}).title || ""} (${(f.leftDoc||{}).meta || ""})</div><div class="text-[11px] text-[var(--fg-muted)] font-mono">Source B: ${(f.rightDoc||{}).title || ""} (${(f.rightDoc||{}).meta || ""})</div></div>`).join("")}</div>`;
+      document.getElementById("pdfModalBody").innerHTML = `<div class="p-4 rounded-xl bg-[var(--bg)] border hairline flex flex-wrap justify-between gap-2"><div><div class="font-semibold text-sm">${p.name}</div><div class="text-[var(--fg-muted)] mt-0.5">${p.codePack} · ${p.morth} · SoR ${p.stateCode || "GJ"}:${p.sorYear || 2025} · ${p.revision} (${p.mode})</div><div class="text-[11px] font-mono text-[var(--accent)] mt-1">Gate-1 Status: ${p.gate1Status || "PENDING"} · Pending Field &amp; Geotechnical Appraisal</div></div><div class="font-mono tabular text-right text-[var(--fg-secondary)]"><div>Total Findings: ${(p.findings||[]).length}</div><div>Approved: ${(p.findings||[]).filter(f => f.decision === "APPROVED").length} · Pending: ${(p.findings||[]).filter(f => f.decision === "PENDING").length}</div></div></div><div class="space-y-3">${(p.findings||[]).map(f => `<div class="p-4 rounded-xl border hairline space-y-1.5"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-mono font-semibold">${f.id} — ${f.entityLabel}</span><span class="flex items-center gap-1.5">${severityPill(f.severity)} ${classPill(f.classification)} ${decisionPill(f.decision)}</span></div><div class="text-[var(--fg-secondary)]">${f.summary}</div><div class="text-[11px] text-[var(--accent)]"><strong>Action:</strong> ${f.suggestedAction || ""}</div><div class="text-[11px] text-[var(--fg-muted)] font-mono">Clause: ${f.codeClause || ""} · Fingerprint: ${f.fingerprint || ""}</div><div class="text-[11px] text-[var(--fg-muted)] font-mono">Source A: ${(f.leftDoc||{}).title || ""} (${(f.leftDoc||{}).meta || ""}) | Source B: ${(f.rightDoc||{}).title || ""} (${(f.rightDoc||{}).meta || ""})</div></div>`).join("")}</div>`;
       document.getElementById("pdfModal").classList.remove("hidden");
     });
     document.getElementById("closePdfModal").addEventListener("click", () => document.getElementById("pdfModal").classList.add("hidden"));
