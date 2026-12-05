@@ -233,15 +233,281 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
 
+    /* ==================== FULL-SCREEN ENTRY & AUTH GATE (LINEAR / VERCEL STYLE) ==================== */
+    .entry-hero {
+      background-color: #09090b;
+      background-image:
+        radial-gradient(ellipse 80% 55% at 22% 12%, rgba(37, 99, 235, 0.22), transparent 65%),
+        radial-gradient(ellipse 60% 50% at 85% 92%, rgba(5, 150, 105, 0.12), transparent 60%),
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+      color: #fafafa;
+    }
+    .entry-glass {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(12px);
+    }
+    .otp-digit {
+      width: 44px;
+      height: 50px;
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 600;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--fg);
+      border: 1.5px solid var(--border-strong);
+      transition: border-color 140ms ease, box-shadow 140ms ease, transform 120ms ease;
+    }
+    .otp-digit:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .auth-role-card {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+      cursor: pointer;
+    }
+    .auth-role-card:hover { border-color: var(--accent); }
+    .auth-role-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
     @media print {
-      aside, header, #pipelineBanner, #toast, #closePdfModal { display: none !important; }
+      aside, header, #entryScreen, #pipelineBanner, #toast, #closePdfModal { display: none !important; }
       #pdfModal { position: static !important; background: transparent !important; padding: 0 !important; }
       #pdfModal > div { max-height: none !important; box-shadow: none !important; }
     }
   </style>
 </head>
 <body class="min-h-screen">
-  <div class="flex flex-col lg:flex-row min-h-screen">
+  <!-- ==================== FULL-SCREEN ENTRY, LOG IN & REGISTER GATE ==================== -->
+  <div id="entryScreen" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Architectural Hero Panel (60%) -->
+    <div class="entry-hero lg:col-span-7 p-8 sm:p-12 xl:p-16 flex flex-col justify-between gap-10 relative overflow-hidden">
+      <!-- Top Brand & Live Backend Status -->
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-white text-[#09090b] flex items-center justify-center shadow-sm">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-[15px] tracking-tight text-white">DPR Sentinel</span>
+              <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">v5.5</span>
+            </div>
+            <div class="text-[11px] font-mono text-zinc-400">NHAI Innovation Hackathon 8.0</div>
+          </div>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full entry-glass text-[11px] font-mono text-zinc-300">
+          <span id="entryConnDot" class="w-2 h-2 rounded-full pulse-dot" style="background:#fbbf24;"></span>
+          <span id="entryConnLabel">Connecting Neon API…</span>
+        </div>
+      </div>
+
+      <!-- Center Value Proposition + Live Architectural Proof Card -->
+      <div class="max-w-xl space-y-7 my-auto">
+        <div class="space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/25 text-blue-300 text-[11px] font-mono tracking-wide">
+            DUAL-GATE NEURO-SYMBOLIC VERIFICATION
+          </div>
+          <h1 class="text-3xl sm:text-4xl xl:text-[42px] font-semibold tracking-[-0.03em] leading-[1.12] text-white">
+            Verify every kilometer before a single rupee is sanctioned.
+          </h1>
+          <p class="text-sm sm:text-[15px] leading-relaxed text-zinc-400">
+            Reconcile Technical Schedules (A–D), Civil 3D Excel curve reports, GIS KMZ alignments, CAD drawings, and BOQs with <span class="text-zinc-200 font-medium">zero-LLM engineering math</span> and side-by-side bounding-box proof.
+          </p>
+        </div>
+
+        <!-- Minimalist Architectural Verification Preview Card -->
+        <div class="entry-glass rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-400">
+            <span class="text-zinc-200 font-medium">Live Corridor Integrity Monitor</span>
+            <span>IRC:SP:84-2019 · MoRTH 5th Rev</span>
+          </div>
+          <!-- Stylized SVG Corridor Chainage Preview -->
+          <svg viewBox="0 0 540 50" class="w-full h-auto">
+            <line x1="14" y1="28" x2="526" y2="28" stroke="rgba(255,255,255,0.18)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="14" y1="28" x2="430" y2="28" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+            <circle cx="14" cy="28" r="3.5" fill="#fafafa"/>
+            <circle cx="122" cy="14" r="4.5" fill="#fbbf24" stroke="#09090b" stroke-width="1.5"/>
+            <line x1="122" y1="18.5" x2="122" y2="28" stroke="#fbbf24" stroke-width="1.2" opacity="0.6"/>
+            <circle cx="248" cy="14" r="4.5" fill="#34d399" stroke="#09090b" stroke-width="1.5"/>
+            <line x1="248" y1="18.5" x2="248" y2="28" stroke="#34d399" stroke-width="1.2" opacity="0.6"/>
+            <circle cx="382" cy="14" r="4.5" fill="#fbbf24" stroke="#09090b" stroke-width="1.5"/>
+            <line x1="382" y1="18.5" x2="382" y2="28" stroke="#fbbf24" stroke-width="1.2" opacity="0.6"/>
+            <circle cx="526" cy="14" r="5" fill="#f87171" stroke="#09090b" stroke-width="1.5"/>
+            <line x1="526" y1="19" x2="526" y2="28" stroke="#f87171" stroke-width="1.2" opacity="0.7"/>
+            <text x="14" y="45" fill="#a1a1aa" font-size="9.5" font-family="JetBrains Mono, monospace">Start Ch.</text>
+            <text x="270" y="45" text-anchor="middle" fill="#a1a1aa" font-size="9.5" font-family="JetBrains Mono, monospace">3-Way GIS ↔ Excel ↔ Schedule Proof</text>
+            <text x="526" y="45" text-anchor="end" fill="#f87171" font-size="9.5" font-family="JetBrains Mono, monospace">Drift Caught</text>
+          </svg>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11.5px]">
+            <div class="rounded-xl bg-white/[0.03] border border-white/[0.07] p-3 space-y-1">
+              <div class="font-mono text-[10px] text-emerald-400">GATE 1 · ANTI-GAMING</div>
+              <div class="text-zinc-200 font-medium">Vector-First &gt;=80%</div>
+              <div class="text-[11px] text-zinc-400">Blocks raster-flattened schedules upfront.</div>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/[0.07] p-3 space-y-1">
+              <div class="font-mono text-[10px] text-blue-400">H1 · AI TAINT CAP</div>
+              <div class="text-zinc-200 font-medium">Zero Hallucinations</div>
+              <div class="text-[11px] text-zinc-400">VLM reads hard-capped at Potential.</div>
+            </div>
+            <div class="rounded-xl bg-white/[0.03] border border-white/[0.07] p-3 space-y-1">
+              <div class="font-mono text-[10px] text-amber-400">H5 · SCHEDULE-D</div>
+              <div class="text-zinc-200 font-medium">Deviation Aware</div>
+              <div class="text-[11px] text-zinc-400">Zero false alarms on approved zones.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Engineering Trust Footer -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10 text-[11px] font-mono text-zinc-400">
+        <span>SHA-256 Hash-Chained Audit Trail</span>
+        <span>Locked 5-Role RBAC · NIC MeghRaj Ready</span>
+      </div>
+    </div>
+
+    <!-- Right Minimalist Auth Panel (40% — ONLY Log In & Register, Zero Recovery) -->
+    <div class="lg:col-span-5 bg-[var(--bg)] p-6 sm:p-10 xl:p-14 flex flex-col justify-between">
+      <!-- Top Right Utility Bar -->
+      <div class="flex items-center justify-between gap-3">
+        <button id="entryBackToAppBtn" class="hidden text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] inline-flex items-center gap-1.5">
+          <span>← Return to Workbench</span>
+        </button>
+        <div class="ml-auto flex items-center gap-2">
+          <button id="entryThemeBtn" class="btn-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5">
+            <span id="entryThemeLabel">Dark Mode</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Centered Auth Container -->
+      <div class="w-full max-w-[400px] mx-auto my-auto py-8 space-y-6">
+        <div class="space-y-1.5">
+          <h2 id="authModalTitle" class="text-2xl font-semibold tracking-[-0.025em] text-[var(--fg)]">Welcome back</h2>
+          <p id="authModalSub" class="text-[13px] text-[var(--fg-muted)] leading-relaxed">Enter your registered email to receive a 6-digit login OTP.</p>
+        </div>
+
+        <!-- Clean Segmented Mode Switcher: Log In | Register ONLY -->
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-[var(--surface-subtle)] border hairline gap-1">
+          <button type="button" id="authModeLoginBtn" class="py-2 rounded-lg text-xs font-semibold transition-all">Log In</button>
+          <button type="button" id="authModeRegisterBtn" class="py-2 rounded-lg text-xs font-semibold transition-all">Register</button>
+        </div>
+
+        <!-- Step 1: Email / Registration Fields -->
+        <div id="authStep1" class="space-y-4">
+          <div class="space-y-3.5">
+            <div id="registerNameWrap" class="hidden space-y-1.5">
+              <label for="authNameInput" class="block text-xs font-medium text-[var(--fg-secondary)]">Full Name</label>
+              <input id="authNameInput" type="text" autocomplete="name" placeholder="e.g., Ayush Dixit" class="input-clean w-full text-sm px-3.5 py-2.5" />
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="authEmailInput" class="block text-xs font-medium text-[var(--fg-secondary)]">Email Address</label>
+              <input id="authEmailInput" type="email" autocomplete="email" placeholder="officer@nhai.org or you@gmail.com" class="input-clean w-full text-sm px-3.5 py-2.5" />
+            </div>
+
+            <div id="registerRoleWrap" class="hidden space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-medium text-[var(--fg-secondary)]">Workspace Role</label>
+                <span class="text-[10.5px] font-mono text-[var(--fg-muted)]">Locked after registration</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2" id="roleCardsGrid">
+                <button type="button" data-role="ADMIN" class="auth-role-card">
+                  <div class="text-xs font-semibold text-[var(--fg)]">Admin (HQ)</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Full control + Users</div>
+                </button>
+                <button type="button" data-role="LEAD_ENGINEER" class="auth-role-card selected">
+                  <div class="text-xs font-semibold text-[var(--fg)]">Lead Engineer</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Gate-2 Sign-Off + Email</div>
+                </button>
+                <button type="button" data-role="REVIEWER" class="auth-role-card">
+                  <div class="text-xs font-semibold text-[var(--fg)]">DPR Reviewer</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Upload + Gate-2 Sign-Off</div>
+                </button>
+                <button type="button" data-role="CONSULTANT" class="auth-role-card">
+                  <div class="text-xs font-semibold text-[var(--fg)]">Consultant</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Gate-1 Pre-Subm. Linter</div>
+                </button>
+                <button type="button" data-role="VIEWER" class="auth-role-card col-span-2 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-semibold text-[var(--fg)]">Viewer (Read-Only)</div>
+                    <div class="text-[10.5px] text-[var(--fg-muted)]">Inspect &amp; export scrutiny registers only</div>
+                  </div>
+                  <span class="font-mono text-[10px] text-[var(--fg-muted)]">READ</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button id="requestOtpBtn" class="btn-primary w-full py-3 text-[13px] font-medium flex items-center justify-center gap-2">
+            <span id="requestOtpLabel">Continue with Email OTP</span>
+            <span>→</span>
+          </button>
+
+          <!-- Clean Divider + Read-Only Sandbox Entry -->
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t hairline"></div>
+            <span class="mx-3 text-[11px] font-mono text-[var(--fg-muted)]">or</span>
+            <div class="flex-grow border-t hairline"></div>
+          </div>
+
+          <button id="continueGuestBtn" class="btn-ghost w-full py-2.5 text-xs flex items-center justify-center gap-1.5">
+            <span>Explore Public NH-44 Sandbox (Read-Only)</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <!-- Step 2: 6 Individual OTP Digit Boxes -->
+        <div id="authStep2" class="hidden space-y-5 panel-enter">
+          <div id="otpDeliveryBanner" class="p-3.5 rounded-xl pill-info text-xs leading-relaxed"></div>
+          <div id="sandboxOtpBox" class="hidden p-3 rounded-xl pill-warn text-xs font-mono text-center"></div>
+
+          <div class="space-y-2">
+            <label class="block text-xs font-medium text-[var(--fg-secondary)] text-center">Enter 6-Digit Verification Code</label>
+            <div id="otpDigitsGrid" class="flex items-center justify-center gap-2">
+              <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-idx="0" autocomplete="one-time-code" />
+              <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-idx="1" />
+              <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-idx="2" />
+              <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-idx="3" />
+              <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-idx="4" />
+              <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-idx="5" />
+            </div>
+          </div>
+
+          <button id="verifyOtpBtn" class="btn-primary w-full py-3 text-[13px] font-medium">Verify &amp; Enter Workbench</button>
+
+          <div class="flex items-center justify-between text-xs pt-1">
+            <button id="backToStep1Btn" class="text-[var(--fg-muted)] hover:text-[var(--fg)] font-medium">← Change Email</button>
+            <button id="resendOtpBtn" class="text-[var(--accent)] hover:underline font-medium">Resend 6-Digit Code</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Auth Footer -->
+      <div class="text-center text-[11px] text-[var(--fg-muted)]">
+        Powered by <span class="font-medium text-[var(--fg-secondary)]">Brevo Email OTP</span> &amp; <span class="font-medium text-[var(--fg-secondary)]">HS256 JWT</span> · Machine-Generated For NHAI Officer Review
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKBENCH SHELL (SHOWN AFTER ENTRY) ==================== -->
+  <div id="appShell" class="hidden flex-col lg:flex-row min-h-screen">
 
     <!-- ==================== SIDEBAR ==================== -->
     <aside class="w-full lg:w-[262px] shrink-0 bg-[var(--surface)] border-b lg:border-b-0 lg:border-r hairline flex flex-col">
@@ -380,12 +646,6 @@
             <div data-step="4" class="px-2.5 py-1.5 rounded-md border hairline text-[11.5px] text-[var(--fg-muted)]">5 · Taint-Cap Gate</div>
           </div>
         </div>
-      </div>
-
-      <!-- Toast -->
-      <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] text-xs font-medium flex items-center gap-2.5" style="box-shadow:var(--shadow-float);">
-        <span class="w-2 h-2 rounded-full" style="background:var(--ok)"></span>
-        <span id="toastMsg">Saved</span>
       </div>
 
       <div class="p-6 flex-1 max-w-[1380px] w-full mx-auto space-y-5">
@@ -796,85 +1056,10 @@
     </main>
   </div>
 
-  <!-- ==================== REGISTER & LOGIN ONLY MODAL (NO RECOVERY OPTION) ==================== -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="card max-w-md w-full p-6 space-y-5" style="box-shadow:var(--shadow-float);">
-      <div class="flex items-start justify-between gap-3">
-        <div class="space-y-1">
-          <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--accent)]">
-            <span class="w-1.5 h-1.5 rounded-full" style="background:var(--accent)"></span>
-            Brevo Email OTP · Locked 5-Role RBAC
-          </div>
-          <h2 id="authModalTitle" class="text-base font-semibold tracking-tight">Log In to DPR Sentinel v5.5</h2>
-          <p id="authModalSub" class="text-xs text-[var(--fg-muted)]">Enter your registered email to receive a 6-digit login code.</p>
-        </div>
-        <button id="closeAuthModalBtn" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] p-1">✕</button>
-      </div>
-
-      <!-- Strict 2-Mode Switcher: Log In | Register ONLY (No Recovery) -->
-      <div class="grid grid-cols-2 p-1 rounded-lg bg-[var(--bg)] border hairline gap-1">
-        <button type="button" id="authModeLoginBtn" class="py-1.5 rounded-md text-xs font-semibold transition-all">Log In</button>
-        <button type="button" id="authModeRegisterBtn" class="py-1.5 rounded-md text-xs font-semibold transition-all">Register</button>
-      </div>
-
-      <!-- Step 1: Credentials -->
-      <div id="authStep1" class="space-y-4">
-        <div class="space-y-3">
-          <div class="space-y-1">
-            <label class="text-[11px] font-medium text-[var(--fg-muted)]">Email Address</label>
-            <input id="authEmailInput" type="email" placeholder="you@gmail.com" class="input-clean w-full text-xs px-3 py-2.5" />
-          </div>
-          <div id="registerFieldsWrap" class="hidden space-y-3">
-            <div class="space-y-1">
-              <label class="text-[11px] font-medium text-[var(--fg-muted)]">Full Name</label>
-              <input id="authNameInput" type="text" placeholder="Ayush Dixit" class="input-clean w-full text-xs px-3 py-2.5" />
-            </div>
-            <div class="space-y-1.5">
-              <label class="text-[11px] font-medium text-[var(--fg-muted)]">Select Account Role (Locked After Registration)</label>
-              <div class="grid grid-cols-2 gap-2" id="roleCardsGrid">
-                <button type="button" data-role="ADMIN" class="role-option">
-                  <div class="text-xs font-semibold">Admin (HQ)</div>
-                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Full access + Role control</div>
-                </button>
-                <button type="button" data-role="LEAD_ENGINEER" class="role-option selected">
-                  <div class="text-xs font-semibold">Lead Engineer</div>
-                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Gate-2 Sign-Off + Email</div>
-                </button>
-                <button type="button" data-role="REVIEWER" class="role-option">
-                  <div class="text-xs font-semibold">DPR Reviewer</div>
-                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Upload + Gate-2 Sign-Off</div>
-                </button>
-                <button type="button" data-role="CONSULTANT" class="role-option">
-                  <div class="text-xs font-semibold">Consultant</div>
-                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Gate-1 Pre-Subm. Linter</div>
-                </button>
-                <button type="button" data-role="VIEWER" class="role-option col-span-2">
-                  <div class="text-xs font-semibold">Viewer (Read-Only)</div>
-                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Inspect &amp; Export Scrutiny Reports Only</div>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <button id="requestOtpBtn" class="btn-primary w-full py-2.5 text-xs">Send Login OTP via Brevo</button>
-        <button id="continueGuestBtn" class="btn-ghost w-full py-2 text-xs">Continue as Read-Only Guest</button>
-      </div>
-
-      <!-- Step 2: Verify 6-Digit Code -->
-      <div id="authStep2" class="hidden space-y-4">
-        <div id="otpDeliveryBanner" class="p-3 rounded-lg pill-info text-xs leading-relaxed"></div>
-        <div id="sandboxOtpBox" class="hidden p-3 rounded-lg pill-warn text-xs font-mono text-center"></div>
-        <div class="space-y-1.5">
-          <label class="text-[11px] font-medium text-[var(--fg-muted)]">Enter 6-Digit Verification Code</label>
-          <input id="authOtpInput" type="text" maxlength="6" inputmode="numeric" placeholder="000000" class="input-clean w-full text-center text-xl font-mono font-semibold tracking-[0.4em] py-3" />
-        </div>
-        <button id="verifyOtpBtn" class="btn-primary w-full py-2.5 text-xs">Verify Code &amp; Continue</button>
-        <div class="flex items-center justify-between text-xs">
-          <button id="backToStep1Btn" class="text-[var(--fg-muted)] hover:text-[var(--fg)]">← Back</button>
-          <button id="resendOtpBtn" class="text-[var(--accent)] hover:underline">Resend Code</button>
-        </div>
-      </div>
-    </div>
+  <!-- Global Floating Toast (visible on BOTH Entry Gate & Workbench) -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] text-xs font-medium flex items-center gap-2.5" style="box-shadow:var(--shadow-float);">
+    <span class="w-2 h-2 rounded-full" style="background:var(--ok)"></span>
+    <span id="toastMsg">Saved</span>
   </div>
 
   <!-- Backend Connection Modal -->
@@ -976,9 +1161,12 @@
     const themeBtn = document.getElementById("themeToggleBtn");
     const themeLabel = document.getElementById("themeLabel");
     const themeIcon = document.getElementById("themeIcon");
+    const entryThemeBtn = document.getElementById("entryThemeBtn");
+    const entryThemeLabel = document.getElementById("entryThemeLabel");
     function setTheme(isDark) {
       document.documentElement.classList.toggle("dark", isDark);
       themeLabel.textContent = isDark ? "Light" : "Dark";
+      if (entryThemeLabel) entryThemeLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
       themeIcon.innerHTML = isDark
         ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
         : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
@@ -987,6 +1175,7 @@
     const savedTheme = (() => { try { return localStorage.getItem("dpr_sentinel_theme"); } catch (_) { return null; } })();
     setTheme(savedTheme === "dark");
     themeBtn.addEventListener("click", () => setTheme(!document.documentElement.classList.contains("dark")));
+    if (entryThemeBtn) entryThemeBtn.addEventListener("click", () => setTheme(!document.documentElement.classList.contains("dark")));
 
     // ==================== BACKEND & AUTH STATE ====================
     const params = new URLSearchParams(window.location.search);
@@ -1164,25 +1353,54 @@
       emailBtn.textContent = perms.can_email_report ? "Send via Brevo" : "🔒 Lead / Admin Only";
     }
 
+    let HAS_ENTERED_APP = false;
+
     function updateConnectionUI() {
       const dot = document.getElementById("connDot");
       const lbl = document.getElementById("connLabel");
+      const eDot = document.getElementById("entryConnDot");
+      const eLbl = document.getElementById("entryConnLabel");
       const liveBox = document.getElementById("liveUploadBox");
       const demoBox = document.getElementById("demoUploadBox");
       if (IS_LIVE_API) {
         dot.style.background = "var(--ok)";
         lbl.textContent = "Neon Live";
+        if (eDot) eDot.style.background = "#34d399";
+        if (eLbl) eLbl.textContent = "Render API · Neon PostgreSQL Live";
         liveBox.classList.remove("hidden");
         demoBox.classList.add("hidden");
       } else {
         dot.style.background = "var(--warn)";
         lbl.textContent = "Demo";
+        if (eDot) eDot.style.background = "#fbbf24";
+        if (eLbl) eLbl.textContent = "Offline Sandbox Mode";
         liveBox.classList.add("hidden");
         demoBox.classList.remove("hidden");
       }
     }
 
-    // ==================== AUTH MODAL FLOW: ONLY REGISTER & LOGIN (ZERO RECOVERY) ====================
+    // ==================== FULL-SCREEN ENTRY GATE: ONLY LOG IN & REGISTER ====================
+    function enterWorkbench() {
+      HAS_ENTERED_APP = true;
+      document.getElementById("entryScreen").classList.add("hidden");
+      const shell = document.getElementById("appShell");
+      shell.classList.remove("hidden");
+      shell.classList.add("flex");
+      renderAll();
+    }
+
+    function showEntryScreen(mode = "login", allowBack = false) {
+      setAuthMode(mode);
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("flex");
+      document.getElementById("entryScreen").classList.remove("hidden");
+      document.getElementById("entryBackToAppBtn").classList.toggle("hidden", !allowBack);
+      setTimeout(() => {
+        const target = mode === "register" ? document.getElementById("authNameInput") : document.getElementById("authEmailInput");
+        if (target) target.focus();
+      }, 60);
+    }
+
     function setAuthMode(mode) {
       AUTH_MODE = (mode === "register") ? "register" : "login";
       const isReg = AUTH_MODE === "register";
@@ -1190,47 +1408,89 @@
       const regTab = document.getElementById("authModeRegisterBtn");
       loginTab.style.background = isReg ? "transparent" : "var(--surface)";
       loginTab.style.color = isReg ? "var(--fg-muted)" : "var(--fg)";
-      loginTab.style.boxShadow = isReg ? "none" : "var(--shadow-sm)";
+      loginTab.style.boxShadow = isReg ? "none" : "0 1px 2px rgba(0,0,0,0.08)";
       regTab.style.background = isReg ? "var(--surface)" : "transparent";
       regTab.style.color = isReg ? "var(--fg)" : "var(--fg-muted)";
-      regTab.style.boxShadow = isReg ? "var(--shadow-sm)" : "none";
+      regTab.style.boxShadow = isReg ? "0 1px 2px rgba(0,0,0,0.08)" : "none";
 
-      document.getElementById("registerFieldsWrap").classList.toggle("hidden", !isReg);
-      document.getElementById("authModalTitle").textContent = isReg ? "Register for DPR Sentinel v5.5" : "Log In to DPR Sentinel v5.5";
+      document.getElementById("registerNameWrap").classList.toggle("hidden", !isReg);
+      document.getElementById("registerRoleWrap").classList.toggle("hidden", !isReg);
+      document.getElementById("authModalTitle").textContent = isReg ? "Create your workspace account" : "Welcome back";
       document.getElementById("authModalSub").textContent = isReg
-        ? "Create a new verified account with your engineering role via 6-digit Email OTP."
-        : "Enter your registered email to receive a 6-digit login code. Role is locked to your account.";
-      document.getElementById("requestOtpBtn").textContent = isReg ? "Send Registration OTP via Brevo" : "Send Login OTP via Brevo";
-      document.getElementById("verifyOtpBtn").textContent = isReg ? "Verify Code & Complete Registration" : "Verify Code & Log In";
+        ? "Choose your locked NHAI or Consultant role and verify via Brevo Email OTP."
+        : "Enter your registered email to receive a 6-digit login code.";
+      document.getElementById("requestOtpLabel").textContent = isReg ? "Register with Email OTP" : "Continue with Email OTP";
+      document.getElementById("verifyOtpBtn").textContent = isReg ? "Verify & Create Account" : "Verify & Enter Workbench";
       document.getElementById("authStep1").classList.remove("hidden");
       document.getElementById("authStep2").classList.add("hidden");
     }
 
     window.openAuthModal = function(mode = "login") {
-      setAuthMode(mode);
-      document.getElementById("authModal").classList.remove("hidden");
+      showEntryScreen(mode, HAS_ENTERED_APP);
     };
 
     window.signOut = function() {
       AUTH_TOKEN = "";
       CURRENT_USER = null;
+      HAS_ENTERED_APP = false;
       try { localStorage.removeItem("dpr_sentinel_jwt"); } catch (_) {}
       applyRbacUI();
-      showToast("Logged out · Switched to Read-Only Guest mode");
+      showEntryScreen("login", false);
+      showToast("Logged out securely");
     };
 
+    // 6-Box OTP Pin Input Ergonomics (auto-advance, paste 6 digits, backspace, Enter)
+    const otpBoxes = Array.from(document.querySelectorAll("#otpDigitsGrid .otp-digit"));
+    function clearOtpBoxes() {
+      otpBoxes.forEach(b => { b.value = ""; });
+      if (otpBoxes[0]) otpBoxes[0].focus();
+    }
+    function getOtpValue() {
+      return otpBoxes.map(b => b.value.trim()).join("");
+    }
+    otpBoxes.forEach((box, idx) => {
+      box.addEventListener("input", (e) => {
+        const cleaned = (e.target.value || "").replace(/\D/g, "");
+        if (cleaned.length > 1) {
+          cleaned.slice(0, 6).split("").forEach((ch, i) => { if (otpBoxes[i]) otpBoxes[i].value = ch; });
+          const nextIdx = Math.min(5, cleaned.length);
+          otpBoxes[nextIdx].focus();
+          return;
+        }
+        e.target.value = cleaned;
+        if (cleaned && idx < 5) otpBoxes[idx + 1].focus();
+      });
+      box.addEventListener("keydown", (e) => {
+        if (e.key === "Backspace" && !box.value && idx > 0) {
+          otpBoxes[idx - 1].focus();
+          otpBoxes[idx - 1].value = "";
+        } else if (e.key === "Enter" && getOtpValue().length === 6) {
+          document.getElementById("verifyOtpBtn").click();
+        }
+      });
+      box.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const pasted = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6);
+        pasted.split("").forEach((ch, i) => { if (otpBoxes[i]) otpBoxes[i].value = ch; });
+        otpBoxes[Math.min(5, pasted.length)].focus();
+      });
+    });
+
+    document.getElementById("authEmailInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendOtpRequest();
+    });
     document.getElementById("authModeLoginBtn").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("authModeRegisterBtn").addEventListener("click", () => setAuthMode("register"));
     document.getElementById("headerAuthBtn").addEventListener("click", () => openAuthModal("login"));
-    document.getElementById("closeAuthModalBtn").addEventListener("click", () => document.getElementById("authModal").classList.add("hidden"));
+    document.getElementById("entryBackToAppBtn").addEventListener("click", enterWorkbench);
     document.getElementById("continueGuestBtn").addEventListener("click", () => {
-      document.getElementById("authModal").classList.add("hidden");
-      showToast("Browsing as Read-Only Guest (Viewer)");
+      enterWorkbench();
+      showToast("Entered Public NH-44 Sandbox (Read-Only Guest)");
     });
 
-    document.querySelectorAll("#roleCardsGrid .role-option").forEach(btn => {
+    document.querySelectorAll("#roleCardsGrid .auth-role-card").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#roleCardsGrid .role-option").forEach(b => b.classList.remove("selected"));
+        document.querySelectorAll("#roleCardsGrid .auth-role-card").forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
         SELECTED_REGISTER_ROLE = btn.dataset.role;
       });
@@ -1239,15 +1499,16 @@
     async function sendOtpRequest() {
       const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
       if (!email || !email.includes("@")) return showToast("Enter a valid email address");
-      if (!IS_LIVE_API) return showToast("Backend API offline — connect Render API first");
+      if (!IS_LIVE_API) return showToast("Backend API offline — use Public Sandbox or connect Render API");
 
       const isReg = AUTH_MODE === "register";
       const full_name = document.getElementById("authNameInput").value.trim();
       if (isReg && full_name.length < 2) return showToast("Enter your full name to register");
 
       const btn = document.getElementById("requestOtpBtn");
+      const lbl = document.getElementById("requestOtpLabel");
       btn.disabled = true;
-      btn.textContent = "Sending OTP via Brevo…";
+      lbl.textContent = "Sending OTP via Brevo…";
       try {
         const endpoint = isReg ? "/api/auth/register/request-otp" : "/api/auth/login/request-otp";
         const body = isReg ? { email, full_name, role: SELECTED_REGISTER_ROLE } : { email };
@@ -1263,18 +1524,17 @@
         const sb = document.getElementById("sandboxOtpBox");
         if (res.sandboxOtp) {
           sb.classList.remove("hidden");
-          sb.innerHTML = `Sandbox OTP (Brevo key pending in Render): <strong>${res.sandboxOtp}</strong>`;
+          sb.innerHTML = `Sandbox OTP (Brevo key pending in Render): <strong class="tracking-widest">${res.sandboxOtp}</strong>`;
         } else {
           sb.classList.add("hidden");
         }
-        document.getElementById("authOtpInput").value = "";
-        document.getElementById("authOtpInput").focus();
-        showToast(res.status === "sent" ? `OTP sent to ${email} via Brevo` : "Sandbox OTP generated");
+        clearOtpBoxes();
+        showToast(res.status === "sent" ? `6-digit OTP sent to ${email} via Brevo` : "Sandbox OTP generated");
       } catch (err) {
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = isReg ? "Send Registration OTP via Brevo" : "Send Login OTP via Brevo";
+        lbl.textContent = isReg ? "Register with Email OTP" : "Continue with Email OTP";
       }
     }
 
@@ -1286,8 +1546,8 @@
     });
 
     document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
-      const otp = document.getElementById("authOtpInput").value.trim();
-      if (otp.length !== 6) return showToast("Enter the 6-digit numeric code");
+      const otp = getOtpValue();
+      if (otp.length !== 6) return showToast("Enter all 6 digits of the verification code");
       const isReg = AUTH_MODE === "register";
       const btn = document.getElementById("verifyOtpBtn");
       btn.disabled = true;
@@ -1302,24 +1562,25 @@
         AUTH_TOKEN = res.accessToken;
         CURRENT_USER = res.user;
         try { localStorage.setItem("dpr_sentinel_jwt", AUTH_TOKEN); } catch (_) {}
-        document.getElementById("authModal").classList.add("hidden");
         applyRbacUI();
         projectList = await apiFetch("/api/projects");
         if (projectList.length) {
           currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
           activeFindingId = currentProject.findings[0]?.id || "";
         }
-        renderAll();
-        showToast(`${isReg ? "Registered" : "Logged in"} as ${CURRENT_USER.fullName} (${CURRENT_USER.roleLabel})`);
+        enterWorkbench();
+        showToast(`${isReg ? "Welcome" : "Welcome back"}, ${CURRENT_USER.fullName} (${CURRENT_USER.roleLabel})`);
       } catch (err) {
         showToast(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = isReg ? "Verify Code & Complete Registration" : "Verify Code & Log In";
+        btn.textContent = isReg ? "Verify & Create Account" : "Verify & Enter Workbench";
       }
     });
 
     // ==================== BOOTSTRAP ====================
+    setAuthMode("login");
+
     async function initBackend() {
       try {
         await apiFetch("/api/health", { timeoutMs: 8000 });
@@ -1346,7 +1607,13 @@
         }
         activeFindingId = currentProject.findings[0]?.id || "";
         renderAll();
-        if (CURRENT_USER) showToast(`Welcome back, ${CURRENT_USER.fullName} (${CURRENT_USER.role})`);
+
+        // First-time / unauthenticated users stay on the Full-Screen Entry & Login/Register Gate;
+        // returning authenticated users enter the workbench seamlessly!
+        if (CURRENT_USER) {
+          enterWorkbench();
+          showToast(`Welcome back, ${CURRENT_USER.fullName} (${CURRENT_USER.role})`);
+        }
       } catch (_) {
         IS_LIVE_API = false;
         updateConnectionUI();
