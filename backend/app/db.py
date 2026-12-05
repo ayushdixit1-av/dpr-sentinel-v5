@@ -51,6 +51,7 @@ MIGRATION_COLUMNS = {
         ("circular_cutoff_date", "VARCHAR(32) DEFAULT '2025-03-31'"),
         ("terrain_class", "VARCHAR(32) DEFAULT 'plain_rolling'"),
         ("is_private", "BOOLEAN DEFAULT FALSE"),
+        ("created_by_user_id", "INTEGER"),
         ("gate1_status", "VARCHAR(32) DEFAULT 'PENDING'"),
     ],
     "documents": [
@@ -85,8 +86,11 @@ MIGRATION_COLUMNS = {
         ("prev_event_hash", "VARCHAR(64) DEFAULT 'GENESIS'"),
         ("event_hash", "VARCHAR(64) DEFAULT ''"),
     ],
+    "users": [
+        ("password_hash", "VARCHAR(255)"),
+    ],
     "otp_tokens": [
-        ("auth_mode", "VARCHAR(16) DEFAULT 'login'"),
+        ("auth_mode", "VARCHAR(16) DEFAULT 'reset'"),
     ],
 }
 

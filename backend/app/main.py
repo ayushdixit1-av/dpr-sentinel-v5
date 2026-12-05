@@ -26,9 +26,11 @@ from .auth import (
     generate_otp,
     get_optional_user,
     hash_otp,
+    hash_password,
     require_roles,
     send_brevo_email,
     serialize_user,
+    verify_password,
 )
 from .db import SessionLocal, engine, get_db, run_idempotent_migrations
 from .extractors import extract_document_intelligence, fmt_chainage
@@ -88,6 +90,28 @@ def on_startup():
 
 
 # ==================== SCHEMAS ====================
+class PasswordRegisterPayload(BaseModel):
+    email: str
+    full_name: str
+    password: str
+    role: str = "LEAD_ENGINEER"  # ADMIN | LEAD_ENGINEER | REVIEWER | CONSULTANT | VIEWER
+
+
+class PasswordLoginPayload(BaseModel):
+    email: str
+    password: str
+
+
+class ForgotPasswordOtpRequest(BaseModel):
+    email: str
+
+
+class ForgotPasswordResetPayload(BaseModel):
+    email: str
+    otp: str
+    new_password: str
+
+
 class RegisterOtpRequest(BaseModel):
     email: str
     full_name: str
@@ -139,11 +163,44 @@ class EmailSummaryRequest(BaseModel):
 
 
 # ==================== HELPERS ====================
+NHAI_OFFICER_ROLES = {"ADMIN", "LEAD_ENGINEER", "REVIEWER"}
+MAX_ZIP_MEMBERS = 25
+MAX_MEMBER_UNCOMPRESSED_BYTES = 35 * 1024 * 1024
+MAX_TOTAL_UNCOMPRESSED_BYTES = 80 * 1024 * 1024
+
+
+def _safe_cell(val):
+    """Neutralize CSV/Excel formula injection (OWASP) while preserving numeric types."""
+    if not isinstance(val, str):
+        return val
+    if val and val[0] in ("=", "@", "\t", "\r"):
+        return "'" + val
+    if len(val) >= 2 and val[0] in ("+", "-") and not (val[1].isdigit() or val[1] == "."):
+        return "'" + val
+    return val
+
+
+def _can_read_project(project: Project, user: Optional[User]) -> bool:
+    if not project.is_private or project.is_sample:
+        return True
+    if user is None:
+        return False
+    if user.role in NHAI_OFFICER_ROLES:
+        return True
+    # Consultants & Viewers may only view private projects they created themselves
+    return project.created_by_user_id is not None and project.created_by_user_id == user.id
+
+
 def _check_project_read_access(project: Project, user: Optional[User]) -> None:
-    if project.is_private and not project.is_sample and user is None:
+    if not _can_read_project(project, user):
+        if user is None:
+            raise HTTPException(
+                status_code=401,
+                detail="This project is confidential. Log in to access private DPR findings or files.",
+            )
         raise HTTPException(
-            status_code=401,
-            detail="This project is private. Log in via Email OTP to access confidential DPR findings or files.",
+            status_code=403,
+            detail="Access denied: Confidential workspace is restricted to NHAI appraisal officers and its creator.",
         )
 
 
@@ -381,13 +438,179 @@ def health(db: Session = Depends(get_db)):
         "database": "connected",
         "brevoConfigured": brevo_configured,
         "geminiVisionConfigured": gemini_configured,
-        "authFlows": ["register", "login"],
+        "authFlows": ["register_password", "login_password", "forgot_password_otp"],
         "projects": db.query(Project).count(),
         "users": db.query(User).count(),
     }
 
 
-# ==================== LOCKED BREVO EMAIL OTP AUTH — ONLY REGISTER & LOGIN (NO RECOVERY!) ====================
+# ==================== PASSWORD-FIRST AUTH + OTP ONLY ON FORGOT PASSWORD ====================
+@app.post("/api/auth/register")
+def register_with_password(payload: PasswordRegisterPayload, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if db.query(User).filter(User.email == email).first():
+        raise HTTPException(status_code=409, detail="This email is already registered. Please switch to Log In.")
+
+    full_name = payload.full_name.strip()
+    if len(full_name) < 2:
+        raise HTTPException(status_code=400, detail="Please enter your full name (at least 2 characters).")
+
+    password = payload.password or ""
+    if len(password) < 8:
+        raise HTTPException(status_code=400, detail="Password must be at least 8 characters long.")
+    if len(password) > 128:
+        raise HTTPException(status_code=400, detail="Password must be 128 characters or fewer.")
+
+    role = (payload.role or "LEAD_ENGINEER").strip().upper()
+    if role not in VALID_ROLES:
+        raise HTTPException(status_code=400, detail=f"Invalid role. Choose from: {', '.join(sorted(VALID_ROLES))}")
+
+    now = datetime.now(timezone.utc)
+    user = User(
+        email=email,
+        full_name=full_name,
+        password_hash=hash_password(password),
+        role=role,
+        is_verified=True,
+        last_login_at=now,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return {
+        "accessToken": create_access_token(user),
+        "tokenType": "bearer",
+        "user": serialize_user(user),
+    }
+
+
+@app.post("/api/auth/login")
+def login_with_password(payload: PasswordLoginPayload, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="No account found for this email. Please Register first.")
+
+    if not user.password_hash:
+        raise HTTPException(
+            status_code=400,
+            detail="No password is set for this account yet. Click 'Forgot password?' to set one via Email OTP.",
+        )
+
+    if not verify_password(payload.password or "", user.password_hash):
+        raise HTTPException(
+            status_code=401,
+            detail="Incorrect password. Please try again or use 'Forgot password?' to reset via Email OTP.",
+        )
+
+    user.last_login_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(user)
+    return {
+        "accessToken": create_access_token(user),
+        "tokenType": "bearer",
+        "user": serialize_user(user),
+    }
+
+
+@app.post("/api/auth/forgot-password/request-otp")
+async def forgot_password_request_otp(payload: ForgotPasswordOtpRequest, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+
+    existing = db.query(User).filter(User.email == email).first()
+    if not existing:
+        raise HTTPException(status_code=404, detail="No account found for this email. Please Register first.")
+
+    # Server-side 30-second rate limit per email to prevent OTP spam
+    recent = (
+        db.query(OtpToken)
+        .filter(OtpToken.email == email, OtpToken.auth_mode == "reset", OtpToken.used == False)
+        .order_by(OtpToken.id.desc())
+        .first()
+    )
+    if recent and recent.created_at:
+        created = recent.created_at
+        if created.tzinfo is None:
+            created = created.replace(tzinfo=timezone.utc)
+        elapsed = (datetime.now(timezone.utc) - created).total_seconds()
+        if elapsed < 30:
+            wait = max(1, int(30 - elapsed))
+            raise HTTPException(status_code=429, detail=f"Please wait {wait}s before requesting another reset OTP.")
+
+    return await _issue_otp(db, email=email, full_name=existing.full_name, role=existing.role, auth_mode="reset")
+
+
+@app.post("/api/auth/forgot-password/reset")
+def forgot_password_reset(payload: ForgotPasswordResetPayload, db: Session = Depends(get_db)):
+    email = payload.email.strip().lower()
+    otp = (payload.otp or "").strip()
+    new_password = payload.new_password or ""
+
+    if not EMAIL_RE.match(email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(otp) != 6 or not otp.isdigit():
+        raise HTTPException(status_code=400, detail="Enter the 6-digit numeric OTP sent to your email.")
+    if len(new_password) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters long.")
+    if len(new_password) > 128:
+        raise HTTPException(status_code=400, detail="New password must be 128 characters or fewer.")
+
+    token_row = (
+        db.query(OtpToken)
+        .filter(OtpToken.email == email, OtpToken.used == False, OtpToken.auth_mode == "reset")
+        .order_by(OtpToken.id.desc())
+        .first()
+    )
+    if not token_row:
+        raise HTTPException(status_code=400, detail="No active password-reset OTP found. Request a new code.")
+
+    now = datetime.now(timezone.utc)
+    exp = token_row.expires_at
+    if exp.tzinfo is None:
+        exp = exp.replace(tzinfo=timezone.utc)
+    if now > exp:
+        token_row.used = True
+        db.commit()
+        raise HTTPException(status_code=400, detail="Reset OTP has expired. Please request a fresh code.")
+
+    if token_row.attempts >= 5:
+        token_row.used = True
+        db.commit()
+        raise HTTPException(status_code=429, detail="Too many incorrect attempts. Request a new reset OTP.")
+
+    if token_row.otp_hash != hash_otp(email, otp):
+        token_row.attempts += 1
+        db.commit()
+        raise HTTPException(status_code=401, detail="Invalid 6-digit OTP. Please check your email and retry.")
+
+    user = db.query(User).filter(User.email == email).first()
+    if not user:
+        token_row.used = True
+        db.commit()
+        raise HTTPException(status_code=404, detail="Account not found. Please Register first.")
+
+    token_row.used = True
+    user.password_hash = hash_password(new_password)
+    user.is_verified = True
+    user.last_login_at = now
+    db.commit()
+    db.refresh(user)
+    return {
+        "accessToken": create_access_token(user),
+        "tokenType": "bearer",
+        "user": serialize_user(user),
+        "message": "Password updated successfully.",
+    }
+
+
+# ==================== BREVO EMAIL OTP ENGINE ====================
 async def _issue_otp(db: Session, email: str, full_name: str, role: str, auth_mode: str) -> dict:
     otp = generate_otp()
     expires_at = datetime.now(timezone.utc) + timedelta(minutes=10)
@@ -405,11 +628,12 @@ async def _issue_otp(db: Session, email: str, full_name: str, role: str, auth_mo
     db.commit()
 
     html = build_otp_email_html(otp=otp, role=role, recipient_name=full_name, mode=auth_mode)
-    subject = (
-        f"DPR Sentinel v5.5 — Complete Registration ({otp})"
-        if auth_mode == "register"
-        else f"DPR Sentinel v5.5 — Your Login Code ({otp})"
-    )
+    if auth_mode == "reset":
+        subject = f"DPR Sentinel v5.5 — Password Reset OTP ({otp})"
+    elif auth_mode == "register":
+        subject = f"DPR Sentinel v5.5 — Complete Registration ({otp})"
+    else:
+        subject = f"DPR Sentinel v5.5 — Your Login Code ({otp})"
     delivery = await send_brevo_email(to_email=email, to_name=full_name, subject=subject, html_content=html)
     if delivery.get("sent"):
         return {
@@ -591,6 +815,8 @@ def update_user_role(
     target = db.query(User).filter(User.id == user_id).first()
     if not target:
         raise HTTPException(status_code=404, detail="User not found.")
+    if target.id == admin.id and new_role != "ADMIN":
+        raise HTTPException(status_code=400, detail="HQ Admins cannot demote their own account.")
     old_role = target.role
     target.role = new_role
     first_proj = db.query(Project).order_by(Project.id.asc()).first()
@@ -614,7 +840,7 @@ def update_user_role(
 def list_projects(user: Optional[User] = Depends(get_optional_user), db: Session = Depends(get_db)):
     q = db.query(Project).order_by(Project.id.desc())
     projects = q.all()
-    visible = [p for p in projects if (not p.is_private or p.is_sample or user is not None)]
+    visible = [p for p in projects if _can_read_project(p, user)]
     return [
         {
             "id": p.id,
@@ -661,6 +887,7 @@ def create_project(
         revision=payload.revision,
         is_sample=False,
         is_private=bool(payload.is_private),
+        created_by_user_id=user.id,
         gate1_status="PENDING",
     )
     db.add(proj)
@@ -906,20 +1133,32 @@ async def upload_document(
     if len(raw_bytes) > 35 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Upload exceeds 35 MB PoC limit.")
 
-    # Unpack .zip bundles automatically into individual supported files
+    # Unpack .zip bundles with strict ZIP-bomb member & uncompressed-size guards
     items: List[Tuple[str, str, bytes]] = []
     if ext == ".zip":
         try:
             with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
-                for member in sorted(zf.namelist()):
-                    if member.endswith("/") or "__MACOSX" in member:
+                total_uncompressed = 0
+                for info in sorted(zf.infolist(), key=lambda x: x.filename):
+                    member = info.filename
+                    if info.is_dir() or member.endswith("/") or "__MACOSX" in member:
                         continue
                     bname = os.path.basename(member)
                     mext = os.path.splitext(bname.lower())[1]
-                    if mext in (".pdf", ".xlsx", ".csv", ".kmz", ".kml"):
-                        mbytes = zf.read(member)
-                        if mbytes:
-                            items.append((bname, _infer_doc_type(bname, doc_type), mbytes))
+                    if mext not in (".pdf", ".xlsx", ".csv", ".kmz", ".kml"):
+                        continue
+                    if len(items) >= MAX_ZIP_MEMBERS:
+                        raise HTTPException(status_code=400, detail=f"ZIP archive exceeds maximum {MAX_ZIP_MEMBERS} supported files.")
+                    if info.file_size > MAX_MEMBER_UNCOMPRESSED_BYTES:
+                        raise HTTPException(status_code=413, detail=f"ZIP member '{bname}' exceeds 35 MB uncompressed limit.")
+                    total_uncompressed += info.file_size
+                    if total_uncompressed > MAX_TOTAL_UNCOMPRESSED_BYTES:
+                        raise HTTPException(status_code=413, detail="ZIP archive exceeds 80 MB total uncompressed safety limit.")
+                    mbytes = zf.read(info)
+                    if mbytes:
+                        items.append((bname, _infer_doc_type(bname, doc_type), mbytes))
+        except HTTPException:
+            raise
         except Exception as exc:
             raise HTTPException(status_code=400, detail=f"Invalid ZIP archive: {exc}")
         if not items:
@@ -1164,12 +1403,14 @@ def export_csv(
         ld = f.left_doc_json or {}
         rd = f.right_doc_json or {}
         writer.writerow([
-            f.code, f.severity or "MAJOR", f.classification, "YES" if f.ai_tainted else "NO",
-            f.entity_label, fmt_chainage(f.chainage_m) if f.chainage_m is not None else "Corridor-Wide",
-            f.category, f.code_clause or "", f.summary, f.suggested_action or "",
-            f"{ld.get('title', '')} ({ld.get('meta', '')})",
-            f"{rd.get('title', '')} ({rd.get('meta', '')})",
-            f.decision, f.override_value or "", f.fingerprint or "", f.evidence_hash or "",
+            _safe_cell(v) for v in (
+                f.code, f.severity or "MAJOR", f.classification, "YES" if f.ai_tainted else "NO",
+                f.entity_label, fmt_chainage(f.chainage_m) if f.chainage_m is not None else "Corridor-Wide",
+                f.category, f.code_clause or "", f.summary, f.suggested_action or "",
+                f"{ld.get('title', '')} ({ld.get('meta', '')})",
+                f"{rd.get('title', '')} ({rd.get('meta', '')})",
+                f.decision, f.override_value or "", f.fingerprint or "", f.evidence_hash or "",
+            )
         ])
 
     return StreamingResponse(
@@ -1204,23 +1445,25 @@ def export_xlsx(
         ld = f.get("leftDoc") or {}
         rd = f.get("rightDoc") or {}
         ws_f.append([
-            f["id"], f["severity"], f["classification"], "YES" if f["aiTainted"] else "NO",
-            f["groupedCount"], f["entityLabel"], f["chainageLabel"] or "Corridor-Wide",
-            f["category"], f["codeClause"], f["summary"], f["suggestedAction"],
-            f"{ld.get('title','')} ({ld.get('meta','')})",
-            f"{rd.get('title','')} ({rd.get('meta','')})",
-            f["decision"], f["overrideValue"] or "", f["fingerprint"], f["evidenceHash"],
+            _safe_cell(v) for v in (
+                f["id"], f["severity"], f["classification"], "YES" if f["aiTainted"] else "NO",
+                f["groupedCount"], f["entityLabel"], f["chainageLabel"] or "Corridor-Wide",
+                f["category"], f["codeClause"], f["summary"], f["suggestedAction"],
+                f"{ld.get('title','')} ({ld.get('meta','')})",
+                f"{rd.get('title','')} ({rd.get('meta','')})",
+                f["decision"], f["overrideValue"] or "", f["fingerprint"], f["evidenceHash"],
+            )
         ])
 
     ws_b = wb.create_sheet("BOQ Audit")
     ws_b.append(["Item No", "Description", "Category", "Unit", "Qty", "Rate (INR)", "Stated (INR)", "Computed (INR)", "SoR Band", "MAD Z", "Status", "Note"])
     for b in data["boqItems"]:
-        ws_b.append([b["item"], b["desc"], b["workCategory"], b["unit"], b["qty"], b["rate"], b["stated"], b["computed"], b["sorBandStatus"], b["madZScore"] or "", b["status"], b["note"]])
+        ws_b.append([_safe_cell(v) for v in (b["item"], b["desc"], b["workCategory"], b["unit"], b["qty"], b["rate"], b["stated"], b["computed"], b["sorBandStatus"], b["madZScore"] or "", b["status"], b["note"])])
 
     ws_a = wb.create_sheet("Hash-Chained Audit Trail")
     ws_a.append(["Timestamp", "Actor", "Role", "Reference", "Action", "Justification", "Prev Hash", "Event Hash"])
     for a in data["auditLog"]:
-        ws_a.append([a["time"], a["user"], a["role"], a["findingId"], a["action"], a["note"], a["prevHash"], a["eventHash"]])
+        ws_a.append([_safe_cell(v) for v in (a["time"], a["user"], a["role"], a["findingId"], a["action"], a["note"], a["prevHash"], a["eventHash"])])
 
     out = io.BytesIO()
     wb.save(out)

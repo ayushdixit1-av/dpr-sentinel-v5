@@ -27,6 +27,7 @@ class Project(Base):
     revision = Column(String(32), default="Rev R1")
     is_sample = Column(Boolean, default=False)
     is_private = Column(Boolean, default=False)
+    created_by_user_id = Column(Integer, nullable=True)
     gate1_status = Column(String(32), default="PENDING")  # PASS | BLOCKED | PENDING
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
@@ -250,6 +251,7 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String(255), unique=True, index=True, nullable=False)
     full_name = Column(String(128), nullable=False)
+    password_hash = Column(String(255), nullable=True)
     role = Column(String(32), default="VIEWER", nullable=False)  # ADMIN | LEAD_ENGINEER | REVIEWER | CONSULTANT | VIEWER
     is_verified = Column(Boolean, default=True)
     last_login_at = Column(DateTime(timezone=True), default=utcnow)
@@ -261,7 +263,7 @@ class OtpToken(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String(255), index=True, nullable=False)
-    auth_mode = Column(String(16), default="login")  # register | login (NO recovery)
+    auth_mode = Column(String(16), default="reset")  # reset | register | login
     requested_name = Column(String(128), nullable=True)
     requested_role = Column(String(32), default="REVIEWER", nullable=False)
     otp_hash = Column(String(64), nullable=False)

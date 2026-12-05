@@ -430,19 +430,21 @@
         </div>
       </div>
 
-      <div class="w-full max-w-[400px] mx-auto my-auto py-8 space-y-6">
+      <div class="w-full max-w-[400px] mx-auto my-auto py-8 space-y-5">
         <div class="space-y-1.5">
           <h2 id="authModalTitle" class="text-2xl font-semibold tracking-[-0.025em] text-[var(--fg)]">Welcome back</h2>
-          <p id="authModalSub" class="text-[13px] text-[var(--fg-muted)] leading-relaxed">Enter your registered email to receive a 6-digit login code.</p>
+          <p id="authModalSub" class="text-[13px] text-[var(--fg-muted)] leading-relaxed">Sign in with your email and password to open the appraisal workbench.</p>
         </div>
 
-        <div class="grid grid-cols-2 p-1 rounded-xl bg-[var(--surface-subtle)] border hairline gap-1">
+        <!-- Mode Switcher (Hidden while inside Forgot Password flow) -->
+        <div id="authModeTabs" class="grid grid-cols-2 p-1 rounded-xl bg-[var(--surface-subtle)] border hairline gap-1">
           <button type="button" id="authModeLoginBtn" class="py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">Log In</button>
           <button type="button" id="authModeRegisterBtn" class="py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">Register</button>
         </div>
 
         <div id="authInlineError" class="hidden p-3 rounded-xl pill-err text-xs leading-relaxed flex flex-col gap-2"></div>
 
+        <!-- Step 1: Log In (Email+Password), Register (Name+Email+Password+Role), OR Forgot Password Step 1 (Email for OTP) -->
         <div id="authStep1" class="space-y-4">
           <div class="space-y-3.5">
             <div id="registerNameWrap" class="hidden space-y-1.5">
@@ -453,6 +455,25 @@
             <div class="space-y-1.5">
               <label for="authEmailInput" class="block text-xs font-medium text-[var(--fg-secondary)]">Email Address</label>
               <input id="authEmailInput" type="email" autocomplete="email" placeholder="officer@nhai.org or you@gmail.com" class="input-clean w-full text-sm px-3.5 py-2.5" />
+            </div>
+
+            <!-- Password Input (Shown on Log In & Register; hidden on Forgot Password Step 1) -->
+            <div id="authPasswordWrap" class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="authPasswordInput" class="text-xs font-medium text-[var(--fg-secondary)]">Password</label>
+                <button type="button" id="openForgotBtn" class="text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer">Forgot password?</button>
+              </div>
+              <div class="relative">
+                <input id="authPasswordInput" type="password" autocomplete="current-password" placeholder="Enter your password" class="input-clean w-full text-sm px-3.5 py-2.5 pr-14" />
+                <button type="button" id="togglePassVisBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] px-1.5 py-1 cursor-pointer">Show</button>
+              </div>
+              <div id="registerPassHint" class="hidden text-[11px] text-[var(--fg-muted)]">Minimum 8 characters · hashed with PBKDF2-SHA256</div>
+            </div>
+
+            <!-- Confirm Password (Register only) -->
+            <div id="registerConfirmWrap" class="hidden space-y-1.5">
+              <label for="authConfirmPasswordInput" class="block text-xs font-medium text-[var(--fg-secondary)]">Confirm Password</label>
+              <input id="authConfirmPasswordInput" type="password" autocomplete="new-password" placeholder="Re-enter your password" class="input-clean w-full text-sm px-3.5 py-2.5" />
             </div>
 
             <div id="registerRoleWrap" class="hidden space-y-2">
@@ -488,29 +509,36 @@
             </div>
           </div>
 
-          <button id="requestOtpBtn" class="btn-primary w-full py-3 text-[13px] font-medium flex items-center justify-center gap-2">
-            <span id="requestOtpLabel">Continue with Email OTP</span>
+          <button id="authPrimaryBtn" class="btn-primary w-full py-3 text-[13px] font-medium flex items-center justify-center gap-2">
+            <span id="authPrimaryLabel">Log In</span>
             <span>→</span>
           </button>
 
-          <div class="relative flex items-center py-1">
-            <div class="flex-grow border-t hairline"></div>
-            <span class="mx-3 text-[11px] font-mono text-[var(--fg-muted)]">or</span>
-            <div class="flex-grow border-t hairline"></div>
+          <div id="forgotBackRow" class="hidden text-center pt-1">
+            <button type="button" id="backToLoginFromForgotBtn" class="text-xs font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer">← Back to Password Log In</button>
           </div>
 
-          <button id="continueGuestBtn" class="btn-ghost w-full py-2.5 text-xs flex items-center justify-center gap-1.5">
-            <span>Explore Public NH-44 Sandbox (Read-Only)</span>
-            <span>→</span>
-          </button>
+          <div id="guestEntrySection" class="space-y-3">
+            <div class="relative flex items-center py-0.5">
+              <div class="flex-grow border-t hairline"></div>
+              <span class="mx-3 text-[11px] font-mono text-[var(--fg-muted)]">or</span>
+              <div class="flex-grow border-t hairline"></div>
+            </div>
+
+            <button id="continueGuestBtn" class="btn-ghost w-full py-2.5 text-xs flex items-center justify-center gap-1.5">
+              <span>Explore Public NH-44 Sandbox (Read-Only)</span>
+              <span>→</span>
+            </button>
+          </div>
         </div>
 
-        <div id="authStep2" class="hidden space-y-5 panel-enter">
+        <!-- Step 2: ONLY Used When User Forgot Password (6-Digit Brevo Email OTP + New Password) -->
+        <div id="authStep2" class="hidden space-y-4 panel-enter">
           <div id="otpDeliveryBanner" class="p-3.5 rounded-xl pill-info text-xs leading-relaxed"></div>
           <div id="sandboxOtpBox" class="hidden p-3 rounded-xl pill-warn text-xs font-mono text-center"></div>
 
           <div class="space-y-2">
-            <label class="block text-xs font-medium text-[var(--fg-secondary)] text-center">Enter 6-Digit Verification Code</label>
+            <label class="block text-xs font-medium text-[var(--fg-secondary)] text-center">Enter 6-Digit Reset OTP from Email</label>
             <div id="otpDigitsGrid" class="flex items-center justify-center gap-2">
               <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-idx="0" autocomplete="one-time-code" />
               <input type="text" maxlength="1" inputmode="numeric" class="otp-digit" data-idx="1" />
@@ -521,17 +549,25 @@
             </div>
           </div>
 
-          <button id="verifyOtpBtn" class="btn-primary w-full py-3 text-[13px] font-medium">Verify &amp; Enter Workbench</button>
+          <div class="space-y-1.5">
+            <label for="resetNewPasswordInput" class="block text-xs font-medium text-[var(--fg-secondary)]">New Password</label>
+            <div class="relative">
+              <input id="resetNewPasswordInput" type="password" autocomplete="new-password" placeholder="At least 8 characters" class="input-clean w-full text-sm px-3.5 py-2.5 pr-14" />
+              <button type="button" id="toggleResetPassVisBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] px-1.5 py-1 cursor-pointer">Show</button>
+            </div>
+          </div>
+
+          <button id="verifyResetOtpBtn" class="btn-primary w-full py-3 text-[13px] font-medium">Reset Password &amp; Log In</button>
 
           <div class="flex items-center justify-between text-xs pt-1">
             <button id="backToStep1Btn" class="text-[var(--fg-muted)] hover:text-[var(--fg)] font-medium cursor-pointer">← Change Email</button>
-            <button id="resendOtpBtn" class="text-[var(--accent)] hover:underline font-medium cursor-pointer">Resend 6-Digit Code</button>
+            <button id="resendOtpBtn" class="text-[var(--accent)] hover:underline font-medium cursor-pointer">Resend 6-Digit OTP</button>
           </div>
         </div>
       </div>
 
       <div class="text-center text-[11px] text-[var(--fg-muted)]">
-        Verified via <span class="font-medium text-[var(--fg-secondary)]">Email OTP</span> &amp; <span class="font-medium text-[var(--fg-secondary)]">JWT Session</span> · For NHAI Officer Review
+        Protected by <span class="font-medium text-[var(--fg-secondary)]">PBKDF2 Password Auth</span> · <span class="font-medium text-[var(--fg-secondary)]">Brevo Email OTP</span> for password resets
       </div>
     </div>
   </div>
@@ -813,8 +849,8 @@
             </div>
             <div id="overviewCorridorStrip" class="w-full overflow-x-auto"></div>
             <div id="corridorHoverReadout" class="px-3.5 py-2 rounded-lg bg-[var(--bg)] border hairline flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
-              <span>Hover or tap any corridor pin above to preview the finding and jump straight to its source evidence.</span>
-              <span id="corridorPinStats" class="font-mono text-[11px]"></span>
+              <div id="corridorHoverText" class="flex flex-wrap items-center gap-2 min-w-0 flex-1">Hover or tap any corridor pin above to preview the finding and jump straight to its source evidence.</div>
+              <span id="corridorPinStats" class="font-mono text-[11px] shrink-0"></span>
             </div>
           </div>
 
@@ -1630,11 +1666,16 @@
         return;
       }
       box.classList.remove("hidden");
-      const switchHtml = switchTargetMode
-        ? `<button type="button" id="authSmartSwitchBtn" class="self-start underline font-semibold text-xs cursor-pointer">${switchTargetMode === "register" ? "Switch to Register →" : "Switch to Log In →"}</button>`
+      const switchLabels = {
+        register: "Switch to Register →",
+        login: "Switch to Log In →",
+        forgot: "Reset password with Email OTP →"
+      };
+      const switchHtml = switchTargetMode && switchLabels[switchTargetMode]
+        ? `<button type="button" id="authSmartSwitchBtn" class="self-start underline font-semibold text-xs cursor-pointer">${switchLabels[switchTargetMode]}</button>`
         : "";
       box.innerHTML = `<div>${esc(msg)}</div>${switchHtml}`;
-      if (switchTargetMode) {
+      if (switchTargetMode && switchLabels[switchTargetMode]) {
         document.getElementById("authSmartSwitchBtn").addEventListener("click", () => {
           setAuthMode(switchTargetMode);
           showAuthInlineError(null);
@@ -1689,8 +1730,13 @@
     }
 
     function setAuthMode(mode) {
-      AUTH_MODE = (mode === "register") ? "register" : "login";
+      AUTH_MODE = (mode === "register" || mode === "forgot") ? mode : "login";
       const isReg = AUTH_MODE === "register";
+      const isForgot = AUTH_MODE === "forgot";
+
+      const tabsEl = document.getElementById("authModeTabs");
+      if (tabsEl) tabsEl.classList.toggle("hidden", isForgot);
+
       const loginTab = document.getElementById("authModeLoginBtn");
       const regTab = document.getElementById("authModeRegisterBtn");
       loginTab.style.background = isReg ? "transparent" : "var(--surface)";
@@ -1701,13 +1747,34 @@
       regTab.style.boxShadow = isReg ? "0 1px 2px rgba(0,0,0,0.08)" : "none";
 
       document.getElementById("registerNameWrap").classList.toggle("hidden", !isReg);
+      document.getElementById("authPasswordWrap").classList.toggle("hidden", isForgot);
+      document.getElementById("openForgotBtn").classList.toggle("hidden", isReg || isForgot);
+      document.getElementById("registerPassHint").classList.toggle("hidden", !isReg);
+      document.getElementById("registerConfirmWrap").classList.toggle("hidden", !isReg);
       document.getElementById("registerRoleWrap").classList.toggle("hidden", !isReg);
-      document.getElementById("authModalTitle").textContent = isReg ? "Create your account" : "Welcome back";
-      document.getElementById("authModalSub").textContent = isReg
-        ? "Select your NHAI or Consultant role and verify via 6-digit Email OTP."
-        : "Enter your registered email to receive a 6-digit login code.";
-      document.getElementById("requestOtpLabel").textContent = isReg ? "Register with Email OTP" : "Continue with Email OTP";
-      document.getElementById("verifyOtpBtn").textContent = isReg ? "Verify & Create Account" : "Verify & Enter Workbench";
+      document.getElementById("forgotBackRow").classList.toggle("hidden", !isForgot);
+      document.getElementById("guestEntrySection").classList.toggle("hidden", isForgot);
+
+      const passInput = document.getElementById("authPasswordInput");
+      if (passInput) {
+        passInput.autocomplete = isReg ? "new-password" : "current-password";
+        passInput.placeholder = isReg ? "Create a password (min 8 characters)" : "Enter your password";
+      }
+
+      if (isForgot) {
+        document.getElementById("authModalTitle").textContent = "Reset your password";
+        document.getElementById("authModalSub").textContent = "Forgot your password? Enter your registered email to receive a 6-digit reset OTP.";
+        document.getElementById("authPrimaryLabel").textContent = "Send Reset OTP via Email";
+      } else if (isReg) {
+        document.getElementById("authModalTitle").textContent = "Create your account";
+        document.getElementById("authModalSub").textContent = "Set your password and workspace role for instant access.";
+        document.getElementById("authPrimaryLabel").textContent = "Create Account";
+      } else {
+        document.getElementById("authModalTitle").textContent = "Welcome back";
+        document.getElementById("authModalSub").textContent = "Sign in with your email and password to open the appraisal workbench.";
+        document.getElementById("authPrimaryLabel").textContent = "Log In";
+      }
+
       document.getElementById("authStep1").classList.remove("hidden");
       document.getElementById("authStep2").classList.add("hidden");
       showAuthInlineError(null);
@@ -1717,7 +1784,7 @@
       showEntryScreen(mode, HAS_ENTERED_APP);
     };
 
-    // Full confidentiality purge on Log Out (Fixes Bug #3: never leaves private projects in memory!)
+    // Full confidentiality purge on Log Out (Fixes Bug #3 + Tab/Modal/Staged Reset)
     async function reloadPublicProjectsOnly() {
       projectList = [...DEMO_PROJECTS];
       currentProject = DEMO_PROJECTS[0];
@@ -1740,12 +1807,24 @@
       CURRENT_USER = null;
       HAS_ENTERED_APP = false;
       activeTab = "overview";
+      closeAllModals();
+      if (typeof STAGED_FILES !== "undefined") {
+        STAGED_FILES = [];
+        if (typeof renderStagedFiles === "function") renderStagedFiles();
+      }
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      const ov = document.getElementById("tab-overview");
+      if (ov) ov.classList.remove("hidden");
+      document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === "overview"));
+      document.getElementById("pageTitle").textContent = TAB_META.overview[0];
+      document.getElementById("pageSubtitle").textContent = TAB_META.overview[1];
       clearPdfCache();
       try { localStorage.removeItem("dpr_sentinel_jwt"); } catch (_) {}
-      // Immediately strip any private project from memory before reloading public sandbox
       projectList = [...DEMO_PROJECTS];
       currentProject = DEMO_PROJECTS[0];
       activeFindingId = currentProject.findings[0]?.id || "";
+      document.getElementById("authPasswordInput").value = "";
+      document.getElementById("authConfirmPasswordInput").value = "";
       applyRbacUI();
       showEntryScreen("login", false);
       if (reasonMsg) showAuthInlineError(reasonMsg);
@@ -1753,7 +1832,21 @@
       reloadPublicProjectsOnly();
     };
 
-    // OTP 6-box UX
+    // Show/Hide password toggles
+    function wirePassToggle(btnId, inputId) {
+      const btn = document.getElementById(btnId);
+      const inp = document.getElementById(inputId);
+      if (!btn || !inp) return;
+      btn.addEventListener("click", () => {
+        const showing = inp.type === "text";
+        inp.type = showing ? "password" : "text";
+        btn.textContent = showing ? "Show" : "Hide";
+      });
+    }
+    wirePassToggle("togglePassVisBtn", "authPasswordInput");
+    wirePassToggle("toggleResetPassVisBtn", "resetNewPasswordInput");
+
+    // OTP 6-box UX (ONLY used inside Forgot Password Reset)
     const otpBoxes = Array.from(document.querySelectorAll("#otpDigitsGrid .otp-digit"));
     function clearOtpBoxes() {
       otpBoxes.forEach(b => { b.value = ""; });
@@ -1767,35 +1860,41 @@
         const cleaned = (e.target.value || "").replace(/\D/g, "");
         if (cleaned.length > 1) {
           cleaned.slice(0, 6).split("").forEach((ch, i) => { if (otpBoxes[i]) otpBoxes[i].value = ch; });
-          otpBoxes[Math.min(5, cleaned.length)].focus();
+          const nextEl = cleaned.length >= 6 ? document.getElementById("resetNewPasswordInput") : otpBoxes[Math.min(5, cleaned.length)];
+          if (nextEl) nextEl.focus();
           return;
         }
         e.target.value = cleaned;
         if (cleaned && idx < 5) otpBoxes[idx + 1].focus();
+        else if (cleaned && idx === 5) document.getElementById("resetNewPasswordInput").focus();
       });
       box.addEventListener("keydown", (e) => {
         if (e.key === "Backspace" && !box.value && idx > 0) {
           otpBoxes[idx - 1].focus();
           otpBoxes[idx - 1].value = "";
-        } else if (e.key === "Enter" && getOtpValue().length === 6) {
-          document.getElementById("verifyOtpBtn").click();
         }
       });
       box.addEventListener("paste", (e) => {
         e.preventDefault();
         const pasted = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 6);
         pasted.split("").forEach((ch, i) => { if (otpBoxes[i]) otpBoxes[i].value = ch; });
-        otpBoxes[Math.min(5, pasted.length)].focus();
+        const nextEl = pasted.length >= 6 ? document.getElementById("resetNewPasswordInput") : otpBoxes[Math.min(5, pasted.length)];
+        if (nextEl) nextEl.focus();
       });
     });
 
-    ["authEmailInput", "authNameInput"].forEach(id => {
+    ["authEmailInput", "authNameInput", "authPasswordInput", "authConfirmPasswordInput"].forEach(id => {
       document.getElementById(id).addEventListener("keydown", (e) => {
-        if (e.key === "Enter") sendOtpRequest();
+        if (e.key === "Enter") handlePrimaryAuthAction();
       });
+    });
+    document.getElementById("resetNewPasswordInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("verifyResetOtpBtn").click();
     });
     document.getElementById("authModeLoginBtn").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("authModeRegisterBtn").addEventListener("click", () => setAuthMode("register"));
+    document.getElementById("openForgotBtn").addEventListener("click", () => setAuthMode("forgot"));
+    document.getElementById("backToLoginFromForgotBtn").addEventListener("click", () => setAuthMode("login"));
     document.getElementById("entryBackToAppBtn").addEventListener("click", enterWorkbench);
     document.getElementById("continueGuestBtn").addEventListener("click", async () => {
       if (!CURRENT_USER && currentProject && currentProject.isPrivate) {
@@ -1813,17 +1912,34 @@
       });
     });
 
-    async function sendOtpRequest() {
+    async function completeAuthenticatedLogin(res, welcomePrefix) {
+      AUTH_TOKEN = res.accessToken;
+      CURRENT_USER = res.user;
+      try { localStorage.setItem("dpr_sentinel_jwt", AUTH_TOKEN); } catch (_) {}
+      document.getElementById("authPasswordInput").value = "";
+      document.getElementById("authConfirmPasswordInput").value = "";
+      document.getElementById("resetNewPasswordInput").value = "";
+      applyRbacUI();
+      projectList = await apiFetch("/api/projects");
+      if (!projectList.length) {
+        currentProject = await apiFetch("/api/projects/seed-sample", { method: "POST", timeoutMs: 30000 });
+        projectList = await apiFetch("/api/projects");
+      } else {
+        currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
+      }
+      activeFindingId = (currentProject.findings || [])[0]?.id || "";
+      clearPdfCache();
+      enterWorkbench();
+      showToast(`${welcomePrefix}, ${CURRENT_USER.fullName} (${formatRoleShort(CURRENT_USER.role)})`);
+    }
+
+    async function sendForgotOtpRequest() {
       showAuthInlineError(null);
       const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
-      if (!email || !email.includes("@")) return showAuthInlineError("Please enter a valid email address.");
+      if (!email || !email.includes("@")) return showAuthInlineError("Please enter your registered email address.");
 
-      const isReg = AUTH_MODE === "register";
-      const full_name = document.getElementById("authNameInput").value.trim();
-      if (isReg && full_name.length < 2) return showAuthInlineError("Please enter your full name to register.");
-
-      const btn = document.getElementById("requestOtpBtn");
-      const lbl = document.getElementById("requestOtpLabel");
+      const btn = document.getElementById("authPrimaryBtn");
+      const lbl = document.getElementById("authPrimaryLabel");
       btn.disabled = true;
 
       if (!IS_LIVE_API) {
@@ -1831,19 +1947,17 @@
         const ok = await ensureBackendAwake();
         if (!ok) {
           btn.disabled = false;
-          lbl.textContent = isReg ? "Register with Email OTP" : "Continue with Email OTP";
-          return showAuthInlineError("Live API server is temporarily unreachable. Please retry or explore the Public Sandbox.");
+          lbl.textContent = "Send Reset OTP via Email";
+          return showAuthInlineError("Live API server is temporarily unreachable. Please retry.");
         }
       }
 
-      lbl.textContent = "Sending 6-digit OTP…";
+      lbl.textContent = "Sending Reset OTP…";
       try {
-        const endpoint = isReg ? "/api/auth/register/request-otp" : "/api/auth/login/request-otp";
-        const body = isReg ? { email, full_name, role: SELECTED_REGISTER_ROLE } : { email };
-        const res = await apiFetch(endpoint, {
+        const res = await apiFetch("/api/auth/forgot-password/request-otp", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body)
+          body: JSON.stringify({ email })
         });
         PENDING_OTP_EMAIL = email;
         document.getElementById("authStep1").classList.add("hidden");
@@ -1852,25 +1966,83 @@
         const sb = document.getElementById("sandboxOtpBox");
         if (res.sandboxOtp) {
           sb.classList.remove("hidden");
-          sb.innerHTML = `Sandbox OTP: <strong class="tracking-widest">${esc(res.sandboxOtp)}</strong>`;
+          sb.innerHTML = `Sandbox Reset OTP: <strong class="tracking-widest">${esc(res.sandboxOtp)}</strong>`;
         } else {
           sb.classList.add("hidden");
         }
         clearOtpBoxes();
         startResendCooldown(30);
-        showToast(res.status === "sent" ? `6-digit OTP sent to ${email}` : "Verification code ready");
+        showToast(res.status === "sent" ? `6-digit reset OTP sent to ${email}` : "Reset OTP ready");
       } catch (err) {
-        const smartSwitch = (err.status === 404 && !isReg) ? "register" : ((err.status === 409 && isReg) ? "login" : null);
+        const smartSwitch = err.status === 404 ? "register" : null;
         showAuthInlineError(err.message, smartSwitch);
       } finally {
         btn.disabled = false;
-        lbl.textContent = isReg ? "Register with Email OTP" : "Continue with Email OTP";
+        lbl.textContent = "Send Reset OTP via Email";
       }
     }
 
-    document.getElementById("requestOtpBtn").addEventListener("click", sendOtpRequest);
+    async function handlePrimaryAuthAction() {
+      if (AUTH_MODE === "forgot") return sendForgotOtpRequest();
+
+      showAuthInlineError(null);
+      const email = document.getElementById("authEmailInput").value.trim().toLowerCase();
+      const password = document.getElementById("authPasswordInput").value;
+      if (!email || !email.includes("@")) return showAuthInlineError("Please enter a valid email address.");
+
+      const isReg = AUTH_MODE === "register";
+      const full_name = document.getElementById("authNameInput").value.trim();
+      const confirmPass = document.getElementById("authConfirmPasswordInput").value;
+
+      if (isReg) {
+        if (full_name.length < 2) return showAuthInlineError("Please enter your full name (at least 2 characters).");
+        if (password.length < 8) return showAuthInlineError("Password must be at least 8 characters long.");
+        if (password !== confirmPass) return showAuthInlineError("Passwords do not match. Please re-enter.");
+      } else {
+        if (!password) return showAuthInlineError("Please enter your password, or click 'Forgot password?' to reset via OTP.");
+      }
+
+      const btn = document.getElementById("authPrimaryBtn");
+      const lbl = document.getElementById("authPrimaryLabel");
+      btn.disabled = true;
+
+      if (!IS_LIVE_API) {
+        lbl.textContent = "Waking API server…";
+        const ok = await ensureBackendAwake();
+        if (!ok) {
+          btn.disabled = false;
+          lbl.textContent = isReg ? "Create Account" : "Log In";
+          return showAuthInlineError("Live API server is temporarily unreachable. Please retry or explore the Public Sandbox.");
+        }
+      }
+
+      lbl.textContent = isReg ? "Creating account…" : "Signing in…";
+      try {
+        const endpoint = isReg ? "/api/auth/register" : "/api/auth/login";
+        const body = isReg
+          ? { email, full_name, password, role: SELECTED_REGISTER_ROLE }
+          : { email, password };
+        const res = await apiFetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        await completeAuthenticatedLogin(res, isReg ? "Welcome" : "Welcome back");
+      } catch (err) {
+        let smartSwitch = null;
+        if (err.status === 404 && !isReg) smartSwitch = "register";
+        else if (err.status === 409 && isReg) smartSwitch = "login";
+        else if (!isReg && (err.status === 400 || err.status === 401)) smartSwitch = "forgot";
+        showAuthInlineError(err.message, smartSwitch);
+      } finally {
+        btn.disabled = false;
+        lbl.textContent = isReg ? "Create Account" : "Log In";
+      }
+    }
+
+    document.getElementById("authPrimaryBtn").addEventListener("click", handlePrimaryAuthAction);
     document.getElementById("resendOtpBtn").addEventListener("click", () => {
-      if (RESEND_COOLDOWN_SEC <= 0) sendOtpRequest();
+      if (RESEND_COOLDOWN_SEC <= 0) sendForgotOtpRequest();
     });
     document.getElementById("backToStep1Btn").addEventListener("click", () => {
       document.getElementById("authStep2").classList.add("hidden");
@@ -1878,41 +2050,28 @@
       showAuthInlineError(null);
     });
 
-    document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+    document.getElementById("verifyResetOtpBtn").addEventListener("click", async () => {
       showAuthInlineError(null);
       const otp = getOtpValue();
-      if (otp.length !== 6) return showAuthInlineError("Please enter all 6 digits of the verification code.");
-      const isReg = AUTH_MODE === "register";
-      const btn = document.getElementById("verifyOtpBtn");
+      const new_password = document.getElementById("resetNewPasswordInput").value;
+      if (otp.length !== 6) return showAuthInlineError("Please enter all 6 digits of the reset OTP from your email.");
+      if (new_password.length < 8) return showAuthInlineError("New password must be at least 8 characters long.");
+
+      const btn = document.getElementById("verifyResetOtpBtn");
       btn.disabled = true;
-      btn.textContent = "Verifying…";
+      btn.textContent = "Resetting password…";
       try {
-        const endpoint = isReg ? "/api/auth/register/verify-otp" : "/api/auth/login/verify-otp";
-        const res = await apiFetch(endpoint, {
+        const res = await apiFetch("/api/auth/forgot-password/reset", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: PENDING_OTP_EMAIL, otp, mode: AUTH_MODE })
+          body: JSON.stringify({ email: PENDING_OTP_EMAIL, otp, new_password })
         });
-        AUTH_TOKEN = res.accessToken;
-        CURRENT_USER = res.user;
-        try { localStorage.setItem("dpr_sentinel_jwt", AUTH_TOKEN); } catch (_) {}
-        applyRbacUI();
-        projectList = await apiFetch("/api/projects");
-        if (!projectList.length) {
-          currentProject = await apiFetch("/api/projects/seed-sample", { method: "POST", timeoutMs: 30000 });
-          projectList = await apiFetch("/api/projects");
-        } else {
-          currentProject = await apiFetch(`/api/projects/${projectList[0].id}`);
-        }
-        activeFindingId = (currentProject.findings || [])[0]?.id || "";
-        clearPdfCache();
-        enterWorkbench();
-        showToast(`${isReg ? "Welcome" : "Welcome back"}, ${CURRENT_USER.fullName} (${formatRoleShort(CURRENT_USER.role)})`);
+        await completeAuthenticatedLogin(res, "Password reset! Welcome back");
       } catch (err) {
         showAuthInlineError(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = isReg ? "Verify & Create Account" : "Verify & Enter Workbench";
+        btn.textContent = "Reset Password & Log In";
       }
     });
 
@@ -2045,19 +2204,20 @@
       const statsEl = document.getElementById("corridorPinStats");
       if (statsEl) statsEl.textContent = `${pinned.length} georeferenced · ${findings.length - pinned.length} corridor-wide`;
 
-      const readout = document.getElementById("corridorHoverReadout");
+      const hoverText = document.getElementById("corridorHoverText");
+      if (hoverText) {
+        hoverText.textContent = "Hover or tap any corridor pin above to preview the finding and jump straight to its source evidence.";
+      }
       el.querySelectorAll(".corridor-pin").forEach(pin => {
         const showPreview = () => {
           const f = findings.find(x => x.id === pin.getAttribute("data-pin-id"));
-          if (!f || !readout) return;
-          readout.innerHTML = `
-            <div class="flex flex-wrap items-center gap-2 min-w-0">
-              ${severityPill(f.severity)}
-              <span class="font-mono font-semibold text-[var(--fg)]">${esc(f.id)}</span>
-              <span class="font-mono text-[var(--accent)]">${esc(f.chainageLabel || "")}</span>
-              <span class="text-[var(--fg-secondary)] truncate">${esc(f.entityLabel)} — ${esc(f.summary)}</span>
-            </div>
-            <button data-open-finding="${esc(f.id)}" class="text-xs font-medium text-[var(--accent)] hover:underline shrink-0 cursor-pointer">Inspect proof →</button>
+          if (!f || !hoverText) return;
+          hoverText.innerHTML = `
+            ${severityPill(f.severity)}
+            <span class="font-mono font-semibold text-[var(--fg)]">${esc(f.id)}</span>
+            <span class="font-mono text-[var(--accent)]">${esc(f.chainageLabel || "")}</span>
+            <span class="text-[var(--fg-secondary)] truncate max-w-xl">${esc(f.entityLabel)} — ${esc(f.summary)}</span>
+            <button data-open-finding="${esc(f.id)}" class="text-xs font-medium text-[var(--accent)] hover:underline shrink-0 cursor-pointer ml-1">Inspect proof →</button>
           `;
         };
         pin.addEventListener("mouseenter", showPreview);
@@ -2336,8 +2496,9 @@
 
     function buildStructuredEvidenceHtml(doc, safeBboxClass) {
       const titleLower = (doc.title || "").toLowerCase();
-      const isExcel = titleLower.endsWith(".xlsx") || titleLower.endsWith(".xls") || titleLower.endsWith(".csv") || titleLower.includes("excel");
-      const isGis = titleLower.endsWith(".kmz") || titleLower.endsWith(".kml") || titleLower.includes("gis") || titleLower.includes("alignment");
+      const isPdfFile = titleLower.endsWith(".pdf");
+      const isExcel = !isPdfFile && (titleLower.endsWith(".xlsx") || titleLower.endsWith(".xls") || titleLower.endsWith(".csv") || titleLower.includes("excel"));
+      const isGis = !isPdfFile && (titleLower.endsWith(".kmz") || titleLower.endsWith(".kml") || titleLower.includes("gis"));
 
       if (isExcel) {
         return `<div class="doc-sheet overflow-hidden">
@@ -3089,6 +3250,9 @@
       setTimeout(() => document.getElementById("newProjName").focus(), 40);
     });
     ["closeNewProjModal", "cancelNewProjBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => document.getElementById("newProjectModal").classList.add("hidden")));
+    document.getElementById("newProjName").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("createProjSubmitBtn").click();
+    });
     document.getElementById("createProjSubmitBtn").addEventListener("click", async () => {
       const name = document.getElementById("newProjName").value.trim();
       if (!name) return showToast("Enter a project package name");

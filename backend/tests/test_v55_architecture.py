@@ -47,10 +47,10 @@ def _register_and_get_token(client: TestClient, email: str, name: str, role: str
 
 def test_register_and_login_only_no_role_escalation():
     with TestClient(app) as client:
-        # 1. Health reports only register & login auth flows
+        # 1. Health reports password register/login + forgot-password OTP flows
         h = client.get("/api/health").json()
         assert h["status"] == "ok"
-        assert h["authFlows"] == ["register", "login"]
+        assert h["authFlows"] == ["register_password", "login_password", "forgot_password_otp"]
 
         # 2. Login fails for unregistered email
         r_unreg = client.post("/api/auth/login/request-otp", json={"email": "nobody@nhai.org"})
@@ -206,3 +206,71 @@ def test_excel_boq_formula_override_and_tfidf_and_mad():
         data = res.json()
         # H8: Unconfigured MH:2025 SoR safely emits UNABLE_TO_VALIDATE
         assert any(f["classification"] == "UNABLE_TO_VALIDATE" and "MH:2025" in f["summary"] for f in data["findings"])
+
+
+def test_password_auth_forgot_otp_and_security_hardening():
+    with TestClient(app) as client:
+        # 1. Register directly with password (NO OTP needed!)
+        r_short = client.post(
+            "/api/auth/register",
+            json={"email": "pwd.officer@nhai.org", "full_name": "Pwd Officer", "password": "short", "role": "ADMIN"},
+        )
+        assert r_short.status_code == 400
+
+        r_reg = client.post(
+            "/api/auth/register",
+            json={"email": "pwd.officer@nhai.org", "full_name": "Pwd Officer", "password": "NhaiStrongPassword!1", "role": "ADMIN"},
+        )
+        assert r_reg.status_code == 200, r_reg.text
+        admin_tok = r_reg.json()["accessToken"]
+        admin_id = r_reg.json()["user"]["id"]
+
+        # 2. Login with wrong password -> 401; correct password -> 200 (NO OTP needed!)
+        r_bad = client.post("/api/auth/login", json={"email": "pwd.officer@nhai.org", "password": "WrongPassword123"})
+        assert r_bad.status_code == 401
+        r_ok = client.post("/api/auth/login", json={"email": "pwd.officer@nhai.org", "password": "NhaiStrongPassword!1"})
+        assert r_ok.status_code == 200, r_ok.text
+
+        # 3. Forgot password -> requests 6-digit OTP -> resets password & logs in!
+        r_otp = client.post("/api/auth/forgot-password/request-otp", json={"email": "pwd.officer@nhai.org"})
+        assert r_otp.status_code == 200, r_otp.text
+        otp_code = r_otp.json().get("sandboxOtp")
+        assert otp_code and len(otp_code) == 6
+
+        # Rate-limit check within 30s -> 429
+        r_spam = client.post("/api/auth/forgot-password/request-otp", json={"email": "pwd.officer@nhai.org"})
+        assert r_spam.status_code == 429
+
+        # Reset password with OTP
+        r_reset = client.post(
+            "/api/auth/forgot-password/reset",
+            json={"email": "pwd.officer@nhai.org", "otp": otp_code, "new_password": "BrandNewPassword!2"},
+        )
+        assert r_reset.status_code == 200, r_reset.text
+
+        # Old password no longer works; new password works immediately!
+        assert client.post("/api/auth/login", json={"email": "pwd.officer@nhai.org", "password": "NhaiStrongPassword!1"}).status_code == 401
+        assert client.post("/api/auth/login", json={"email": "pwd.officer@nhai.org", "password": "BrandNewPassword!2"}).status_code == 200
+
+        # 4. Server-side self-demotion guard for HQ Admin
+        r_self = client.patch(
+            f"/api/admin/users/{admin_id}/role",
+            headers={"Authorization": f"Bearer {admin_tok}"},
+            json={"role": "VIEWER"},
+        )
+        assert r_self.status_code == 400
+
+        # 5. Private project isolation: Consultant cannot read Admin's confidential project
+        priv_proj = client.post(
+            "/api/projects",
+            headers={"Authorization": f"Bearer {admin_tok}"},
+            json={"name": "Confidential NHAI Package", "is_private": True},
+        ).json()
+        r_cons = client.post(
+            "/api/auth/register",
+            json={"email": "external.consultant@firm.com", "full_name": "External Consultant", "password": "FirmPassword!9", "role": "CONSULTANT"},
+        )
+        assert r_cons.status_code == 200
+        cons_tok = r_cons.json()["accessToken"]
+        r_peek = client.get(f"/api/projects/{priv_proj['id']}", headers={"Authorization": f"Bearer {cons_tok}"})
+        assert r_peek.status_code == 403
