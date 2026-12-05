@@ -1038,6 +1038,21 @@
         <!-- ==================== TAB 4: BOQ & RATE AUDIT ==================== -->
         <section id="tab-boq" class="tab-panel panel-enter hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="boqSummaryCards"></div>
+          <div class="card p-3.5 flex flex-wrap items-center gap-2.5">
+            <div class="relative flex-1 min-w-[210px]">
+              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+              <input id="boqSearchInput" type="text" placeholder="Search BOQ item no, description, category, or SoR band…" class="input-clean w-full text-xs pl-9 pr-3 py-2" />
+            </div>
+            <select id="boqStatusFilter" class="input-clean text-xs px-3 py-2 cursor-pointer">
+              <option value="ALL">All BOQ Rows</option>
+              <option value="FLAGGED">Flagged Issues Only</option>
+              <option value="ERR_MATH">Math / Formula Errors</option>
+              <option value="ERR_DUP">Duplicates</option>
+              <option value="WARN_SOR">Out of SoR Band / Outlier</option>
+              <option value="OK">Compliant Only</option>
+            </select>
+            <span id="boqFilterCount" class="text-xs font-mono text-[var(--fg-muted)] px-1">0 items</span>
+          </div>
           <div class="card overflow-hidden">
             <div class="px-5 py-4 border-b hairline flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1190,11 +1205,11 @@
   </div>
 
   <!-- Backend Connection Modal -->
-  <div id="apiModal" role="dialog" aria-modal="true" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
     <div class="card max-w-md w-full p-5 space-y-4" style="box-shadow:var(--shadow-float);">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-semibold">API Server Connection</h3>
-        <button id="closeApiModal" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer">✕</button>
+        <h3 id="apiModalTitle" class="text-sm font-semibold">API Server Connection</h3>
+        <button id="closeApiModal" aria-label="Close API server modal" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer">✕</button>
       </div>
       <p class="text-xs text-[var(--fg-muted)] leading-relaxed">
         Production URL: <code class="font-mono">https://dpr-sentinel-v5-api.onrender.com</code> or local <code class="font-mono">http://localhost:8000</code>.
@@ -1211,11 +1226,11 @@
   </div>
 
   <!-- New Highway Project Modal -->
-  <div id="newProjectModal" role="dialog" aria-modal="true" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="newProjectModal" role="dialog" aria-modal="true" aria-labelledby="newProjModalTitle" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
     <div class="card max-w-md w-full p-5 space-y-4" style="box-shadow:var(--shadow-float);">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-semibold">Create Highway Project Package</h3>
-        <button id="closeNewProjModal" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer">✕</button>
+        <h3 id="newProjModalTitle" class="text-sm font-semibold">Create Highway Project Package</h3>
+        <button id="closeNewProjModal" aria-label="Close new project modal" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer">✕</button>
       </div>
       <div class="space-y-3">
         <div class="space-y-1">
@@ -1275,11 +1290,11 @@
   </div>
 
   <!-- Clean Printable PDF Brief Modal -->
-  <div id="pdfModal" role="dialog" aria-modal="true" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+  <div id="pdfModal" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
     <div class="card max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden" style="box-shadow:var(--shadow-float);">
       <div class="px-5 py-4 border-b hairline flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-semibold tracking-tight">DPR Sentinel v5.5 — Official NHAI Scrutiny Brief</h3>
+          <h3 id="pdfModalTitle" class="text-sm font-semibold tracking-tight">DPR Sentinel v5.5 — Official NHAI Scrutiny Brief</h3>
           <p class="text-xs text-[var(--fg-muted)]">Machine-Generated · For NHAI Officer Review · Pending Field &amp; Geotechnical Appraisal</p>
         </div>
         <div class="flex items-center gap-2 no-print">
@@ -1288,6 +1303,21 @@
         </div>
       </div>
       <div id="pdfModalBody" class="p-5 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Custom Delete Project Confirmation Modal (replaces native window.confirm) -->
+  <div id="confirmDeleteModal" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteTitle" class="modal-backdrop hidden fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4">
+    <div class="card max-w-md w-full p-5 space-y-4" style="box-shadow:var(--shadow-float);">
+      <div class="flex items-center justify-between">
+        <h3 id="confirmDeleteTitle" class="text-sm font-semibold text-[var(--err)]">Delete Confidential Project?</h3>
+        <button id="closeConfirmDeleteBtn" aria-label="Close delete confirmation" class="text-xs text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer">✕</button>
+      </div>
+      <p id="confirmDeleteText" class="text-xs text-[var(--fg-secondary)] leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="cancelDeleteProjBtn" class="btn-ghost px-3 py-1.5 text-xs">Cancel</button>
+        <button id="confirmDeleteProjBtn" class="btn-danger-ghost px-4 py-1.5 text-xs font-semibold">Permanently Delete</button>
+      </div>
     </div>
   </div>
 
@@ -2223,6 +2253,13 @@
         };
         pin.addEventListener("mouseenter", showPreview);
         pin.addEventListener("focus", showPreview);
+        pin.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            const fid = pin.getAttribute("data-open-finding");
+            if (fid) openEvidence(fid);
+          }
+        });
       });
     }
 
@@ -2239,10 +2276,10 @@
     const TAB_ORDER = ["overview", "findings", "evidence", "boq", "audit", "benchmarks"];
 
     function isAnyModalOpen() {
-      return ["apiModal", "newProjectModal", "pdfModal"].some(id => !document.getElementById(id).classList.contains("hidden"));
+      return ["apiModal", "newProjectModal", "pdfModal", "confirmDeleteModal"].some(id => !document.getElementById(id).classList.contains("hidden"));
     }
     function closeAllModals() {
-      ["apiModal", "newProjectModal", "pdfModal"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      ["apiModal", "newProjectModal", "pdfModal", "confirmDeleteModal"].forEach(id => document.getElementById(id).classList.add("hidden"));
     }
 
     document.querySelectorAll(".modal-backdrop").forEach(m => {
@@ -2579,8 +2616,11 @@
           const vp = page.getViewport({ scale: PDF_ZOOM });
           const wrap = document.createElement("div");
           wrap.className = "space-y-2.5";
+          const stageViewport = document.createElement("div");
+          stageViewport.className = "w-full overflow-auto rounded-lg border hairline bg-white shadow-sm";
           const stage = document.createElement("div");
-          stage.className = "relative w-full overflow-auto rounded-lg border hairline bg-white shadow-sm";
+          stage.className = "relative block";
+          stage.style.width = `${Math.max(80, Math.round((PDF_ZOOM / 1.2) * 100))}%`;
           const canvas = document.createElement("canvas");
           canvas.width = vp.width; canvas.height = vp.height; canvas.className = "w-full h-auto block";
           stage.appendChild(canvas);
@@ -2593,10 +2633,11 @@
             box.style.height = `${Math.min(100, Number(doc.bbox_pct.h) + 2.4)}%`;
             stage.appendChild(box);
           }
+          stageViewport.appendChild(stage);
           const caption = document.createElement("div");
           caption.className = "p-2.5 rounded-lg bg-[var(--surface)] border hairline text-[11px] font-mono text-[var(--fg-secondary)]";
           caption.innerHTML = `<span class="font-semibold text-[var(--fg)]">${esc(doc.tag || "EXCERPT")}:</span> ${esc(doc.highlight || "")}`;
-          wrap.appendChild(stage); wrap.appendChild(caption);
+          wrap.appendChild(stageViewport); wrap.appendChild(caption);
           if (seq !== CANVAS_RENDER_SEQ[containerId]) return;
           container.innerHTML = ""; container.appendChild(wrap);
           await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
@@ -2679,6 +2720,7 @@
         ? `<span class="pill pill-muted font-mono text-[10px]" title="Content-addressed SHA-256 Finding Fingerprint">FP: ${esc(f.fingerprint.slice(0, 8))} · Hash-Verified</span>`
         : "";
 
+      const canDecide = getPerms().can_decide_finding && IS_LIVE_API && f.dbId;
       document.getElementById("evActionBox").innerHTML = `
         <div class="space-y-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono text-[var(--accent)]">
@@ -2688,7 +2730,13 @@
           </div>
           <div class="text-xs font-medium text-[var(--fg)] leading-relaxed">${esc(f.suggestedAction || "Inspect source anchors and issue compliance observation to the DPR consultant.")}</div>
         </div>
-        <span class="pill pill-muted font-mono text-[10px] shrink-0">FOR NHAI OFFICER REVIEW</span>
+        ${canDecide
+          ? `<div class="flex items-center gap-2 shrink-0">
+               <button type="button" onclick="recordDecision('APPROVED')" class="decision-btn h-8 px-3 rounded-lg text-xs font-medium pill-ok border border-transparent hover:opacity-85 cursor-pointer">✓ Quick Approve</button>
+               <button type="button" onclick="recordDecision('REJECTED')" class="decision-btn h-8 px-3 rounded-lg text-xs font-medium pill-err border border-transparent hover:opacity-85 cursor-pointer">✕ Reject</button>
+             </div>`
+          : `<span class="pill pill-muted font-mono text-[10px] shrink-0">FOR NHAI OFFICER REVIEW</span>`
+        }
       `;
 
       document.getElementById("leftDocTitle").textContent = (f.leftDoc || {}).title || "Source A";
@@ -2746,10 +2794,24 @@
         <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Verified Deterministic Total</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--ok)">${esc(fmtINR(netVerified))}</div></div>
         <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Flagged Cost Overstatement</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--err)">${esc(fmtINR(statedTotal - netVerified))}</div></div>
       `;
+      const bSearch = (document.getElementById("boqSearchInput")?.value || "").trim().toLowerCase();
+      const bStatus = document.getElementById("boqStatusFilter")?.value || "ALL";
+      const filteredBoqs = boqs.filter(it => {
+        if (bStatus === "FLAGGED" && it.status === "OK") return false;
+        if (bStatus === "ERR_MATH" && !String(it.status || "").includes("MATH") && !it.isHardcodedOverride) return false;
+        if (bStatus === "ERR_DUP" && it.status !== "ERR_DUP") return false;
+        if (bStatus === "WARN_SOR" && !String(it.status || "").startsWith("WARN")) return false;
+        if (bStatus === "OK" && it.status !== "OK") return false;
+        if (bSearch && !(it.item + " " + it.desc + " " + (it.workCategory || "") + " " + (it.sorBandStatus || "") + " " + (it.note || "")).toLowerCase().includes(bSearch)) return false;
+        return true;
+      });
+      const bCountEl = document.getElementById("boqFilterCount");
+      if (bCountEl) bCountEl.textContent = `${filteredBoqs.length} of ${boqs.length} items`;
+
       const tbody = document.getElementById("boqTableBody");
-      tbody.innerHTML = !boqs.length
-        ? `<tr><td colspan="9" class="px-5 py-10 text-center text-[var(--fg-muted)]">No PDF or Excel BOQ uploaded in this package yet.</td></tr>`
-        : boqs.map(it => {
+      tbody.innerHTML = !filteredBoqs.length
+        ? `<tr><td colspan="9" class="px-5 py-10 text-center text-[var(--fg-muted)]">${boqs.length ? "No BOQ rows match the active filter." : "No PDF or Excel BOQ uploaded in this package yet."}</td></tr>`
+        : filteredBoqs.map(it => {
             const comp = Math.round((it.qty || 0) * (it.rate || 0));
             const pill = it.status === "OK" ? `<span class="pill pill-ok">${esc(it.note)}</span>` : String(it.status || "").startsWith("WARN") ? `<span class="pill pill-warn">${esc(it.note)}</span>` : `<span class="pill pill-err">${esc(it.note)}</span>`;
             const clickAttr = it.findingId ? `data-open-finding="${esc(it.findingId)}" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
@@ -2887,13 +2949,21 @@
       }
     });
 
-    document.getElementById("deleteProjectBtn").addEventListener("click", async () => {
+    document.getElementById("deleteProjectBtn").addEventListener("click", () => {
       if (!getPerms().can_delete_project || !IS_LIVE_API || currentProject.isSample) return;
-      if (!window.confirm(`Permanently delete "${currentProject.name}" and all its documents/findings?`)) return;
-      const btn = document.getElementById("deleteProjectBtn");
-      btn.disabled = true;
+      document.getElementById("confirmDeleteText").textContent = `Permanently delete "${currentProject.name}" and all its documents, findings, BOQ items, and audit history from PostgreSQL? This cannot be undone.`;
+      document.getElementById("confirmDeleteModal").classList.remove("hidden");
+    });
+    ["closeConfirmDeleteBtn", "cancelDeleteProjBtn"].forEach(id => {
+      document.getElementById(id).addEventListener("click", () => document.getElementById("confirmDeleteModal").classList.add("hidden"));
+    });
+    document.getElementById("confirmDeleteProjBtn").addEventListener("click", async () => {
+      if (!getPerms().can_delete_project || !IS_LIVE_API || currentProject.isSample) return;
+      const btn = document.getElementById("confirmDeleteProjBtn");
+      btn.disabled = true; btn.textContent = "Deleting…";
       try {
         await apiFetch(`/api/projects/${currentProject.id}`, { method: "DELETE" });
+        document.getElementById("confirmDeleteModal").classList.add("hidden");
         showToast(`Deleted "${currentProject.name}"`);
         clearPdfCache();
         projectList = await apiFetch("/api/projects");
@@ -2907,7 +2977,7 @@
         syncFindingCategoryOptions();
         renderAll();
       } catch (err) { showToast(err.message); }
-      finally { btn.disabled = false; }
+      finally { btn.disabled = false; btn.textContent = "Permanently Delete"; }
     });
 
     document.getElementById("loadSampleBtn").addEventListener("click", async () => {
@@ -2945,7 +3015,7 @@
           <span class="font-mono truncate text-[var(--fg-secondary)]">${esc(f.name)}</span>
           <div class="flex items-center gap-2 shrink-0">
             <span class="font-mono text-[10px] text-[var(--fg-muted)]">${(f.size / 1048576).toFixed(2)} MB</span>
-            <button type="button" data-remove-staged="${idx}" class="text-[var(--fg-muted)] hover:text-[var(--err)] cursor-pointer" title="Remove file">✕</button>
+            <button type="button" data-remove-staged="${idx}" aria-label="Remove ${esc(f.name)}" class="text-[var(--fg-muted)] hover:text-[var(--err)] cursor-pointer" title="Remove file">✕</button>
           </div>
         </div>
       `).join("");
@@ -3011,6 +3081,7 @@
       upBtn.textContent = `Uploading ${files.length} file${files.length === 1 ? "" : "s"}…`;
       jobBox.classList.remove("hidden");
 
+      let uploadedAny = false;
       try {
         for (let fi = 0; fi < files.length; fi++) {
           const file = files[fi];
@@ -3034,6 +3105,7 @@
               jobBar.style.width = `${st.progressPct}%`;
               if (st.status === "READY") {
                 done = true;
+                uploadedAny = true;
                 showToast(`Verified ${st.filename} in ${(st.durationMs / 1000).toFixed(1)}s`);
                 break;
               }
@@ -3044,16 +3116,18 @@
         }
         STAGED_FILES = [];
         renderStagedFiles();
-        if (currentProject.id === targetProjectId) {
-          currentProject = await apiFetch(`/api/projects/${targetProjectId}`);
-          activeFindingId = (currentProject.findings || [])[0]?.id || "";
-          clearPdfCache();
-          syncFindingCategoryOptions();
-          renderAll();
-        }
       } catch (err) {
         showToast(err.message);
       } finally {
+        if (uploadedAny && currentProject.id === targetProjectId) {
+          try {
+            currentProject = await apiFetch(`/api/projects/${targetProjectId}`);
+            activeFindingId = (currentProject.findings || [])[0]?.id || "";
+            clearPdfCache();
+            syncFindingCategoryOptions();
+            renderAll();
+          } catch (_) {}
+        }
         upBtn.disabled = false;
         upBtn.textContent = "Upload & Run Verification";
         setTimeout(() => jobBox.classList.add("hidden"), 2500);
@@ -3185,11 +3259,13 @@
       finally { btn.disabled = false; btn.textContent = "Send Email Brief"; }
     });
 
-    // Clean Single-Fire Filter Listeners (Fixes Bug #8)
+    // Clean Single-Fire Filter Listeners (Findings + BOQ)
     document.getElementById("findingSearch").addEventListener("input", renderFindings);
     ["filterSeverity", "filterCategory", "filterClass", "filterDecision"].forEach(id => {
       document.getElementById(id).addEventListener("change", renderFindings);
     });
+    document.getElementById("boqSearchInput").addEventListener("input", renderBoq);
+    document.getElementById("boqStatusFilter").addEventListener("change", renderBoq);
 
     document.getElementById("evidenceFindingSelect").addEventListener("change", (e) => { activeFindingId = e.target.value; renderEvidenceViewer(); });
     document.getElementById("prevFindingBtn").addEventListener("click", () => {
