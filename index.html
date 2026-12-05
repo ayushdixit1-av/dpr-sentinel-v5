@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script>
     tailwind.config = {
@@ -467,12 +469,26 @@
                 <input id="authPasswordInput" type="password" autocomplete="current-password" placeholder="Enter your password" class="input-clean w-full text-sm px-3.5 py-2.5 pr-14" />
                 <button type="button" id="togglePassVisBtn" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg)] px-1.5 py-1 cursor-pointer">Show</button>
               </div>
-              <div id="registerPassHint" class="hidden text-[11px] text-[var(--fg-muted)]">Minimum 8 characters · hashed with PBKDF2-SHA256</div>
+              <div id="registerPassHint" class="hidden space-y-1.5 pt-0.5">
+                <div class="grid grid-cols-4 gap-1" id="passStrengthBars">
+                  <div class="h-1 rounded-full bg-[var(--surface-subtle)]"></div>
+                  <div class="h-1 rounded-full bg-[var(--surface-subtle)]"></div>
+                  <div class="h-1 rounded-full bg-[var(--surface-subtle)]"></div>
+                  <div class="h-1 rounded-full bg-[var(--surface-subtle)]"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10.5px] text-[var(--fg-muted)]">
+                  <span>Minimum 8 characters · PBKDF2-SHA256</span>
+                  <span id="passStrengthLabel" class="font-mono"></span>
+                </div>
+              </div>
             </div>
 
             <!-- Confirm Password (Register only) -->
             <div id="registerConfirmWrap" class="hidden space-y-1.5">
-              <label for="authConfirmPasswordInput" class="block text-xs font-medium text-[var(--fg-secondary)]">Confirm Password</label>
+              <div class="flex items-center justify-between">
+                <label for="authConfirmPasswordInput" class="block text-xs font-medium text-[var(--fg-secondary)]">Confirm Password</label>
+                <span id="passMatchLabel" class="text-[10.5px] font-mono"></span>
+              </div>
               <input id="authConfirmPasswordInput" type="password" autocomplete="new-password" placeholder="Re-enter your password" class="input-clean w-full text-sm px-3.5 py-2.5" />
             </div>
 
@@ -678,12 +694,21 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- Authenticated User Pill + Dedicated One-Click Log Out Button -->
-          <div id="headerUserWrap" class="hidden items-center gap-2">
-            <div id="headerUserPill" class="hidden sm:inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-[var(--surface-subtle)] border hairline text-xs">
+          <!-- Authenticated User Pill (Clickable Role & Permissions Popover) + Dedicated Log Out -->
+          <div id="headerUserWrap" class="hidden items-center gap-2 relative">
+            <button type="button" id="headerUserPill" title="View your role & permissions" class="hidden sm:inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-[var(--surface-subtle)] border hairline text-xs hover:border-[var(--border-strong)] transition-colors cursor-pointer">
               <span id="headerUserAvatar" class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-semibold" style="background:var(--cta-bg);color:var(--cta-fg);">AD</span>
               <span id="headerUserName" class="font-medium max-w-[120px] truncate">Officer</span>
               <span id="headerUserRolePill" class="pill pill-info font-mono text-[9.5px] py-0">LEAD</span>
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-[var(--fg-muted)]"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div id="headerUserPopover" class="hidden absolute right-0 top-10 w-64 card p-3.5 space-y-2.5 z-50 text-xs" style="box-shadow:var(--shadow-float);">
+              <div class="pb-2 border-b hairline">
+                <div id="popUserName" class="font-semibold text-[var(--fg)] truncate">Officer</div>
+                <div id="popUserEmail" class="text-[11px] font-mono text-[var(--fg-muted)] truncate">officer@nhai.org</div>
+              </div>
+              <div id="popUserPerms" class="space-y-1 text-[11px]"></div>
+              <button type="button" onclick="signOut()" class="btn-danger-ghost w-full py-1.5 text-xs">Log Out</button>
             </div>
             <button id="headerLogoutBtn" onclick="signOut()" title="Log out of your session" class="btn-danger-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5">
               <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -833,19 +858,28 @@
             </div>
           </div>
 
-          <!-- Interactive Corridor Chainage Map (Single Authoritative Location, Clustered Pins + Live Hover Readout) -->
+          <!-- Interactive Corridor Chainage Map + Live Geographic Leaflet KMZ Map -->
           <div class="card p-4 sm:p-5 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">Corridor Chainage Map</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Every georeferenced finding plotted along design chainage — hover to preview, click to inspect proof</p>
+                <h2 class="text-[13.5px] font-semibold tracking-tight">Corridor Chainage &amp; GIS Alignment Map</h2>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Georeferenced findings along design chainage — hover or tap any pin to preview, click to inspect proof</p>
               </div>
-              <div class="flex items-center gap-3 text-[11px] font-mono text-[var(--fg-muted)]">
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span>Critical</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span>Major</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>Minor</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--fg-muted)"></span>Advisory</span>
+              <div class="flex items-center gap-3 flex-wrap">
+                <div id="gisMapModeToggle" class="hidden inline-flex items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border hairline text-[11px]">
+                  <button type="button" id="gisLayerStreetBtn" class="px-2 py-0.5 rounded-md font-medium bg-[var(--surface)] text-[var(--fg)] shadow-sm cursor-pointer">Street</button>
+                  <button type="button" id="gisLayerSatBtn" class="px-2 py-0.5 rounded-md font-medium text-[var(--fg-muted)] cursor-pointer">Satellite</button>
+                </div>
+                <div class="flex items-center gap-2.5 text-[11px] font-mono text-[var(--fg-muted)]">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span>Critical</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span>Major</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>Minor</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--fg-muted)"></span>Advisory</span>
+                </div>
               </div>
+            </div>
+            <div id="gisLeafletWrap" class="hidden rounded-xl overflow-hidden border hairline">
+              <div id="gisLeafletMap" style="height:260px;width:100%;z-index:1;"></div>
             </div>
             <div id="overviewCorridorStrip" class="w-full overflow-x-auto"></div>
             <div id="corridorHoverReadout" class="px-3.5 py-2 rounded-lg bg-[var(--bg)] border hairline flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
@@ -854,16 +888,26 @@
             </div>
           </div>
 
-          <!-- Cross-Document Reconciliation Matrix (Severity-Accurate Pills!) -->
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <!-- Severity Donut Ring + Cross-Document Verification Summary -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+            <div class="card p-5 space-y-3.5 flex flex-col justify-between">
               <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">Cross-Document Verification Summary</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Click any category to filter the Scrutiny Findings register</p>
+                <h2 class="text-[13.5px] font-semibold tracking-tight">Severity &amp; Proof Breakdown</h2>
+                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Click any severity row to filter Scrutiny Findings</p>
               </div>
-              <span class="text-[11px] font-mono text-[var(--fg-muted)]">Deterministic Rules · Zero-LLM Math</span>
+              <div id="overviewSeverityDonut" class="flex items-center gap-5 py-1"></div>
             </div>
-            <div id="reconPairsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+            <div class="xl:col-span-2 space-y-3">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 class="text-[13.5px] font-semibold tracking-tight">Cross-Document Verification Summary</h2>
+                  <p class="text-xs text-[var(--fg-muted)] mt-0.5">Click any category to filter the Scrutiny Findings register</p>
+                </div>
+                <span class="text-[11px] font-mono text-[var(--fg-muted)]">Deterministic Rules · Zero-LLM Math</span>
+              </div>
+              <div id="reconPairsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+            </div>
           </div>
         </section>
 
@@ -1038,6 +1082,7 @@
         <!-- ==================== TAB 4: BOQ & RATE AUDIT ==================== -->
         <section id="tab-boq" class="tab-panel panel-enter hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="boqSummaryCards"></div>
+          <div id="boqWaterfallCard" class="card p-4 space-y-2.5"></div>
           <div class="card p-3.5 flex flex-wrap items-center gap-2.5">
             <div class="relative flex-1 min-w-[210px]">
               <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
@@ -1350,6 +1395,13 @@
     }
 
     document.addEventListener("click", (e) => {
+      const dlTarget = e.target.closest("[data-download-doc]");
+      if (dlTarget) {
+        const docId = dlTarget.getAttribute("data-download-doc");
+        const docName = dlTarget.getAttribute("data-doc-name") || `document_${docId}`;
+        if (docId) downloadAuthFile(`/api/documents/${docId}/file`, docName);
+        return;
+      }
       const fTarget = e.target.closest("[data-open-finding]");
       if (fTarget) {
         const fid = fTarget.getAttribute("data-open-finding");
@@ -1569,6 +1621,27 @@
         const hRole = document.getElementById("headerUserRolePill");
         hRole.className = `pill ${roleBadgeClass(CURRENT_USER.role)} font-mono text-[9.5px] py-0`;
         hRole.textContent = formatRoleShort(CURRENT_USER.role);
+        const popName = document.getElementById("popUserName");
+        const popEmail = document.getElementById("popUserEmail");
+        const popPerms = document.getElementById("popUserPerms");
+        if (popName) popName.textContent = `${CURRENT_USER.fullName} (${formatRoleShort(CURRENT_USER.role)})`;
+        if (popEmail) popEmail.textContent = CURRENT_USER.email;
+        if (popPerms) {
+          const capList = [
+            ["Create Projects", perms.can_create_project],
+            ["Upload DPR Files", perms.can_upload_pdf],
+            ["Run Verification", perms.can_run_pipeline],
+            ["NHAI Officer Sign-Off", perms.can_decide_finding],
+            ["Email Scrutiny Brief", perms.can_email_report],
+            ["Manage Users (Admin)", perms.can_manage_users],
+          ];
+          popPerms.innerHTML = capList.map(([lbl, ok]) => `
+            <div class="flex items-center justify-between">
+              <span class="${ok ? "text-[var(--fg-secondary)]" : "text-[var(--fg-muted)]"}">${esc(lbl)}</span>
+              <span class="font-mono font-semibold ${ok ? "text-[var(--ok)]" : "text-[var(--fg-muted)]"}">${ok ? "✓" : "—"}</span>
+            </div>
+          `).join("");
+        }
 
         card.innerHTML = `
           <div class="flex items-center gap-2.5">
@@ -1862,6 +1935,52 @@
       if (!silent) showToast("Logged out securely — private workspace cleared");
       reloadPublicProjectsOnly();
     };
+
+    // Password strength + match meter + Header User Popover
+    function updatePasswordMeters() {
+      const p = document.getElementById("authPasswordInput").value;
+      const c = document.getElementById("authConfirmPasswordInput").value;
+      const bars = document.querySelectorAll("#passStrengthBars > div");
+      const lbl = document.getElementById("passStrengthLabel");
+      const matchLbl = document.getElementById("passMatchLabel");
+
+      let score = 0;
+      if (p.length >= 8) score++;
+      if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
+      if (/\d/.test(p)) score++;
+      if (/[^A-Za-z0-9]/.test(p) && p.length >= 10) score++;
+
+      const colors = ["var(--err)", "var(--warn)", "var(--accent)", "var(--ok)"];
+      const names = ["Weak", "Fair", "Good", "Strong"];
+      bars.forEach((b, i) => {
+        b.style.background = i < score ? colors[Math.max(0, score - 1)] : "var(--surface-subtle)";
+      });
+      if (lbl) {
+        lbl.textContent = p ? names[Math.max(0, score - 1)] : "";
+        lbl.style.color = p ? colors[Math.max(0, score - 1)] : "var(--fg-muted)";
+      }
+      if (matchLbl) {
+        if (!c) { matchLbl.textContent = ""; }
+        else if (p === c) { matchLbl.textContent = "✓ Match"; matchLbl.style.color = "var(--ok)"; }
+        else { matchLbl.textContent = "Mismatch"; matchLbl.style.color = "var(--err)"; }
+      }
+    }
+    document.getElementById("authPasswordInput").addEventListener("input", updatePasswordMeters);
+    document.getElementById("authConfirmPasswordInput").addEventListener("input", updatePasswordMeters);
+
+    const headerUserPillBtn = document.getElementById("headerUserPill");
+    const headerUserPopoverEl = document.getElementById("headerUserPopover");
+    if (headerUserPillBtn && headerUserPopoverEl) {
+      headerUserPillBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        headerUserPopoverEl.classList.toggle("hidden");
+      });
+      document.addEventListener("click", (e) => {
+        if (!headerUserPopoverEl.classList.contains("hidden") && !headerUserPopoverEl.contains(e.target)) {
+          headerUserPopoverEl.classList.add("hidden");
+        }
+      });
+    }
 
     // Show/Hide password toggles
     function wirePassToggle(btnId, inputId) {
@@ -2182,7 +2301,100 @@
       return `<span class="pill pill-muted">Pending</span>`;
     }
 
-    // ==================== NON-OVERLAPPING CORRIDOR CHAINAGE MAP + LIVE HOVER READOUT ====================
+    // ==================== NON-OVERLAPPING CORRIDOR CHAINAGE MAP + LEAFLET GIS + RULER TICKS ====================
+    let GIS_LEAFLET_MAP = null;
+    let GIS_STREET_LAYER = null;
+    let GIS_SAT_LAYER = null;
+    let GIS_LAYER_MODE = "street";
+    let GIS_ACTIVE_GROUP = null;
+    let LAST_TAPPED_PIN_ID = null;
+
+    function interpolateLatLon(chainageM, track) {
+      if (!Array.isArray(track) || !track.length || typeof chainageM !== "number") return null;
+      if (chainageM <= track[0].chainage_m) return [track[0].lat, track[0].lon];
+      if (chainageM >= track[track.length - 1].chainage_m) return [track[track.length - 1].lat, track[track.length - 1].lon];
+      for (let i = 1; i < track.length; i++) {
+        const a = track[i - 1], b = track[i];
+        if (chainageM <= b.chainage_m) {
+          const t = (chainageM - a.chainage_m) / Math.max(1, b.chainage_m - a.chainage_m);
+          return [a.lat + t * (b.lat - a.lat), a.lon + t * (b.lon - a.lon)];
+        }
+      }
+      return [track[0].lat, track[0].lon];
+    }
+
+    function renderGisLeafletMap() {
+      const wrap = document.getElementById("gisLeafletWrap");
+      const toggle = document.getElementById("gisMapModeToggle");
+      const track = (currentProject.gisTrack || []).filter(p => typeof p.lat === "number" && typeof p.lon === "number");
+      if (!wrap || !window.L || track.length < 2) {
+        if (wrap) wrap.classList.add("hidden");
+        if (toggle) toggle.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      if (toggle) toggle.classList.remove("hidden");
+
+      if (!GIS_LEAFLET_MAP) {
+        GIS_LEAFLET_MAP = L.map("gisLeafletMap", { zoomControl: true, scrollWheelZoom: false });
+        GIS_STREET_LAYER = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "© OpenStreetMap",
+          maxZoom: 19
+        });
+        GIS_SAT_LAYER = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+          attribution: "© Esri Imagery",
+          maxZoom: 19
+        });
+        GIS_STREET_LAYER.addTo(GIS_LEAFLET_MAP);
+        GIS_ACTIVE_GROUP = L.layerGroup().addTo(GIS_LEAFLET_MAP);
+      }
+
+      GIS_ACTIVE_GROUP.clearLayers();
+      const latlngs = track.map(p => [p.lat, p.lon]);
+      const poly = L.polyline(latlngs, { color: "#2563eb", weight: 4, opacity: 0.85 }).addTo(GIS_ACTIVE_GROUP);
+
+      const sevHex = (s) => s === "CRITICAL" ? "#dc2626" : s === "MAJOR" ? "#d97706" : s === "MINOR" ? "#2563eb" : "#71717a";
+      (currentProject.findings || []).forEach(f => {
+        if (typeof f.chainageM !== "number") return;
+        const pos = interpolateLatLon(f.chainageM, track);
+        if (!pos) return;
+        const col = sevHex(f.severity);
+        const marker = L.circleMarker(pos, {
+          radius: 7, color: "#ffffff", weight: 2, fillColor: col, fillOpacity: 0.95
+        }).addTo(GIS_ACTIVE_GROUP);
+        marker.bindPopup(`
+          <div style="font-family:Inter,sans-serif;font-size:12px;min-width:190px;">
+            <div style="font-weight:700;color:${col};">${esc(f.id)} · ${esc(f.severity)}</div>
+            <div style="font-weight:600;margin-top:2px;">${esc(f.entityLabel)}</div>
+            <div style="color:#52525b;margin:4px 0;">${esc((f.summary || "").slice(0, 110))}…</div>
+            <button onclick="openEvidence('${esc(f.id)}')" style="color:#2563eb;font-weight:600;background:none;border:none;padding:0;cursor:pointer;">Inspect proof →</button>
+          </div>
+        `);
+      });
+
+      setTimeout(() => {
+        GIS_LEAFLET_MAP.invalidateSize();
+        GIS_LEAFLET_MAP.fitBounds(poly.getBounds(), { padding: [22, 22] });
+      }, 80);
+    }
+
+    document.getElementById("gisLayerStreetBtn").addEventListener("click", () => {
+      if (!GIS_LEAFLET_MAP || GIS_LAYER_MODE === "street") return;
+      GIS_LAYER_MODE = "street";
+      GIS_LEAFLET_MAP.removeLayer(GIS_SAT_LAYER);
+      GIS_STREET_LAYER.addTo(GIS_LEAFLET_MAP);
+      document.getElementById("gisLayerStreetBtn").className = "px-2 py-0.5 rounded-md font-medium bg-[var(--surface)] text-[var(--fg)] shadow-sm cursor-pointer";
+      document.getElementById("gisLayerSatBtn").className = "px-2 py-0.5 rounded-md font-medium text-[var(--fg-muted)] cursor-pointer";
+    });
+    document.getElementById("gisLayerSatBtn").addEventListener("click", () => {
+      if (!GIS_LEAFLET_MAP || GIS_LAYER_MODE === "sat") return;
+      GIS_LAYER_MODE = "sat";
+      GIS_LEAFLET_MAP.removeLayer(GIS_STREET_LAYER);
+      GIS_SAT_LAYER.addTo(GIS_LEAFLET_MAP);
+      document.getElementById("gisLayerSatBtn").className = "px-2 py-0.5 rounded-md font-medium bg-[var(--surface)] text-[var(--fg)] shadow-sm cursor-pointer";
+      document.getElementById("gisLayerStreetBtn").className = "px-2 py-0.5 rounded-md font-medium text-[var(--fg-muted)] cursor-pointer";
+    });
+
     function renderCorridorHeatbar(containerId) {
       const el = document.getElementById(containerId);
       if (!el) return;
@@ -2212,36 +2424,42 @@
         placed.push({ cx, row });
         const cy = 14 + row * 12;
         const col = sevColor(f.severity);
-        return `<g class="corridor-pin" style="cursor:pointer" data-open-finding="${esc(f.id)}" data-pin-id="${esc(f.id)}" tabindex="0">
+        return `<g class="corridor-pin" style="cursor:pointer" data-pin-id="${esc(f.id)}" tabindex="0">
           <title>${esc(f.id)} · ${esc(f.severity)} · ${esc(f.chainageLabel || "")} · ${esc(f.entityLabel)}</title>
           <line x1="${baseX.toFixed(1)}" y1="54" x2="${cx.toFixed(1)}" y2="${cy}" stroke="${col}" stroke-width="1.35" opacity="0.55"/>
           <circle cx="${cx.toFixed(1)}" cy="${cy}" r="6" fill="${col}" stroke="var(--surface)" stroke-width="1.8"/>
         </g>`;
       }).join("");
 
-      const midM = (bounds.minM + bounds.maxM) / 2;
-      const midLbl = `Km ${Math.floor(midM / 1000)}+${String(Math.round(midM % 1000)).padStart(3, "0")}`;
+      // Evenly spaced Km ruler ticks (0%, 25%, 50%, 75%, 100%)
+      const rulerTicks = [0, 0.25, 0.5, 0.75, 1].map(frac => {
+        const x = (32 + frac * 836).toFixed(1);
+        const mVal = bounds.minM + frac * span;
+        const lbl = `Km ${Math.floor(mVal / 1000)}+${String(Math.round(mVal % 1000)).padStart(3, "0")}`;
+        const anchor = frac === 0 ? "start" : frac === 1 ? "end" : "middle";
+        return `<line x1="${x}" y1="54" x2="${x}" y2="60" stroke="var(--border-strong)" stroke-width="1.3"/>
+                <text x="${x}" y="73" text-anchor="${anchor}" fill="var(--fg-muted)" font-size="9.5" font-family="JetBrains Mono, monospace">${esc(lbl)}</text>`;
+      }).join("");
 
-      el.innerHTML = `<svg viewBox="0 0 900 78" class="w-full min-w-[540px] h-auto">
+      el.innerHTML = `<svg viewBox="0 0 900 80" class="w-full min-w-[540px] h-auto">
         <line x1="32" y1="54" x2="868" y2="54" stroke="var(--border-strong)" stroke-width="4" stroke-linecap="round"/>
         <circle cx="32" cy="54" r="4" fill="var(--fg)"/>
         <circle cx="868" cy="54" r="4" fill="var(--fg)"/>
+        ${rulerTicks}
         ${pinsSvg}
-        <text x="32" y="72" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${esc(bounds.minLabel)}</text>
-        <text x="450" y="72" text-anchor="middle" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${esc(midLbl)} · ${esc(bounds.lengthKm)} km corridor</text>
-        <text x="868" y="72" text-anchor="end" fill="var(--fg-muted)" font-size="10" font-family="JetBrains Mono, monospace">${esc(bounds.maxLabel)}</text>
       </svg>`;
 
       const statsEl = document.getElementById("corridorPinStats");
-      if (statsEl) statsEl.textContent = `${pinned.length} georeferenced · ${findings.length - pinned.length} corridor-wide`;
+      if (statsEl) statsEl.textContent = `${pinned.length} georeferenced · ${findings.length - pinned.length} corridor-wide · ${bounds.lengthKm} km`;
 
       const hoverText = document.getElementById("corridorHoverText");
       if (hoverText) {
         hoverText.textContent = "Hover or tap any corridor pin above to preview the finding and jump straight to its source evidence.";
       }
       el.querySelectorAll(".corridor-pin").forEach(pin => {
+        const pid = pin.getAttribute("data-pin-id");
         const showPreview = () => {
-          const f = findings.find(x => x.id === pin.getAttribute("data-pin-id"));
+          const f = findings.find(x => x.id === pid);
           if (!f || !hoverText) return;
           hoverText.innerHTML = `
             ${severityPill(f.severity)}
@@ -2253,11 +2471,19 @@
         };
         pin.addEventListener("mouseenter", showPreview);
         pin.addEventListener("focus", showPreview);
+        pin.addEventListener("click", (e) => {
+          // On touch/coarse pointers, first tap previews, second tap opens Evidence Inspector
+          if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches && LAST_TAPPED_PIN_ID !== pid) {
+            LAST_TAPPED_PIN_ID = pid;
+            showPreview();
+            return;
+          }
+          if (pid) openEvidence(pid);
+        });
         pin.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            const fid = pin.getAttribute("data-open-finding");
-            if (fid) openEvidence(fid);
+            if (pid) openEvidence(pid);
           }
         });
       });
@@ -2420,10 +2646,49 @@
               : d.gate === "WARN" ? `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Warning</span>`
               : d.gate === "NON_DIGITAL_SUBMISSION" ? `<span class="pill pill-err font-mono">Non-Digital PDF</span>`
               : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Action Req.</span>`;
-            return `<tr class="hover:bg-[var(--surface-hover)] transition-colors"><td class="px-5 py-3"><div class="font-medium text-[var(--fg)]">${esc(d.name)}</div><div class="text-[11px] text-[var(--fg-muted)] mt-0.5">${esc(d.type)} · ${esc(d.gateNote)}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${esc(d.fileFormat || "PDF")}</td><td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${esc(d.pages)}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-3">${gPill}</td><td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${esc(d.sha)}</td></tr>`;
+            const dlAttr = (IS_LIVE_API && d.id) ? `data-download-doc="${Number(d.id)}" data-doc-name="${esc(d.name)}" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors" title="Click to download ${esc(d.name)}"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
+            return `<tr ${dlAttr}><td class="px-5 py-3"><div class="font-medium text-[var(--fg)] flex items-center gap-1.5"><span>${esc(d.name)}</span>${(IS_LIVE_API && d.id) ? `<span class="text-[10px] text-[var(--accent)]">↓</span>` : ""}</div><div class="text-[11px] text-[var(--fg-muted)] mt-0.5">${esc(d.type)} · ${esc(d.gateNote)}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${esc(d.fileFormat || "PDF")}</td><td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${esc(d.pages)}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-3">${gPill}</td><td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${esc(d.sha)}</td></tr>`;
           }).join("");
 
+      renderGisLeafletMap();
       renderCorridorHeatbar("overviewCorridorStrip");
+
+      // SVG Severity Donut Ring
+      const donutEl = document.getElementById("overviewSeverityDonut");
+      if (donutEl) {
+        const totalCnt = sev.CRITICAL + sev.MAJOR + sev.MINOR + sev.ADVISORY;
+        const denom = Math.max(1, totalCnt);
+        const R = 36, C = 2 * Math.PI * R;
+        const slices = [
+          { key: "CRITICAL", label: "Critical", count: sev.CRITICAL, color: "var(--err)" },
+          { key: "MAJOR", label: "Major", count: sev.MAJOR, color: "var(--warn)" },
+          { key: "MINOR", label: "Minor", count: sev.MINOR, color: "var(--accent)" },
+          { key: "ADVISORY", label: "Advisory", count: sev.ADVISORY, color: "var(--fg-muted)" }
+        ];
+        let offset = 0;
+        const segsSvg = totalCnt === 0
+          ? `<circle cx="48" cy="48" r="${R}" fill="none" stroke="var(--ok)" stroke-width="10"/>`
+          : slices.filter(s => s.count > 0).map(s => {
+              const len = (s.count / denom) * C;
+              const seg = `<circle cx="48" cy="48" r="${R}" fill="none" stroke="${s.color}" stroke-width="10" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" style="cursor:pointer" data-jump-severity="${s.key}"/>`;
+              offset += len;
+              return seg;
+            }).join("");
+        const legendHtml = slices.map(s => `
+          <button type="button" data-jump-severity="${s.key}" class="w-full flex items-center justify-between gap-2 text-xs hover:bg-[var(--surface-hover)] px-2 py-1 rounded-md transition-colors cursor-pointer">
+            <span class="flex items-center gap-2 text-[var(--fg-secondary)]"><span class="w-2 h-2 rounded-full" style="background:${s.color}"></span>${s.label}</span>
+            <span class="font-mono font-semibold tabular text-[var(--fg)]">${s.count}</span>
+          </button>
+        `).join("");
+        donutEl.innerHTML = `
+          <svg viewBox="0 0 96 96" class="w-24 h-24 shrink-0">
+            <g transform="rotate(-90 48 48)">${segsSvg}</g>
+            <text x="48" y="47" text-anchor="middle" fill="var(--fg)" font-size="16" font-weight="700" font-family="JetBrains Mono, monospace">${totalCnt}</text>
+            <text x="48" y="60" text-anchor="middle" fill="var(--fg-muted)" font-size="8.5" font-family="Inter, sans-serif">FINDINGS</text>
+          </svg>
+          <div class="flex-1 space-y-0.5 min-w-0">${legendHtml}</div>
+        `;
+      }
 
       const allCats = [...new Set(["3-Way GIS ↔ Excel ↔ Schedule", "Technical Schedule Validation", "Civil 3D / Excel Audit", "IRC/MoRTH Compliance", "Schedule-D Deviation Governance", "DPR ↔ Schedule", "BOQ Validation", "Schedule Completeness", ...findings.map(f => f.category)])];
       const activeCats = allCats.filter(c => findings.some(f => f.category === c)).slice(0, 8);
@@ -2532,11 +2797,25 @@
       pdfCache.clear();
     }
 
+    function buildStructuredGrid(highlightText) {
+      const parts = String(highlightText || "").split("|").map(s => s.trim()).filter(Boolean);
+      if (parts.length < 2) return "";
+      const rows = parts.map(p => {
+        const kv = p.split(":");
+        if (kv.length >= 2) {
+          return `<div class="flex items-center justify-between gap-3 py-1 border-b hairline last:border-b-0 text-[11px]"><span class="text-[var(--fg-muted)]">${esc(kv[0].trim())}</span><span class="font-mono font-semibold text-[var(--fg)] text-right">${esc(kv.slice(1).join(":").trim())}</span></div>`;
+        }
+        return `<div class="py-1 border-b hairline last:border-b-0 text-[11px] font-mono text-[var(--fg)]">${esc(p)}</div>`;
+      }).join("");
+      return `<div class="rounded-lg bg-[var(--surface)] border hairline px-3 py-1.5">${rows}</div>`;
+    }
+
     function buildStructuredEvidenceHtml(doc, safeBboxClass) {
       const titleLower = (doc.title || "").toLowerCase();
       const isPdfFile = titleLower.endsWith(".pdf");
       const isExcel = !isPdfFile && (titleLower.endsWith(".xlsx") || titleLower.endsWith(".xls") || titleLower.endsWith(".csv") || titleLower.includes("excel"));
       const isGis = !isPdfFile && (titleLower.endsWith(".kmz") || titleLower.endsWith(".kml") || titleLower.includes("gis"));
+      const structuredGrid = buildStructuredGrid(doc.highlight || "");
 
       if (isExcel) {
         return `<div class="doc-sheet overflow-hidden">
@@ -2550,9 +2829,9 @@
           <div class="p-4 space-y-3">
             ${doc.header ? `<div class="text-[11px] font-mono uppercase tracking-wider text-[var(--fg-muted)]">${esc(doc.header)}</div>` : ""}
             ${doc.before ? `<div class="text-xs text-[var(--fg-muted)] leading-relaxed">${esc(doc.before)}</div>` : ""}
-            <div class="bbox-box ${safeBboxClass} space-y-1.5 font-mono">
-              <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)] border hairline">${esc(doc.tag || "EXTRACTED CELL")}</div>
-              <div class="text-xs font-medium text-[var(--fg)] leading-relaxed break-words">${esc(doc.highlight || "")}</div>
+            <div class="bbox-box ${safeBboxClass} space-y-2">
+              <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)] border hairline">${esc(doc.tag || "EXTRACTED CELL")}</div>
+              ${structuredGrid || `<div class="text-xs font-mono font-medium text-[var(--fg)] leading-relaxed break-words">${esc(doc.highlight || "")}</div>`}
             </div>
             ${doc.after ? `<div class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${esc(doc.after)}</div>` : ""}
           </div>
@@ -2571,9 +2850,9 @@
           <div class="p-4 space-y-3">
             ${doc.header ? `<div class="text-[11px] font-mono uppercase tracking-wider text-[var(--fg-muted)]">${esc(doc.header)}</div>` : ""}
             ${doc.before ? `<div class="text-xs text-[var(--fg-muted)] leading-relaxed">${esc(doc.before)}</div>` : ""}
-            <div class="bbox-box ${safeBboxClass} space-y-1.5 font-mono">
-              <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)] border hairline">${esc(doc.tag || "GIS CENTERLINE")}</div>
-              <div class="text-xs font-medium text-[var(--fg)] leading-relaxed break-words">${esc(doc.highlight || "")}</div>
+            <div class="bbox-box ${safeBboxClass} space-y-2">
+              <div class="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)] border hairline">${esc(doc.tag || "GIS CENTERLINE")}</div>
+              ${structuredGrid || `<div class="text-xs font-mono font-medium text-[var(--fg)] leading-relaxed break-words">${esc(doc.highlight || "")}</div>`}
             </div>
             ${doc.after ? `<div class="text-[11.5px] text-[var(--fg-muted)] leading-relaxed">${esc(doc.after)}</div>` : ""}
           </div>
@@ -2761,10 +3040,22 @@
       }
 
       const n = f.norm || {};
+      const deltaStr = String(n.delta || "—");
+      const pctMatch = deltaStr.match(/([+-]?\d+(?:\.\d+)?)\s*%/);
+      const driftPct = pctMatch ? Math.min(100, Math.max(8, Math.abs(parseFloat(pctMatch[1])))) : (f.severity === "CRITICAL" ? 75 : f.severity === "MAJOR" ? 45 : 20);
+      const driftCol = f.severity === "ADVISORY" ? "var(--accent)" : f.severity === "MAJOR" ? "var(--warn)" : "var(--err)";
       document.getElementById("evNormDetails").innerHTML = `
         <div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Matched Corridor Asset</span><span class="font-medium text-[var(--fg)]">${esc(n.entityMatch || "—")}</span></div>
         <div class="grid grid-cols-2 gap-2.5"><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Source A Value</span><span class="font-mono font-semibold tabular">${esc(n.leftRaw || "—")}</span></div><div class="p-3 rounded-lg bg-[var(--bg)] border hairline space-y-0.5"><span class="text-[11px] text-[var(--fg-muted)] block">Source B Value</span><span class="font-mono font-semibold tabular">${esc(n.rightRaw || "—")}</span></div></div>
-        <div class="p-3 rounded-lg ${f.severity === "ADVISORY" ? "pill-info" : f.severity === "MAJOR" ? "pill-warn" : "pill-err"} flex flex-col items-start gap-0.5"><span class="text-[10.5px] font-semibold uppercase tracking-wide">Measured Variance</span><span class="text-xs font-medium">${esc(n.delta || "—")}</span></div>
+        <div class="p-3 rounded-lg ${f.severity === "ADVISORY" ? "pill-info" : f.severity === "MAJOR" ? "pill-warn" : "pill-err"} w-full space-y-2">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[10.5px] font-semibold uppercase tracking-wide">Measured Variance</span>
+            <span class="text-xs font-mono font-semibold">${esc(deltaStr)}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--surface)] overflow-hidden">
+            <div class="h-full rounded-full" style="width:${driftPct}%;background:${driftCol};"></div>
+          </div>
+        </div>
         ${n.scheduleDContext ? `<div class="p-2.5 rounded-lg pill-info text-[11px] leading-relaxed"><strong>Approved Schedule-D Context:</strong> ${esc(n.scheduleDContext)}</div>` : ""}
         <details class="pt-1 text-[11px] text-[var(--fg-muted)]">
           <summary class="cursor-pointer font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)]">Technical Provenance &amp; Audit Hashes</summary>
@@ -2794,6 +3085,33 @@
         <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Verified Deterministic Total</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--ok)">${esc(fmtINR(netVerified))}</div></div>
         <div class="card p-4 space-y-1.5"><div class="text-xs text-[var(--fg-muted)]">Flagged Cost Overstatement</div><div class="text-xl font-semibold font-mono tabular tracking-tight" style="color:var(--err)">${esc(fmtINR(statedTotal - netVerified))}</div></div>
       `;
+
+      const mathLeak = boqs.reduce((acc, it) => acc + Math.max(0, (it.stated || 0) - Math.round((it.qty || 0) * (it.rate || 0))), 0);
+      const sorWarnAmt = boqs.filter(i => String(i.status || "").startsWith("WARN")).reduce((acc, i) => acc + (i.stated || 0), 0);
+      const wfDenom = Math.max(1, statedTotal, netVerified + mathLeak + dupTotal);
+      const wVer = Math.round((netVerified / wfDenom) * 100);
+      const wMath = Math.round((mathLeak / wfDenom) * 100);
+      const wDup = Math.round((dupTotal / wfDenom) * 100);
+      const wfCard = document.getElementById("boqWaterfallCard");
+      if (wfCard) {
+        wfCard.classList.toggle("hidden", !boqs.length);
+        wfCard.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold tracking-tight">BOQ Cost-Leakage Waterfall</span>
+            <div class="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[var(--fg-muted)]">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--ok)"></span>Verified (${esc(fmtINR(netVerified))})</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span>Math Variance (${esc(fmtINR(mathLeak))})</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span>Duplicates (${esc(fmtINR(dupTotal))})</span>
+              ${sorWarnAmt > 0 ? `<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>SoR Review Scope (${esc(fmtINR(sorWarnAmt))})</span>` : ""}
+            </div>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[var(--surface-subtle)] overflow-hidden flex">
+            <div style="width:${wVer}%;background:var(--ok);" title="Verified Deterministic Base"></div>
+            <div style="width:${wMath}%;background:var(--err);" title="Arithmetic / Formula Variance"></div>
+            <div style="width:${wDup}%;background:var(--warn);" title="Duplicate Billing"></div>
+          </div>
+        `;
+      }
       const bSearch = (document.getElementById("boqSearchInput")?.value || "").trim().toLowerCase();
       const bStatus = document.getElementById("boqStatusFilter")?.value || "ALL";
       const filteredBoqs = boqs.filter(it => {

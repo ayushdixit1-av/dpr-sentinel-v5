@@ -296,6 +296,15 @@ def serialize_project_detail(db: Session, project: Project) -> dict:
         ],
     }
 
+    gis_track = []
+    for d in docs:
+        ext = d.extracted_json or {}
+        st = ext.get("sampled_track")
+        if isinstance(st, list) and st:
+            gis_track = [p for p in st if p.get("lat") is not None and p.get("lon") is not None]
+            if gis_track:
+                break
+
     return {
         "id": project.id,
         "slug": project.slug,
@@ -318,6 +327,7 @@ def serialize_project_detail(db: Session, project: Project) -> dict:
             "maxLabel": fmt_chainage(corridor_max),
             "lengthKm": round((corridor_max - corridor_min) / 1000.0, 3),
         },
+        "gisTrack": gis_track,
         "telemetry": {
             "severityCounts": sev_counts,
             "classificationCounts": cls_counts,
