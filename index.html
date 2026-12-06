@@ -1708,7 +1708,7 @@
       findings: [
         {
           id: "FND-201", fingerprint: "bm753b201a", evidenceHash: "bm753bev201", aiTainted: false,
-          entityId: "CORR-LEN", entityLabel: "3-Way Corridor Length · Km 82–138", category: "3-Way GIS ↔ Excel ↔ Schedule",
+          entityId: "CORR-LEN", entityLabel: "3-Way Corridor Length · Km 116+670–172+900", category: "3-Way GIS ↔ Excel ↔ Schedule",
           severity: "CRITICAL", classification: "CONFIRMED", confidence: 100, decision: "PENDING",
           chainageM: 116670, chainageLabel: "Km 116+670", codeClause: "IRC:SP:84-2019 · 3-Way Alignment Consistency",
           suggestedAction: "Reconcile 2.00 m centerline length discrepancy between KMZ (56,002.0 m), Civil 3D Excel (56,000.0 m), and Schedule B (56.000 km).",
@@ -3525,7 +3525,7 @@
       const hasItemizedBoq = boqs.some(b => String(b.unit || "").toUpperCase() !== "LS");
       let statedTotal = 0, computedTotal = 0;
       boqs.forEach(it => {
-        if (hasItemizedBoq && String(it.unit || "").toUpperCase() === "LS" && (it.rate || 0) > 1e7) return;
+        if (hasItemizedBoq && it.status === "OK" && String(it.unit || "").toUpperCase() === "LS" && (it.rate || 0) > 5e7) return;
         statedTotal += it.stated || 0;
         computedTotal += Math.round((it.qty || 0) * (it.rate || 0));
       });
