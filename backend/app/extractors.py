@@ -866,12 +866,16 @@ def extract_pdf_intelligence(pdf_bytes: bytes, filename: str, doc_type: str) -> 
 
     doc.close()
 
-    # ---------- BOQ PDF TABLE EXTRACTOR (Page-Streamed pdfplumber) ----------
+    # ---------- BOQ & DPR TABLE 10-1 PDF TABLE EXTRACTOR (Page-Streamed pdfplumber) ----------
     boq_rows: List[Dict[str, Any]] = []
-    if doc_type_u == "BOQ" or "boq" in fname_l:
+    if doc_type_u == "BOQ" or "boq" in fname_l or doc_type_u == "DPR":
         try:
             with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
                 for p_idx, page in enumerate(pdf.pages):
+                    if doc_type_u == "DPR" and "boq" not in fname_l:
+                        p_txt = (page.extract_text() or "").lower()
+                        if not any(k in p_txt for k in ("table 10", "abstract of cost", "summary of cost", "cost estimate", "bill of quantities")):
+                            continue
                     p_no = p_idx + 1
                     pw = float(page.width or 595.0)
                     ph = float(page.height or 842.0)
