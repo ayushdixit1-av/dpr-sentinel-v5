@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 276" fill="none">
+  <defs>
+    <clipPath id="shieldInnerClip">
+      <path d="M128 24 L216 62 L216 126 C216 184 178 230 128 253 C78 230 40 184 40 126 L40 62 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer Cobalt Blue Shield -->
+  <path d="M128 8 L232 52 L232 126 C232 193 187 245 128 269 C69 245 24 193 24 126 L24 52 Z" fill="#0057E7"/>
+  <!-- Crisp White Inner Shield -->
+  <path d="M128 24 L216 62 L216 126 C216 184 178 230 128 253 C78 230 40 184 40 126 L40 62 Z" fill="#FFFFFF"/>
+
+  <g clip-path="url(#shieldInnerClip)">
+    <!-- Emerald Green Shoulder Horizon Arcs -->
+    <path d="M36 146 Q74 134 106 138 L92 152 L36 164 Z" fill="#009E49"/>
+    <path d="M220 146 Q182 134 150 138 L164 152 L220 164 Z" fill="#009E49"/>
+
+    <!-- Dark Asphalt 4-Lane Perspective Highway -->
+    <path d="M114 136 L142 136 L222 184 L222 260 L34 260 L34 184 Z" fill="#182026"/>
+
+    <!-- Outer White Perspective Carriageway Lines -->
+    <path d="M108 136 L40 174" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M148 136 L216 174" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+
+    <!-- Inner White Perspective Lane Dividers -->
+    <path d="M118 138 L70 236" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+    <path d="M138 138 L186 236" stroke="#FFFFFF" stroke-width="4" stroke-dasharray="10 8" stroke-linecap="round"/>
+
+    <!-- Central White Dashed Median Line -->
+    <path d="M128 144 L128 248" stroke="#FFFFFF" stroke-width="6" stroke-dasharray="14 10" stroke-linecap="round"/>
+  </g>
+
+  <!-- Radar Concentric Arcs -->
+  <path d="M84 102 A46 46 0 0 1 172 102" stroke="#0057E7" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M100 104 A30 30 0 0 1 156 104" stroke="#0057E7" stroke-width="6.5" stroke-linecap="round"/>
+
+  <!-- Node Stems & Hollow Blue Circles -->
+  <line x1="128" y1="62" x2="128" y2="82" stroke="#0057E7" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="128" cy="52" r="9.5" fill="#FFFFFF" stroke="#0057E7" stroke-width="5.5"/>
+
+  <line x1="84" y1="114" x2="100" y2="114" stroke="#0057E7" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="74" cy="114" r="9.5" fill="#FFFFFF" stroke="#0057E7" stroke-width="5.5"/>
+
+  <line x1="156" y1="114" x2="172" y2="114" stroke="#0057E7" stroke-width="6.5" stroke-linecap="round"/>
+  <circle cx="182" cy="114" r="9.5" fill="#FFFFFF" stroke="#0057E7" stroke-width="5.5"/>
+
+  <!-- Central Emerald Verification Circle + Checkmark -->
+  <circle cx="128" cy="114" r="28" fill="#FFFFFF" stroke="#009E49" stroke-width="7.5"/>
+  <path d="M114 114 L124 124 L143 103" stroke="#009E49" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
