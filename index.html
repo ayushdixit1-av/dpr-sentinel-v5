@@ -704,11 +704,6 @@
           <span>Users &amp; Access</span>
         </button>
       </nav>
-
-      <!-- Always-Pinned Bottom Account Card (Never Scrolls Off-Screen!) -->
-      <div class="p-3.5 border-t hairline bg-[var(--surface)] shrink-0">
-        <div id="authUserCard" class="space-y-2"></div>
-      </div>
     </aside>
 
     <!-- ==================== MAIN CONTENT ==================== -->
@@ -1893,7 +1888,7 @@
           `).join("");
         }
 
-        card.innerHTML = `
+        if (card) card.innerHTML = `
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-semibold shrink-0" style="background:var(--cta-bg);color:var(--cta-fg);">${esc(getInitials(CURRENT_USER.fullName))}</div>
             <div class="min-w-0 flex-1">
@@ -1915,7 +1910,7 @@
         headerGuestWrap.classList.remove("hidden");
         headerGuestWrap.classList.add("flex");
 
-        card.innerHTML = `
+        if (card) card.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-medium text-[var(--fg-muted)]">Guest Session</span>
             <span class="pill pill-muted font-mono text-[10px]">READ-ONLY</span>
