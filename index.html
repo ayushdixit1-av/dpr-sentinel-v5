@@ -2816,8 +2816,12 @@
         ...projectList,
         ...DEMO_PROJECTS.filter(dp => dp.id === "demo-nh753b-sanitized" && !projectList.some(p => String(p.id) === String(dp.id)))
       ];
+      if (currentProject && currentProject.id && !combinedList.some(p => String(p.id) === String(currentProject.id))) {
+        combinedList.unshift(currentProject);
+      }
       sel.innerHTML = combinedList.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.revision)})</option>`).join("");
       sel.value = String(currentProject.id);
+      if (!sel.value && sel.options.length) sel.value = sel.options[0].value;
       sel.title = `${currentProject.name} · ${currentProject.revision}`;
 
       document.getElementById("projectMetaBadges").innerHTML = `
