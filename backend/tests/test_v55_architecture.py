@@ -322,3 +322,47 @@ def test_nh753b_stress_test_regressions():
     boq_rows = intel["extracted"]["boq_rows"]
     assert len(boq_rows) == 1
     assert boq_rows[0]["item_no"] == "1.01"
+
+    # 4. TCS-gap continuity regression test (verifies NameError: sorted_tcs is fixed + structure-gap suppression)
+    from app.db import SessionLocal
+    from app.models import Document, Project
+    from app.pipeline import run_project_pipeline
+
+    db = SessionLocal()
+    try:
+        proj = Project(slug="tcs-gap-test", name="TCS Gap Regression Test", code_pack="IRC:SP:84-2019", state_code="GJ", sor_year=2025)
+        db.add(proj)
+        db.flush()
+        db.add(Document(
+            project_id=proj.id,
+            doc_code="DOC-01",
+            filename="Schedule_B_TCS.pdf",
+            file_format="PDF",
+            doc_type="SCHEDULE",
+            version="v1.0",
+            page_count=2,
+            sha256="a" * 64,
+            vector_text_pct=100.0,
+            quality_gate="PASS",
+            quality_note="Digital PDF",
+            extracted_json={
+                "tcs_segments": [
+                    {"tcs_no": "TCS-1", "side": "MCW", "from_m": 0.0, "to_m": 1000.0, "computed_len_m": 1000.0, "stated_len_m": 1000.0, "page_no": 1},
+                    {"tcs_no": "TCS-2", "side": "MCW", "from_m": 1200.0, "to_m": 2000.0, "computed_len_m": 800.0, "stated_len_m": 800.0, "page_no": 1},
+                    {"tcs_no": "TCS-3", "side": "MCW", "from_m": 2250.0, "to_m": 3000.0, "computed_len_m": 750.0, "stated_len_m": 750.0, "page_no": 2},
+                ],
+                "structures": {
+                    "MJB-01": {"chainage_m": 1100.0, "span_text": "2x30", "span_total_m": 60.0, "page_no": 1},
+                },
+            },
+        ))
+        db.commit()
+        summary = run_project_pipeline(db, proj, actor="Test Runner")
+        assert summary["findings_generated"] >= 1
+        tcs_f = [f for f in proj.findings if "TCS Continuity" in (f.entity_label or "")]
+        assert len(tcs_f) == 1
+        # Gap 1 (1000->1200) suppressed by MJB-01 at 1100m; Gap 2 (2000->2250) caught cleanly!
+        assert tcs_f[0].grouped_count == 1
+        assert "1 segments" not in str(tcs_f[0].norm_json)
+    finally:
+        db.close()

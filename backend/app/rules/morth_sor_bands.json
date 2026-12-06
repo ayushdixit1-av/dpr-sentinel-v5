@@ -7,7 +7,7 @@
       "escalation_factor": 1.0,
       "bands": [
         { "id": "MORTH_301_EXCAVATION", "keywords": ["excavation", "earthwork in excavation", "roadway excavation"], "exclude_keywords": ["embankment", "subgrade", "backfill"], "units": ["cum", "m3", "m³"], "min": 35, "max": 350 },
-        { "id": "MORTH_305_EMBANKMENT", "keywords": ["embankment", "subgrade", "earthwork"], "exclude_keywords": ["excavation", "cutting", "dismantling", "clearing", "grubbing", "scarifying"], "units": ["cum", "m3", "m³"], "min": 180, "max": 480 },
+        { "id": "MORTH_305_EMBANKMENT", "keywords": ["embankment", "subgrade", "earthwork"], "exclude_keywords": ["excavation", "cutting", "dismantling", "clearing", "grubbing", "scarifying"], "units": ["cum", "m3", "m³"], "min": 140, "max": 480 },
         { "id": "MORTH_401_GSB", "keywords": ["granular sub-base", "gsb", "sub base"], "exclude_keywords": ["pqc", "pavement quality concrete", "cement concrete", "dlc", "lean concrete"], "units": ["cum", "m3", "m³"], "min": 1350, "max": 2800 },
         { "id": "MORTH_406_WMM", "keywords": ["wet mix macadam", "wmm"], "units": ["cum", "m3", "m³"], "min": 1650, "max": 3200 },
         { "id": "MORTH_505_DBM", "keywords": ["dense bituminous", "dbm"], "units": ["cum", "m3", "m³"], "min": 6500, "max": 11500 },

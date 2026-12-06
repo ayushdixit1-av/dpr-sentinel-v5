@@ -518,6 +518,17 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
         min_page_seen, max_page_seen = 999999, 0
         first_from_m = None
 
+        # Collect Major Bridge / Flyover / VUP / Structure chainages so TCS gaps spanning a structure are suppressed
+        struct_points_m: List[float] = []
+        for d in docs:
+            st_map = (d.extracted_json or {}).get("structures") or {}
+            st_items = st_map.items() if isinstance(st_map, dict) else [((s.get("entity_id") or ""), s) for s in st_map]
+            for eid_raw, st in st_items:
+                eid_u = str(eid_raw or "").upper()
+                if any(eid_u.startswith(p) for p in ("MJB", "VUP", "LVUP", "ROB", "FLY", "BR")):
+                    if isinstance(st.get("chainage_m"), (int, float)):
+                        struct_points_m.append(float(st["chainage_m"]))
+
         for (_, side_key), grp_list in grouped_tcs.items():
             sorted_grp = sorted(grp_list, key=lambda pair: (pair[1]["from_m"], pair[1]["to_m"]))
             total_tcs_checked += len(sorted_grp)
@@ -539,6 +550,9 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
                     prev_seg = sorted_grp[idx - 1][1]
                     gap = round(seg["from_m"] - prev_seg["to_m"], 2)
                     if abs(gap) > float(irc_pack.get("tcs_gap_overlap_tolerance_m", 1.0)):
+                        # Suppress gap if a Major Bridge / VUP / ROB sits inside the gap stretch
+                        if gap > 0 and any((prev_seg["to_m"] - 50.0) <= sp <= (seg["from_m"] + 50.0) for sp in struct_points_m):
+                            continue
                         gaps_overlaps.append({
                             "side": side_key,
                             "prev_page": prev_seg["page_no"],
@@ -592,7 +606,7 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
                     "bboxClass": "bbox-primary",
                 },
                 norm={
-                    "entityMatch": f"Schedule B TCS Table ({len(sorted_tcs)} segments)",
+                    "entityMatch": f"Schedule B TCS Table ({total_tcs_checked} segments)",
                     "leftRaw": f"{len(gaps_overlaps)} discontinuities detected",
                     "rightRaw": "0 gaps / 0 overlaps required",
                     "delta": f"Max break {max(abs(g['delta_m']) for g in gaps_overlaps):.1f} m",
@@ -1218,7 +1232,7 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
     # Pre-compute Stratified MAD (H2: strictly N >= 8 per (unit, work_category))
     mad_cfg = irc_pack.get("stratified_mad", {"min_group_size": 8, "z_threshold": 3.5})
     mad_z_map = compute_stratified_mad(
-        [r for _, r in all_boq_pairs],
+        [r for _, r in all_boq_pairs if (r.get("qty") or 0) > 0],
         min_group_size=int(mad_cfg.get("min_group_size", 8)),
         z_threshold=float(mad_cfg.get("z_threshold", 3.5)),
     )

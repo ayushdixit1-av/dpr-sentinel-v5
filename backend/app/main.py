@@ -305,6 +305,18 @@ def serialize_project_detail(db: Session, project: Project) -> dict:
             if gis_track:
                 break
 
+    # Provide synthetic NH-44 corridor polyline for the public sandbox so Leaflet GIS Map renders immediately
+    if not gis_track and project.is_sample:
+        gis_track = [
+            {"name": "Km 0+000", "chainage_m": 0.0, "lat": 27.1767, "lon": 78.0081},
+            {"name": "Km 7+500", "chainage_m": 7500.0, "lat": 27.1180, "lon": 77.9890},
+            {"name": "Km 14+200", "chainage_m": 14200.0, "lat": 27.0620, "lon": 77.9685},
+            {"name": "Km 22+800", "chainage_m": 22800.0, "lat": 26.9895, "lon": 77.9470},
+            {"name": "Km 30+500", "chainage_m": 30500.0, "lat": 26.9240, "lon": 77.9255},
+            {"name": "Km 38+000", "chainage_m": 38000.0, "lat": 26.8610, "lon": 77.9060},
+            {"name": "Km 45+200", "chainage_m": 45200.0, "lat": 26.7995, "lon": 77.8890},
+        ]
+
     return {
         "id": project.id,
         "slug": project.slug,
