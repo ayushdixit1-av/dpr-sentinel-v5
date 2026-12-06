@@ -625,16 +625,9 @@
       <div class="px-4 h-14 border-b hairline flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="./logo.svg" alt="DPR Sentinel Logo" class="w-7 h-7 rounded-lg bg-white p-0.5 object-contain shadow-sm shrink-0" />
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="font-semibold text-[13.5px] tracking-tight truncate">DPR Sentinel</span>
-            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--fg-muted)]">v5.5</span>
-          </div>
+          <span class="font-semibold text-[13.5px] tracking-tight truncate">DPR Sentinel</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="openApiModalBtn" title="Server & Database Connection" class="pill pill-muted font-mono text-[10px] cursor-pointer hover:opacity-80">
-            <span id="connDot" class="pill-dot" style="background:var(--warn)"></span>
-            <span id="connLabel">Demo</span>
-          </button>
           <button id="closeMobileDrawerBtn" class="lg:hidden btn-ghost h-7 w-7 flex items-center justify-center text-xs" aria-label="Close menu">✕</button>
         </div>
       </div>
@@ -1977,15 +1970,15 @@
       const liveBox = document.getElementById("liveUploadBox");
       const demoBox = document.getElementById("demoUploadBox");
       if (IS_LIVE_API) {
-        dot.style.background = "var(--ok)";
-        lbl.textContent = "Live DB";
+        if (dot) dot.style.background = "var(--ok)";
+        if (lbl) lbl.textContent = "Live DB";
         if (eDot) eDot.style.background = "#34d399";
         if (eLbl) eLbl.textContent = "Live Server · PostgreSQL Connected";
         liveBox.classList.remove("hidden");
         demoBox.classList.add("hidden");
       } else {
-        dot.style.background = "var(--warn)";
-        lbl.textContent = "Demo";
+        if (dot) dot.style.background = "var(--warn)";
+        if (lbl) lbl.textContent = "Demo";
         if (eDot) eDot.style.background = "#fbbf24";
         if (eLbl) eLbl.textContent = "Offline Sandbox (Log In to Wake API)";
         liveBox.classList.add("hidden");
@@ -4128,7 +4121,8 @@
     document.getElementById("exportXlsxBtn").addEventListener("click", (e) => downloadAuthFile(`/api/projects/${currentProject.id}/export.xlsx`, `NHAI_Scrutiny_${currentProject.slug}.xlsx`, e.currentTarget));
 
     // ==================== MODALS ====================
-    document.getElementById("openApiModalBtn").addEventListener("click", () => { document.getElementById("apiUrlInput").value = API_BASE; document.getElementById("apiModal").classList.remove("hidden"); });
+    const openApiBtn = document.getElementById("openApiModalBtn");
+    if (openApiBtn) openApiBtn.addEventListener("click", () => { document.getElementById("apiUrlInput").value = API_BASE; document.getElementById("apiModal").classList.remove("hidden"); });
     document.getElementById("closeApiModal").addEventListener("click", () => document.getElementById("apiModal").classList.add("hidden"));
     document.getElementById("useOfflineModeBtn").addEventListener("click", () => { IS_LIVE_API = false; updateConnectionUI(); renderAll(); document.getElementById("apiModal").classList.add("hidden"); });
     document.getElementById("saveApiUrlBtn").addEventListener("click", async () => {
