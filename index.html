@@ -719,11 +719,11 @@
           <button id="openMobileDrawerBtn" class="lg:hidden btn-ghost h-8 w-8 flex items-center justify-center shrink-0" aria-label="Open navigation">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
-          <button type="button" id="headerHeadingToggle" title="Click to toggle section description" class="min-w-0 flex items-center gap-2 text-left cursor-pointer group">
+          <div id="headerHeadingToggle" class="min-w-0 flex items-center gap-2 text-left group cursor-default py-1">
             <h1 id="pageTitle" class="text-[14.5px] font-semibold tracking-tight truncate shrink-0 group-hover:text-[var(--accent)] transition-colors">Overview</h1>
-            <span id="pageSubtitleSlash" class="text-[var(--fg-muted)] shrink-0">/</span>
-            <p id="pageSubtitle" class="text-xs text-[var(--fg-muted)] truncate">Package Readiness, Document Compliance &amp; Corridor Map</p>
-          </button>
+            <span id="pageSubtitleSlash" class="text-[var(--fg-muted)] shrink-0 hidden group-hover:inline">/</span>
+            <p id="pageSubtitle" class="text-xs text-[var(--fg-muted)] truncate hidden group-hover:block">Package Readiness, Document Compliance &amp; Corridor Map</p>
+          </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -745,6 +745,13 @@
                 <div id="popUserEmail" class="text-[11px] font-mono text-[var(--fg-muted)] truncate">officer@nhai.org</div>
               </div>
               <div id="popUserPerms" class="space-y-1 text-[11px]"></div>
+              <div class="pt-2 border-t hairline space-y-1.5">
+                <div class="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Appearance</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" id="popThemeLightBtn" onclick="setTheme(false)" class="py-1.5 px-2 rounded-lg text-[11px] font-medium border hairline flex items-center justify-center gap-1 cursor-pointer transition-colors">Light Theme</button>
+                  <button type="button" id="popThemeDarkBtn" onclick="setTheme(true)" class="py-1.5 px-2 rounded-lg text-[11px] font-medium border hairline flex items-center justify-center gap-1 cursor-pointer transition-colors">Dark Theme</button>
+                </div>
+              </div>
               <button type="button" onclick="signOut()" class="btn-danger-ghost w-full py-1.5 text-xs">Log Out</button>
             </div>
             <button id="headerLogoutBtn" onclick="signOut()" title="Log out of your session" class="btn-danger-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5">
@@ -1515,6 +1522,12 @@
       document.documentElement.classList.toggle("dark", isDark);
       themeLabel.textContent = isDark ? "Light" : "Dark";
       if (entryThemeLabel) entryThemeLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
+      const popLight = document.getElementById("popThemeLightBtn");
+      const popDark = document.getElementById("popThemeDarkBtn");
+      if (popLight && popDark) {
+        popLight.className = `py-1.5 px-2 rounded-lg text-[11px] font-medium border hairline flex items-center justify-center gap-1 cursor-pointer transition-colors ${!isDark ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "bg-[var(--surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg)]"}`;
+        popDark.className = `py-1.5 px-2 rounded-lg text-[11px] font-medium border hairline flex items-center justify-center gap-1 cursor-pointer transition-colors ${isDark ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "bg-[var(--surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg)]"}`;
+      }
       themeIcon.innerHTML = isDark
         ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
         : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
@@ -2775,10 +2788,6 @@
       document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
       document.getElementById("pageTitle").textContent = TAB_META[tab][0];
       document.getElementById("pageSubtitle").textContent = TAB_META[tab][1];
-      const subEl = document.getElementById("pageSubtitle");
-      const slashEl = document.getElementById("pageSubtitleSlash");
-      if (subEl) subEl.classList.remove("hidden");
-      if (slashEl) slashEl.classList.remove("hidden");
       if (tab === "overview") {
         setTimeout(() => {
           if (typeof GIS_LEAFLET_MAP !== "undefined" && GIS_LEAFLET_MAP) {
@@ -2803,17 +2812,6 @@
     });
 
     document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-    const headerHeadingToggle = document.getElementById("headerHeadingToggle");
-    if (headerHeadingToggle) {
-      headerHeadingToggle.addEventListener("click", () => {
-        const subEl = document.getElementById("pageSubtitle");
-        const slashEl = document.getElementById("pageSubtitleSlash");
-        if (!subEl || !slashEl) return;
-        const willShow = subEl.classList.contains("hidden");
-        subEl.classList.toggle("hidden", !willShow);
-        slashEl.classList.toggle("hidden", !willShow);
-      });
-    }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (isAnyModalOpen()) closeAllModals();
