@@ -51,6 +51,23 @@ Under NHAI Innovation Hackathon 8.0, Technical Appraisal Committees and Project 
 
 ---
 
+## Platform Visual Preview (Compact Side-by-Side Showcase)
+
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/ui-overview-workbench.png" alt="Overview GIS Corridor & Gate-1 Telemetry" width="100%" />
+      <br/><sub><strong>Overview Workbench (NH-44):</strong> Leaflet corridor alignment pins, Gate-1 Blocker banner, Severity Donut, and Cross-Document counters.</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/ui-evidence-inspector.png" alt="Dual-Pane PDF BBox Evidence Inspector" width="100%" />
+      <br/><sub><strong>Dual-Pane Evidence Inspector:</strong> Side-by-side PDF.js viewport zooming directly onto Anchor A (DPR Vol-I) vs Anchor B (Schedule-B) conflicts.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 🏗️ 1. Dual-Gate Hybrid Neuro-Symbolic Architecture (v2.2)
 
 ```mermaid
@@ -100,15 +117,17 @@ flowchart TB
 
 ---
 
-## 🔐 3. Locked 5-Role Register & Login RBAC (Brevo Email OTP + HS256 JWT)
+## 3. 5-Role RBAC &amp; Pre-Seeded Reviewer Demo Credentials
 
-* **Only Register & Login Flows:** Clean two-tab **Register** (`/api/auth/register/*`) and **Log In** (`/api/auth/login/*`) via Brevo 6-digit Email OTP — **no password/role recovery endpoint**, and Login strictly preserves existing roles (preventing privilege escalation).
-* **5 Locked Roles:**
-  * `ADMIN` (NHAI HQ): Full access + user role directory (`PATCH /api/admin/users/{id}/role`) + project deletion.
-  * `LEAD_ENGINEER` (NHAI PIU): Create pinned projects, upload DPR packages, Gate-2 sign-off, Brevo email briefs, exports.
-  * `REVIEWER` (Technical): Upload DPR packages, run pipeline, Gate-2 sign-off, exports.
-  * `CONSULTANT` (Gate-1): Create draft projects, run Gate-1 pre-submission linter, export Gate-1 register (**strictly blocked from Gate-2 officer sign-off**).
-  * `VIEWER` (Read-Only): Inspect evidence and export reports only.
+On server startup (`seed_demo_users()` in `backend/app/main.py`), one verified demonstration account per RBAC tier is idempotently provisioned for hackathon evaluation. Public self-registration (`/api/auth/register`) defaults strictly to `CONSULTANT`; elevated roles (`REVIEWER`, `LEAD_ENGINEER`, `ADMIN`) require server-side verification against `ADMIN_INVITE_SECRET`, while password reset is secured via Brevo 6-digit Email OTP (`/api/auth/forgot-password/*`).
+
+| Platform Role | Demo Email ID | Password | Enforced Server Permissions (`backend/app/auth.py`) |
+| :--- | :--- | :--- | :--- |
+| **Admin (HQ)** | `admin.demo@dprsentinel.in` | `NhaiDemo@2026` | Full platform control, project lifecycle, User Directory role assignment (`PATCH /api/admin/users/{id}/role`), Gate-2 officer sign-off, and email dispatch. |
+| **Lead Engineer** | `lead.demo@dprsentinel.in` | `NhaiDemo@2026` | Create pinned highway packages, upload multi-modal DPR files, execute audit pipeline, Gate-2 sign-off, and send scrutiny briefs. |
+| **DPR Reviewer** | `reviewer.demo@dprsentinel.in` | `NhaiDemo@2026` | Upload DPR revisions, execute cross-document scrutiny, inspect PDF bounding boxes, and record binding officer Approve / Reject decisions. |
+| **Consultant** | `consultant.demo@dprsentinel.in` | `NhaiDemo@2026` | Create package drafts, run Gate-1 pre-submission linter, and inspect defects (**strictly blocked from Gate-2 NHAI officer sign-off**). |
+| **Viewer (Read-Only)** | `viewer.demo@dprsentinel.in` | `NhaiDemo@2026` | Strictly read-only inspection across GIS corridor map, findings register, Evidence Inspector, BOQ waterfall, and PDF/Excel/CSV exports. |
 
 ---
 
