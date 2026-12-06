@@ -754,10 +754,6 @@
               </div>
               <button type="button" onclick="signOut()" class="btn-danger-ghost w-full py-1.5 text-xs">Log Out</button>
             </div>
-            <button id="headerLogoutBtn" onclick="signOut()" title="Log out of your session" class="btn-danger-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5">
-              <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-              <span>Log Out</span>
-            </button>
           </div>
 
           <!-- Guest Log In / Register Buttons -->
@@ -767,11 +763,6 @@
           </div>
 
           <div class="h-4 w-px bg-[var(--border-strong)] hidden sm:block"></div>
-
-          <button id="themeToggleBtn" aria-label="Toggle color theme" title="Toggle Dark/Light Theme" class="btn-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5">
-            <svg id="themeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            <span id="themeLabel" class="hidden md:inline">Dark</span>
-          </button>
 
           <button id="exportCsvTopBtn" title="Download Official Scrutiny Register (CSV)" class="btn-ghost h-8 px-2.5 text-xs inline-flex items-center gap-1.5">
             <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1520,7 +1511,7 @@
     const entryThemeLabel = document.getElementById("entryThemeLabel");
     function setTheme(isDark) {
       document.documentElement.classList.toggle("dark", isDark);
-      themeLabel.textContent = isDark ? "Light" : "Dark";
+      if (themeLabel) themeLabel.textContent = isDark ? "Light" : "Dark";
       if (entryThemeLabel) entryThemeLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
       const popLight = document.getElementById("popThemeLightBtn");
       const popDark = document.getElementById("popThemeDarkBtn");
@@ -1528,14 +1519,14 @@
         popLight.className = `py-1.5 px-2 rounded-lg text-[11px] font-medium border hairline flex items-center justify-center gap-1 cursor-pointer transition-colors ${!isDark ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "bg-[var(--surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg)]"}`;
         popDark.className = `py-1.5 px-2 rounded-lg text-[11px] font-medium border hairline flex items-center justify-center gap-1 cursor-pointer transition-colors ${isDark ? "bg-[var(--cta-bg)] text-[var(--cta-fg)]" : "bg-[var(--surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg)]"}`;
       }
-      themeIcon.innerHTML = isDark
+      if (themeIcon) themeIcon.innerHTML = isDark
         ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'
         : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
       try { localStorage.setItem("dpr_sentinel_theme", isDark ? "dark" : "light"); } catch (_) {}
     }
     const savedTheme = (() => { try { return localStorage.getItem("dpr_sentinel_theme"); } catch (_) { return null; } })();
     setTheme(savedTheme === "dark");
-    themeBtn.addEventListener("click", () => setTheme(!document.documentElement.classList.contains("dark")));
+    if (themeBtn) themeBtn.addEventListener("click", () => setTheme(!document.documentElement.classList.contains("dark")));
     if (entryThemeBtn) entryThemeBtn.addEventListener("click", () => setTheme(!document.documentElement.classList.contains("dark")));
 
     // ==================== BACKEND & AUTH STATE ====================
