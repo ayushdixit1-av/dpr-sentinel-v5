@@ -357,14 +357,13 @@
   <!-- ==================== FULL-SCREEN ENTRY, LOG IN & REGISTER GATE ==================== -->
   <div id="entryScreen" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12">
     <!-- Left Executive Hero Panel (60% desktop, below Auth on mobile) -->
-    <div class="entry-hero order-2 lg:order-1 lg:col-span-7 p-8 sm:p-12 xl:p-16 flex flex-col justify-between gap-10 relative overflow-hidden">
-      <div class="flex items-center justify-between gap-4">
+    <div class="entry-hero order-2 lg:order-1 lg:col-span-7 p-8 sm:p-12 xl:p-16 flex flex-col justify-between gap-6 relative overflow-hidden">
+      <div class="relative z-10 flex items-center justify-between gap-4">
         <div class="flex items-center gap-3">
           <img src="./logo.svg" alt="DPR Sentinel Logo" class="w-9 h-9 rounded-xl bg-white p-0.5 object-contain shadow-sm shrink-0" />
           <div>
             <div class="flex items-center gap-2">
               <span class="font-semibold text-[15px] tracking-tight text-white">DPR Sentinel</span>
-              <span class="font-mono text-[10.5px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-300">v5.5</span>
             </div>
             <div class="text-[11px] font-mono text-zinc-400">NHAI Engineering Appraisal Platform</div>
           </div>
@@ -375,62 +374,18 @@
         </div>
       </div>
 
-      <div class="max-w-xl space-y-7 my-auto">
-        <div class="space-y-4">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/25 text-blue-300 text-[11px] font-mono tracking-wide">
-            DETERMINISTIC DPR SCRUTINY · IRC &amp; MoRTH COMPLIANT
-          </div>
-          <h1 class="text-3xl sm:text-4xl xl:text-[42px] font-semibold tracking-[-0.03em] leading-[1.12] text-white">
-            Verify every kilometer before a single rupee is sanctioned.
-          </h1>
-          <p class="text-sm sm:text-[15px] leading-relaxed text-zinc-400">
-            Cross-check Technical Schedules (A–D), Civil 3D Excel curve reports, GIS KMZ corridors, engineering drawings, and BOQs with <span class="text-zinc-100 font-medium">zero-hallucination math</span> and side-by-side visual proof.
-          </p>
-        </div>
-
-        <!-- Crisp 3-Stage NHAI Appraisal Workflow Card -->
-        <div class="entry-glass rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-400">
-            <span class="text-zinc-200 font-medium">End-to-End Corridor Verification Flow</span>
-            <span>IRC:SP:84 · IRC:SP:87 · MoRTH SoR</span>
-          </div>
-          <svg viewBox="0 0 540 52" class="w-full h-auto" aria-hidden="true">
-            <line x1="16" y1="28" x2="524" y2="28" stroke="rgba(255,255,255,0.16)" stroke-width="3" stroke-linecap="round"/>
-            <line x1="16" y1="28" x2="432" y2="28" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" opacity="0.72"/>
-            <circle cx="16" cy="28" r="3.5" fill="#fafafa"/>
-            <circle cx="130" cy="14" r="4.5" fill="#fbbf24" stroke="#09090b" stroke-width="1.5"/>
-            <line x1="130" y1="18.5" x2="130" y2="28" stroke="#fbbf24" stroke-width="1.2" opacity="0.65"/>
-            <circle cx="268" cy="14" r="4.5" fill="#34d399" stroke="#09090b" stroke-width="1.5"/>
-            <line x1="268" y1="18.5" x2="268" y2="28" stroke="#34d399" stroke-width="1.2" opacity="0.65"/>
-            <circle cx="402" cy="14" r="4.5" fill="#60a5fa" stroke="#09090b" stroke-width="1.5"/>
-            <line x1="402" y1="18.5" x2="402" y2="28" stroke="#60a5fa" stroke-width="1.2" opacity="0.65"/>
-            <circle cx="524" cy="14" r="5" fill="#f87171" stroke="#09090b" stroke-width="1.5"/>
-            <line x1="524" y1="19" x2="524" y2="28" stroke="#f87171" stroke-width="1.2" opacity="0.75"/>
-            <text x="16" y="46" fill="#a1a1aa" font-size="9.5" font-family="JetBrains Mono, monospace">Km 0+000</text>
-            <text x="270" y="46" text-anchor="middle" fill="#a1a1aa" font-size="9.5" font-family="JetBrains Mono, monospace">3-Way GIS ↔ Civil 3D Excel ↔ Schedule Proof</text>
-            <text x="524" y="46" text-anchor="end" fill="#f87171" font-size="9.5" font-family="JetBrains Mono, monospace">Mismatch Flagged</text>
-          </svg>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-[11.5px]">
-            <div class="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3 space-y-1">
-              <div class="font-mono text-[10px] text-emerald-400">01 · INGEST PACKAGE</div>
-              <div class="text-zinc-100 font-medium">Multi-Format DPR</div>
-              <div class="text-[11px] text-zinc-400">Parses Schedules, Excel, KMZ &amp; checks digital PDF quality.</div>
-            </div>
-            <div class="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3 space-y-1">
-              <div class="font-mono text-[10px] text-blue-400">02 · VERIFY RULES</div>
-              <div class="text-zinc-100 font-medium">IRC &amp; Schedule-D</div>
-              <div class="text-[11px] text-zinc-400">Exact BOQ math &amp; respects approved Schedule-D deviations.</div>
-            </div>
-            <div class="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3 space-y-1">
-              <div class="font-mono text-[10px] text-amber-400">03 · OFFICER SIGN-OFF</div>
-              <div class="text-zinc-100 font-medium">Audit-Ready Register</div>
-              <div class="text-[11px] text-zinc-400">Visual proof viewer + tamper-evident Scrutiny exports.</div>
-            </div>
+      <div class="relative z-10 my-auto flex-1 flex items-center justify-center py-4">
+        <div class="w-full rounded-2xl overflow-hidden border border-blue-400/20 shadow-2xl relative bg-[#090d16]">
+          <img src="./india-gate-hero.jpg" alt="India Gate, New Delhi" class="w-full h-[360px] sm:h-[430px] object-cover object-center opacity-95" />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#09090b]/85 via-blue-950/15 to-[#09090b]/35 pointer-events-none"></div>
+          <div class="absolute bottom-4 left-5 right-5 flex items-center justify-between text-[11px] font-mono text-blue-200/85">
+            <span>INDIA GATE · KARTAVYA PATH, NEW DELHI</span>
+            <span>NHAI INFRASTRUCTURE</span>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10 text-[11px] font-mono text-zinc-400">
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10 text-[11px] font-mono text-zinc-400">
         <span>Tamper-Evident SHA-256 Audit Log</span>
         <span>5-Role Access Control · Sovereign Cloud Ready</span>
       </div>
