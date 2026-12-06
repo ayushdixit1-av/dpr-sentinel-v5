@@ -280,6 +280,6 @@ def build_audit_summary_email_html(project_name: str, code_pack: str, findings: 
         </thead>
         <tbody>{rows_html}</tbody>
       </table>
-      <p style="margin:16px 0 0;font-size:11.5px;color:#71717a;">Notice: Pending Field &amp; Geotechnical Appraisal. Inspect live evidence at https://ayushdixit1-av.github.io/dpr-sentinel-v5/</p>
+      <p style="margin:16px 0 0;font-size:11.5px;color:#71717a;">Notice: Pending Field &amp; Geotechnical Appraisal. Inspect live evidence at https://dpr-sentinel-v5.vercel.app</p>
     </div>
     """

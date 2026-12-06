@@ -22,5 +22,5 @@ services:
         sync: false
       - key: BREVO_SENDER_NAME
         value: "DPR Sentinel v5.0"
-      - key: CORS_ORIGINS
-        value: "https://ayushdixit1-av.github.io"
+      - key: ALLOWED_ORIGINS
+        value: "https://dpr-sentinel-v5.vercel.app,https://ayushdixit1-av.github.io"

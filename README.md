@@ -14,7 +14,7 @@
 </table>
 
 <p align="left">
-  <a href="https://ayushdixit1-av.github.io/dpr-sentinel-v5/"><img src="https://img.shields.io/badge/Frontend-GitHub%20Pages-09090b?style=for-the-badge&logo=github" alt="Live Frontend"/></a>
+  <a href="https://dpr-sentinel-v5.vercel.app"><img src="https://img.shields.io/badge/Frontend-Vercel%20Live-09090b?style=for-the-badge&logo=vercel" alt="Live Frontend"/></a>
   <a href="https://dpr-sentinel-v5-api.onrender.com/api/health"><img src="https://img.shields.io/badge/Backend-Render%20FastAPI-2563eb?style=for-the-badge&logo=fastapi" alt="Live Backend"/></a>
   <a href="https://dpr-sentinel-v5-api.onrender.com/docs"><img src="https://img.shields.io/badge/API%20Docs-OpenAPI%203.1-059669?style=for-the-badge&logo=swagger" alt="Swagger Docs"/></a>
   <a href="https://neon.tech/"><img src="https://img.shields.io/badge/Database-Neon%20PostgreSQL-00e599?style=for-the-badge&logo=postgresql" alt="Database"/></a>
@@ -44,7 +44,7 @@ Under NHAI Innovation Hackathon 8.0, Technical Appraisal Committees and Project 
 
 | Service | Endpoint | Purpose |
 | :--- | :--- | :--- |
-| **Web Workbench (SPA)** | https://ayushdixit1-av.github.io/dpr-sentinel-v5/ | Dual-Gate UI with Leaflet corridor map, PDF.js bounding-box Evidence Inspector, BOQ waterfall, and NHAI brief exports |
+| **Web Workbench (SPA)** | https://dpr-sentinel-v5.vercel.app | Dual-Gate UI with Leaflet corridor map, PDF.js bounding-box Evidence Inspector, BOQ waterfall, and NHAI brief exports |
 | **REST API Engine** | https://dpr-sentinel-v5-api.onrender.com | FastAPI neuro-symbolic verification backend with `5`-role JWT/OTP RBAC &amp; PostgreSQL evidence graph |
 | **System Health Check** | https://dpr-sentinel-v5-api.onrender.com/api/health | Live status reporting database connectivity, auth flows, Brevo SMTP, and Gemini Vision secret readiness |
 | **OpenAPI 3.1 Docs** | https://dpr-sentinel-v5-api.onrender.com/docs | Interactive schema &amp; request tester for all endpoints |
@@ -72,7 +72,7 @@ Under NHAI Innovation Hackathon 8.0, Technical Appraisal Committees and Project 
 
 ```mermaid
 flowchart TB
-    subgraph Client["Layer 1 — Dual-Gate Workbench (GitHub Pages / Air-Gapped NIC)"]
+    subgraph Client["Layer 1 — Dual-Gate Workbench (Vercel Cloud / Air-Gapped NIC)"]
         G1["Gate 1: Consultant Pre-Submission Linter<br/>Blocks CONFIRMED CRITICAL & NON_DIGITAL PDFs"]
         G2["Gate 2: NHAI Officer Appraisal UI<br/>Corridor Heatbar · Split PDF.js (HTTP 206) · Scrutiny Exports"]
     end

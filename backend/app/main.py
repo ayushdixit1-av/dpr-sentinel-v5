@@ -56,8 +56,8 @@ app = FastAPI(
     description="Dual-Gate Hybrid Neuro-Symbolic Engineering Document Intelligence, Cross-Modal Reconciliation (PDF/Excel/KMZ/CAD), Declarative IRC/MoRTH/SoR Validation, Locked 5-Role Register/Login RBAC.",
 )
 
-# CORS: Allow GitHub Pages frontend + local dev; configurable via ALLOWED_ORIGINS env var
-_raw_origins = (os.getenv("ALLOWED_ORIGINS") or "https://ayushdixit1-av.github.io,http://localhost:8000,http://localhost:5173,http://127.0.0.1:8000").strip()
+# CORS: Allow Vercel production frontend (+ GitHub Pages fallback & local dev); configurable via ALLOWED_ORIGINS env var
+_raw_origins = (os.getenv("ALLOWED_ORIGINS") or "https://dpr-sentinel-v5.vercel.app,https://ayushdixit1-av.github.io,http://localhost:8000,http://localhost:5173,http://127.0.0.1:8000").strip()
 _allowed_origins = ["*"] if _raw_origins == "*" else [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
 app.add_middleware(
