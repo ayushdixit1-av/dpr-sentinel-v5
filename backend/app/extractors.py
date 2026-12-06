@@ -885,6 +885,39 @@ def extract_pdf_intelligence(pdf_bytes: bytes, filename: str, doc_type: str) -> 
                         for r_i, row in enumerate(extracted_rows):
                             cells = [(c or "").replace("\n", " ").strip() for c in row]
                             if len(cells) < 6:
+                                if doc_type_u == "DPR" and len(cells) >= 3:
+                                    item_no = cells[0]
+                                    desc = cells[1]
+                                    stated = parse_number(cells[-1]) or parse_number(cells[2])
+                                    if (
+                                        re.match(r"^(?:\d+(?:\.\d+)?|[IVXLCDM]+)$", item_no, re.I)
+                                        and desc
+                                        and not re.search(r"\b(total|sub[- ]?total|grand\s+total|sl\.?\s*no)\b", desc, re.I)
+                                        and stated is not None
+                                        and stated > 1000
+                                    ):
+                                        rb = row_objs[r_i].bbox if r_i < len(row_objs) else (40, 120, pw - 40, 145)
+                                        x0, y0, x1, y1 = rb
+                                        boq_rows.append({
+                                            "item_no": item_no,
+                                            "description": desc,
+                                            "work_category": infer_work_category(desc),
+                                            "unit": "LS",
+                                            "qty": 1.0,
+                                            "rate": stated,
+                                            "stated": stated,
+                                            "formula_str": None,
+                                            "is_hardcoded_override": False,
+                                            "page_no": p_no,
+                                            "bbox_pct": {
+                                                "x": round(max(0.0, (x0 / pw) * 100.0), 2),
+                                                "y": round(max(0.0, (y0 / ph) * 100.0), 2),
+                                                "w": round(min(100.0, ((x1 - x0) / pw) * 100.0), 2),
+                                                "h": round(min(100.0, ((y1 - y0) / ph) * 100.0), 2),
+                                            },
+                                            "bbox_pts": [int(x0), int(y0), int(x1 - x0), int(y1 - y0)],
+                                            "snippet": f"{item_no} | {desc} | LS | 1 | {cells[-1]}",
+                                        })
                                 continue
                             item_no = cells[0]
                             if not re.match(r"^\d+(\.\d+)?$", item_no):

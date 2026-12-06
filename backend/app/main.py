@@ -94,7 +94,7 @@ class PasswordRegisterPayload(BaseModel):
     email: str
     full_name: str
     password: str
-    role: str = "LEAD_ENGINEER"  # ADMIN | LEAD_ENGINEER | REVIEWER | CONSULTANT | VIEWER
+    role: str = "CONSULTANT"  # ADMIN | LEAD_ENGINEER | REVIEWER | CONSULTANT | VIEWER
     admin_invite_secret: Optional[str] = None
 
 
@@ -486,17 +486,17 @@ def register_with_password(payload: PasswordRegisterPayload, db: Session = Depen
     if len(password) > 128:
         raise HTTPException(status_code=400, detail="Password must be 128 characters or fewer.")
 
-    role = (payload.role or "LEAD_ENGINEER").strip().upper()
+    role = (payload.role or "CONSULTANT").strip().upper()
     if role not in VALID_ROLES:
         raise HTTPException(status_code=400, detail=f"Invalid role. Choose from: {', '.join(sorted(VALID_ROLES))}")
-    if role == "ADMIN":
+    if role in {"ADMIN", "LEAD_ENGINEER", "REVIEWER"}:
         invite_secret = (os.getenv("ADMIN_INVITE_SECRET") or "").strip()
         is_sqlite_dev = "sqlite" in (os.getenv("DATABASE_URL") or "").lower()
         if invite_secret:
             if (payload.admin_invite_secret or "").strip() != invite_secret:
-                raise HTTPException(status_code=403, detail="Admin registration requires a valid ADMIN_INVITE_SECRET.")
+                raise HTTPException(status_code=403, detail=f"{role} registration requires a valid Officer/Admin Invite Secret.")
         elif not is_sqlite_dev:
-            raise HTTPException(status_code=403, detail="Public ADMIN self-registration is disabled. Contact an existing Admin.")
+            raise HTTPException(status_code=403, detail=f"Public {role} self-registration is disabled. Contact an existing Admin.")
 
     now = datetime.now(timezone.utc)
     user = User(

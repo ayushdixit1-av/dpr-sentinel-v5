@@ -102,6 +102,9 @@
         height: 155px !important;
       }
     }
+    html.dark canvas.pdf-canvas-page {
+      filter: brightness(0.92) contrast(1.04);
+    }
 
     * { box-sizing: border-box; }
     html, body {
@@ -522,29 +525,33 @@
                 <span class="text-[10.5px] font-mono text-[var(--fg-muted)]">Assigned on registration</span>
               </div>
               <div class="grid grid-cols-2 gap-2" id="roleCardsGrid">
-                <button type="button" data-role="ADMIN" class="auth-role-card">
-                  <div class="text-xs font-semibold text-[var(--fg)]">Admin (HQ)</div>
-                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Full control &amp; users</div>
-                </button>
-                <button type="button" data-role="LEAD_ENGINEER" class="auth-role-card selected">
-                  <div class="text-xs font-semibold text-[var(--fg)]">Lead Engineer</div>
-                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Officer sign-off &amp; email</div>
-                </button>
-                <button type="button" data-role="REVIEWER" class="auth-role-card">
-                  <div class="text-xs font-semibold text-[var(--fg)]">DPR Reviewer</div>
-                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Upload &amp; sign-off</div>
-                </button>
-                <button type="button" data-role="CONSULTANT" class="auth-role-card">
+                <button type="button" data-role="CONSULTANT" class="auth-role-card selected">
                   <div class="text-xs font-semibold text-[var(--fg)]">Consultant</div>
                   <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Pre-submission check</div>
                 </button>
-                <button type="button" data-role="VIEWER" class="auth-role-card col-span-2 flex items-center justify-between">
-                  <div>
-                    <div class="text-xs font-semibold text-[var(--fg)]">Viewer (Read-Only)</div>
-                    <div class="text-[10.5px] text-[var(--fg-muted)]">Inspect &amp; export scrutiny registers only</div>
-                  </div>
-                  <span class="font-mono text-[10px] text-[var(--fg-muted)]">READ</span>
+                <button type="button" data-role="VIEWER" class="auth-role-card">
+                  <div class="text-xs font-semibold text-[var(--fg)]">Viewer (Read-Only)</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Inspect &amp; export only</div>
                 </button>
+                <button type="button" data-role="REVIEWER" class="auth-role-card">
+                  <div class="text-xs font-semibold text-[var(--fg)]">DPR Reviewer</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Officer sign-off (Invite)</div>
+                </button>
+                <button type="button" data-role="LEAD_ENGINEER" class="auth-role-card">
+                  <div class="text-xs font-semibold text-[var(--fg)]">Lead Engineer</div>
+                  <div class="text-[10.5px] text-[var(--fg-muted)] mt-0.5">Gate-2 &amp; email (Invite)</div>
+                </button>
+                <button type="button" data-role="ADMIN" class="auth-role-card col-span-2 flex items-center justify-between">
+                  <div>
+                    <div class="text-xs font-semibold text-[var(--fg)]">Admin (HQ)</div>
+                    <div class="text-[10.5px] text-[var(--fg-muted)]">Full control &amp; user governance (Requires Invite Code)</div>
+                  </div>
+                  <span class="font-mono text-[10px] text-[var(--fg-muted)]">INVITE</span>
+                </button>
+              </div>
+              <div id="adminInviteWrap" class="hidden space-y-1.5 pt-1">
+                <label for="authInviteSecretInput" class="block text-xs font-medium text-[var(--fg-secondary)]">Officer / Admin Invite Code</label>
+                <input id="authInviteSecretInput" type="password" autocomplete="off" placeholder="Required for Reviewer, Lead Engineer, or Admin" class="input-clean w-full text-sm px-3.5 py-2" />
               </div>
             </div>
           </div>
@@ -1533,7 +1540,7 @@
     let AUTH_TOKEN = (() => { try { return localStorage.getItem("dpr_sentinel_jwt") || ""; } catch (_) { return ""; } })();
     let CURRENT_USER = null;
     let AUTH_MODE = "login"; // strictly 'login' | 'register' (ZERO recovery)
-    let SELECTED_REGISTER_ROLE = "LEAD_ENGINEER";
+    let SELECTED_REGISTER_ROLE = "CONSULTANT";
     let PENDING_OTP_EMAIL = "";
     let HAS_ENTERED_APP = false;
     let RESEND_COOLDOWN_SEC = 0;
@@ -1666,6 +1673,96 @@
       auditLog: [
         { time: "2026-12-06 09:15", user: "System", role: "SYSTEM", findingId: "DEMO", action: "INGESTED", note: "Public NH-44 synthetic sandbox initialized (5 documents, 6 findings).", prevHash: "GENESIS", eventHash: "demo000001" },
         { time: "2026-12-06 09:22", user: "A. Sharma", role: "REVIEWER", findingId: "FND-105", action: "APPROVED", note: "Curve C-12 radius 420 m verified against IRC:SP:84-2019 Cl. 2.9.", prevHash: "demo000001", eventHash: "9c41f8e2b0" }
+      ]
+    },
+    {
+      id: "demo-nh753b-sanitized", slug: "nh753b-benchmark", name: "NH-753B Sagbara–Netrang Benchmark (56.0 km · 25 Findings)",
+      codePack: "IRC:SP:73-2018", morth: "MoRTH 5th Rev", stateCode: "GJ", sorYear: 2025, circularCutoff: "2025-03-31",
+      terrainClass: "plain_rolling", revision: "Benchmark", mode: "EPC", isSample: true, isPrivate: false, gate1Status: "BLOCKED",
+      corridorBounds: { minM: 82000, maxM: 138000, minLabel: "Km 82+000", maxLabel: "Km 138+000", lengthKm: 56.0 },
+      gisTrack: [
+        { lat: 21.5410, lon: 73.7920, chainage_m: 82000 },
+        { lat: 21.5780, lon: 73.7150, chainage_m: 92000 },
+        { lat: 21.6120, lon: 73.6340, chainage_m: 102000 },
+        { lat: 21.6480, lon: 73.5490, chainage_m: 112000 },
+        { lat: 21.6820, lon: 73.4620, chainage_m: 122000 },
+        { lat: 21.7140, lon: 73.3810, chainage_m: 130000 },
+        { lat: 21.7450, lon: 73.3040, chainage_m: 138000 }
+      ],
+      telemetry: { severityCounts: { CRITICAL: 4, MAJOR: 11, MINOR: 7, ADVISORY: 3 }, classificationCounts: { CONFIRMED: 23, POTENTIAL: 1, UNABLE_TO_VALIDATE: 1 }, decisionCounts: { PENDING: 25, APPROVED: 0, REJECTED: 0, MODIFIED: 0, NEEDS_RE_REVIEW: 0 }, aiTaintedFindings: 1, canonicalEntities: 84, scheduleDDeviations: 2, totalDocuments: 10, vectorCompliantDocs: 10 },
+      revisionDiff: {
+        openCriticalMajor: [
+          { id: "FND-201", entity: "3-Way Corridor Length Drift · 2.00 m", severity: "CRITICAL", note: "GIS KMZ vs Civil 3D Excel vs Schedule B", decision: "PENDING" },
+          { id: "FND-202", entity: "Cost Abstract Formula Drift · 1,321 cells", severity: "CRITICAL", note: "Hardcoded literals & formula overrides", decision: "PENDING" }
+        ],
+        needsReReview: [],
+        signedOff: []
+      },
+      documents: [
+        { id: null, docCode: "BM-01", name: "Schedule_B_Sanitized_Benchmark.pdf", fileFormat: "PDF", type: "SCHEDULE", version: "v1.0", pages: 68, vectorPct: 100, gate: "PASS", gateNote: "Digital PDF · 57 MCW TCS segments", ocr: "99.4%", sha: "753b01…a10c" },
+        { id: null, docCode: "BM-02", name: "Schedule_D_Deviation_Register.pdf", fileFormat: "PDF", type: "SCHEDULE", version: "v1.0", pages: 18, vectorPct: 100, gate: "PASS", gateNote: "Digital PDF · 2 Dual-Path overrides", ocr: "99.4%", sha: "753b02…b21d" },
+        { id: null, docCode: "BM-03", name: "Civil3D_Alignment_Curve_Report.xlsx", fileFormat: "XLSX", type: "ALIGNMENT", version: "v1.0", pages: 4, vectorPct: 100, gate: "PASS", gateNote: "Streaming Excel · 52 Curve checks", ocr: "100%", sha: "753b03…c32e" },
+        { id: null, docCode: "BM-04", name: "Corridor_Centerline_56km.kmz", fileFormat: "KMZ", type: "GIS", version: "v1.0", pages: 1, vectorPct: 100, gate: "PASS", gateNote: "KMZ Centerline · 56.000 km", ocr: "100%", sha: "753b04…d43f" },
+        { id: null, docCode: "BM-05", name: "TCS_Standard_Drawings_CAD.pdf", fileFormat: "PDF", type: "DRAWING", version: "v1.0", pages: 20, vectorPct: 100, gate: "PASS", gateNote: "CAD Linework · Manual Review", ocr: "99.1%", sha: "753b05…e54a" }
+      ],
+      findings: [
+        {
+          id: "FND-201", fingerprint: "bm753b201a", evidenceHash: "bm753bev201", aiTainted: false,
+          entityId: "CORR-LEN", entityLabel: "3-Way Corridor Length · Km 82–138", category: "3-Way GIS ↔ Excel ↔ Schedule",
+          severity: "CRITICAL", classification: "CONFIRMED", confidence: 100, decision: "PENDING",
+          chainageM: 82000, chainageLabel: "Km 82+000", codeClause: "IRC:SP:73-2018 · 3-Way Alignment Consistency",
+          suggestedAction: "Reconcile 2.00 m centerline length discrepancy between KMZ (56,002.0 m), Civil 3D Excel (56,000.0 m), and Schedule B (56.000 km).",
+          groupedCount: 1, childItems: [],
+          summary: "3-Way corridor length drift of +2.00 m detected across GIS KMZ, Civil 3D Alignment Report, and Schedule B.",
+          leftDoc: { title: "Corridor_Centerline_56km.kmz", meta: "KMZ Centerline", conf: "Geodesic 100%", tag: "GIS KMZ", header: "3-WAY CORRIDOR LENGTH", before: "Sagbara–Netrang Corridor", highlight: "Geodesic Length: 56,002.00 m | Chainage: Km 82+000 to Km 138+000", after: "Matched against Civil 3D & Schedule B", bboxClass: "bbox-err" },
+          rightDoc: { title: "Civil3D_Alignment_Curve_Report.xlsx", meta: "Alignment Summary", conf: "100%", tag: "CIVIL 3D EXCEL", header: "DESIGN CENTERLINE", before: "End Station − Start Station", highlight: "Design Length: 56,000.00 m | Delta vs KMZ: −2.00 m", after: "Schedule B states 56.000 km", bboxClass: "bbox-primary" },
+          norm: { entityMatch: "Corridor Centerline (56 km)", leftRaw: "56,002.00 m", rightRaw: "56,000.00 m", delta: "+2.00 m drift", rule: "3-Way GIS ↔ Excel ↔ Schedule", sufficiency: "3/3 sources verified" }
+        },
+        {
+          id: "FND-202", fingerprint: "bm753b202b", evidenceHash: "bm753bev202", aiTainted: false,
+          entityId: "BOQ-ABS", entityLabel: "Cost Abstract · 1,321 Formula Overrides", category: "BOQ Validation",
+          severity: "CRITICAL", classification: "CONFIRMED", confidence: 100, decision: "PENDING",
+          chainageM: 102000, chainageLabel: "Km 102+000", codeClause: "Dual-Pass Excel Formula Audit · Rule BOQ-FORMULA-01",
+          suggestedAction: "Replace 1,321 hardcoded literal Amount cells with dynamic =Qty*Rate formulas across Cost Abstract sheets.",
+          groupedCount: 1321, childItems: [],
+          summary: "Detected 1,321 static hardcoded numeric overrides in Cost Abstract sheets where sibling rows use dynamic formulas (+₹1,42,50,000 variance).",
+          leftDoc: { title: "Civil3D_Alignment_Curve_Report.xlsx", meta: "Cost Abstract · 1,321 cells", conf: "Deterministic 100%", tag: "FORMULA OVERRIDE", header: "DUAL-PASS EXCEL AUDIT", before: "Pass 2 (data_only=False)", highlight: "Observed literal values instead of =Qty*Rate formula across 1,321 rows", after: "Audit blocks Gate-1", bboxClass: "bbox-err" },
+          rightDoc: { title: "Deterministic BOQ Calculator", meta: "BOQ-FORMULA-01", conf: "100%", tag: "SPREADSHEET INTEGRITY", header: "FORMULA GOVERNANCE", before: "Expected dynamic formula", highlight: "Total Cost Exposure Flagged: +₹1,42,50,000", after: "Zero-LLM Verification", bboxClass: "bbox-primary" },
+          norm: { entityMatch: "Cost Abstract (1,321 cells)", leftRaw: "Hardcoded Literals", rightRaw: "Dynamic =Qty*Rate", delta: "+₹1,42,50,000 variance", rule: "BOQ-FORMULA-01", sufficiency: "Dual-pass openpyxl proof" }
+        },
+        {
+          id: "FND-203", fingerprint: "bm753b203c", evidenceHash: "bm753bev203", aiTainted: false,
+          entityId: "CURVE-52", entityLabel: "Horizontal Curves · 52 Radii Checks", category: "IRC/MoRTH Compliance",
+          severity: "MAJOR", classification: "CONFIRMED", confidence: 99, decision: "PENDING",
+          chainageM: 112000, chainageLabel: "Km 112+000", codeClause: "IRC:SP:73-2018 Cl. 2.9 · Curve Radius & Micro-Tangents",
+          suggestedAction: "Review 52 horizontal curve radii and 0.167 m micro-tangents in Civil 3D alignment against IRC:SP:73-2018.",
+          groupedCount: 52, childItems: [],
+          summary: "Flagged 52 horizontal curve / micro-tangent geometric checks (min tangent 0.167 m; max downgrade -3.302%) in Civil 3D alignment.",
+          leftDoc: { title: "Civil3D_Alignment_Curve_Report.xlsx", meta: "Horizontal Geometry · 52 rows", conf: "100%", tag: "CIVIL 3D CURVES", header: "HORIZONTAL & VERTICAL GEOMETRY", before: "Design Speed 80/100 km/h", highlight: "Min Tangent: 0.167 m | Vertical Gradient: −3.302%", after: "Requires IRC Cl. 2.9 review", bboxClass: "bbox-warn" },
+          rightDoc: { title: "IRC:SP:73-2018 Rule Engine", meta: "Cl. 2.9 Geometric Design", conf: "100%", tag: "STANDARD CHECK", header: "IRC:SP:73-2018", before: "2-Lane + Paved Shoulder", highlight: "Micro-tangent < 15 m & grade > 3.3% flagged for Schedule-D check", after: "Deterministic", bboxClass: "bbox-primary" },
+          norm: { entityMatch: "52 Alignment Curves", leftRaw: "0.167 m tangent / -3.302%", rightRaw: "IRC:SP:73-2018 limits", delta: "52 grouped checks", rule: "IRC:SP:73-2018 Cl. 2.9", sufficiency: "Excel HCR/VCR verified" }
+        },
+        {
+          id: "FND-204", fingerprint: "bm753b204d", evidenceHash: "bm753bev204", aiTainted: false,
+          entityId: "SCHED-D-11", entityLabel: "Schedule-D Cl. 11 · Approved Deviation", category: "Schedule-D Deviation Governance",
+          severity: "ADVISORY", classification: "CONFIRMED", confidence: 99, decision: "PENDING",
+          chainageM: 122000, chainageLabel: "Km 122+000", codeClause: "Schedule-D Dual-Path Deviation Override",
+          suggestedAction: "Documented in Schedule-D p.11; retain as Advisory for Authority Engineer confirmation.",
+          groupedCount: 1, childItems: [],
+          summary: "Schedule-D p.11 approved deviation override active for built-up stretch cross-section; downgraded from MAJOR to ADVISORY.",
+          leftDoc: { title: "Schedule_D_Deviation_Register.pdf", meta: "Page 11", conf: "Digital 99.4%", tag: "SCHEDULE-D OVERRIDE", header: "APPROVED DEVIATIONS", before: "Dual-Path Rule", highlight: "Cl. 11 | Built-up stretch width deviation approved in Schedule D", after: "Downgraded to Advisory", bboxClass: "bbox-primary" },
+          rightDoc: { title: "Schedule_B_Sanitized_Benchmark.pdf", meta: "Page 61 · Placeholder", conf: "99.4%", tag: "SCHEDULE B REF", header: "CROSS REFERENCE", before: "TCS Built-up", highlight: "Cross-referenced to Schedule D p.11", after: "Verified", bboxClass: "bbox-primary" },
+          norm: { entityMatch: "Schedule-D Cl. 11", leftRaw: "Approved Override", rightRaw: "Schedule B p.61", delta: "Downgraded → ADVISORY", rule: "Schedule-D Dual-Path", sufficiency: "2/2 PDF anchors" }
+        }
+      ],
+      boqItems: [
+        { item: "3.02", desc: "Embankment Construction (GJ:2025 SoR Calibrated)", workCategory: "EARTHWORK", unit: "Cum", qty: 185000, rate: 162, stated: 29970000, computed: 29970000, sorBandStatus: "IN_BAND (MORTH_305_EMBANKMENT)", status: "OK", note: "Verified", findingId: "" },
+        { item: "6.01", desc: "RCC M35 Concrete for Structures (GJ:2025 SoR)", workCategory: "STRUCTURES", unit: "Cum", qty: 8400, rate: 6279, stated: 52743600, computed: 52743600, sorBandStatus: "IN_BAND (MORTH_1700_CONCRETE_M35)", status: "OK", note: "Verified", findingId: "" },
+        { item: "6.04", desc: "Plain/Reinforced Cement Concrete Retaining Wall", workCategory: "STRUCTURES", unit: "Cum", qty: 3200, rate: 6144, stated: 19660800, computed: 19660800, sorBandStatus: "NO_BAND_MATCH", status: "OK", note: "Verified", findingId: "" },
+        { item: "9.01", desc: "Cost Abstract Formula Override Group (1,321 cells)", workCategory: "GENERAL", unit: "LS", qty: 1, rate: 14250000, stated: 28500000, computed: 14250000, sorBandStatus: "NO_BAND_MATCH", status: "ERR_MATH", note: "Math +₹1,42,50,000", findingId: "FND-202" }
+      ],
+      auditLog: [
+        { time: "2026-12-06 11:45", user: "Benchmark Runner", role: "SYSTEM", findingId: "NH-753B", action: "INGESTED", note: "Sanitized NH-753B 56.0 km benchmark loaded (10 files, GJ:2025 SoR, 0 false concrete flags).", prevHash: "GENESIS", eventHash: "753b9f12a0" }
       ]
     }];
 
@@ -2206,6 +2303,8 @@
         document.querySelectorAll("#roleCardsGrid .auth-role-card").forEach(b => b.classList.remove("selected"));
         btn.classList.add("selected");
         SELECTED_REGISTER_ROLE = btn.dataset.role;
+        const invWrap = document.getElementById("adminInviteWrap");
+        if (invWrap) invWrap.classList.toggle("hidden", !["ADMIN", "LEAD_ENGINEER", "REVIEWER"].includes(SELECTED_REGISTER_ROLE));
       });
     });
 
@@ -2316,8 +2415,9 @@
       lbl.textContent = isReg ? "Creating account…" : "Signing in…";
       try {
         const endpoint = isReg ? "/api/auth/register" : "/api/auth/login";
+        const inviteSecret = (document.getElementById("authInviteSecretInput")?.value || "").trim();
         const body = isReg
-          ? { email, full_name, password, role: SELECTED_REGISTER_ROLE }
+          ? { email, full_name, password, role: SELECTED_REGISTER_ROLE, ...(inviteSecret ? { admin_invite_secret: inviteSecret } : {}) }
           : { email, password };
         const res = await apiFetch(endpoint, {
           method: "POST",
@@ -2712,7 +2812,11 @@
     // ==================== HEADER META & EXECUTIVE OVERVIEW ====================
     function renderHeaderMeta() {
       const sel = document.getElementById("projectSelect");
-      sel.innerHTML = projectList.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.revision)})</option>`).join("");
+      const combinedList = [
+        ...projectList,
+        ...DEMO_PROJECTS.filter(dp => dp.id === "demo-nh753b-sanitized" && !projectList.some(p => String(p.id) === String(dp.id)))
+      ];
+      sel.innerHTML = combinedList.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.revision)})</option>`).join("");
       sel.value = String(currentProject.id);
       sel.title = `${currentProject.name} · ${currentProject.revision}`;
 
@@ -3167,7 +3271,7 @@
           stage.className = "relative block";
           stage.style.width = `${Math.max(80, Math.round((PDF_ZOOM / 1.2) * 100))}%`;
           const canvas = document.createElement("canvas");
-          canvas.width = vp.width; canvas.height = vp.height; canvas.className = "w-full h-auto block";
+          canvas.width = vp.width; canvas.height = vp.height; canvas.className = "w-full h-auto block pdf-canvas-page";
           stage.appendChild(canvas);
           if (doc.bbox_pct) {
             const box = document.createElement("div");
@@ -3645,6 +3749,15 @@
     // ==================== PROJECT SWITCH, DELETE & SANDBOX RESET ====================
     document.getElementById("projectSelect").addEventListener("change", async (e) => {
       const id = e.target.value;
+      const localDemo = DEMO_PROJECTS.find(dp => String(dp.id) === String(id));
+      if (localDemo && (!IS_LIVE_API || String(id).startsWith("demo-"))) {
+        currentProject = localDemo;
+        activeFindingId = (currentProject.findings || [])[0]?.id || "";
+        clearPdfCache();
+        syncFindingCategoryOptions();
+        renderAll();
+        return;
+      }
       if (IS_LIVE_API) {
         try {
           currentProject = await apiFetch(`/api/projects/${id}`);
