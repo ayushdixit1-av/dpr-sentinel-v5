@@ -79,6 +79,10 @@
       --glass: rgba(9, 9, 11, 0.84);
     }
 
+    html.dark .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
+
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
@@ -801,7 +805,7 @@
                 </div>
               </div>
               <div id="gisLeafletWrap" class="hidden rounded-xl overflow-hidden border hairline">
-                <div id="gisLeafletMap" style="height:195px;width:100%;z-index:1;"></div>
+                <div id="gisLeafletMap" style="height:180px;width:100%;z-index:1;"></div>
               </div>
               <div id="overviewCorridorStrip" class="w-full overflow-x-auto"></div>
               <div id="corridorHoverReadout" class="px-3.5 py-2 rounded-lg bg-[var(--bg)] border hairline flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
@@ -2426,6 +2430,7 @@
 
     // ==================== NON-OVERLAPPING CORRIDOR CHAINAGE MAP + LEAFLET GIS + RULER TICKS ====================
     let GIS_LEAFLET_MAP = null;
+    let GIS_LEAFLET_BOUNDS = null;
     let GIS_STREET_LAYER = null;
     let GIS_SAT_LAYER = null;
     let GIS_LAYER_MODE = "street";
@@ -2495,9 +2500,10 @@
         `);
       });
 
+      GIS_LEAFLET_BOUNDS = poly.getBounds();
       setTimeout(() => {
-        GIS_LEAFLET_MAP.invalidateSize();
-        GIS_LEAFLET_MAP.fitBounds(poly.getBounds(), { padding: [22, 22] });
+        GIS_LEAFLET_MAP.invalidateSize({ animate: false });
+        GIS_LEAFLET_MAP.fitBounds(GIS_LEAFLET_BOUNDS, { padding: [22, 22], animate: false });
       }, 80);
     }
 
@@ -2648,7 +2654,12 @@
       document.getElementById("pageTitle").textContent = TAB_META[tab][0];
       document.getElementById("pageSubtitle").textContent = TAB_META[tab][1];
       if (tab === "overview") {
-        setTimeout(() => { if (typeof GIS_LEAFLET_MAP !== "undefined" && GIS_LEAFLET_MAP) GIS_LEAFLET_MAP.invalidateSize(); }, 80);
+        setTimeout(() => {
+          if (typeof GIS_LEAFLET_MAP !== "undefined" && GIS_LEAFLET_MAP) {
+            GIS_LEAFLET_MAP.invalidateSize({ animate: false });
+            if (GIS_LEAFLET_BOUNDS) GIS_LEAFLET_MAP.fitBounds(GIS_LEAFLET_BOUNDS, { padding: [20, 20], animate: false });
+          }
+        }, 80);
       } else if (tab === "evidence") {
         renderEvidenceViewer();
       } else if (tab === "findings") {
@@ -2660,7 +2671,8 @@
 
     window.addEventListener("resize", () => {
       if (activeTab === "overview" && typeof GIS_LEAFLET_MAP !== "undefined" && GIS_LEAFLET_MAP) {
-        GIS_LEAFLET_MAP.invalidateSize();
+        GIS_LEAFLET_MAP.invalidateSize({ animate: false });
+        if (GIS_LEAFLET_BOUNDS) GIS_LEAFLET_MAP.fitBounds(GIS_LEAFLET_BOUNDS, { padding: [20, 20], animate: false });
       }
     });
 
@@ -2771,12 +2783,18 @@
 
       document.getElementById("docSummaryCount").textContent = `${docs.length} file${docs.length === 1 ? "" : "s"}`;
 
-      const cleanGateNote = (note) => String(note || "")
-        .replace(/·?\s*\b0\s+TCS\b/gi, "")
-        .replace(/·?\s*\b0\s+struct(?:ure)?\s+rows?\b/gi, "")
-        .replace(/·?\s*\b0\s+BOQ\s+rows?\b/gi, "")
-        .replace(/^\s*·\s*|\s*·\s*$/g, "")
-        .trim() || "Digital document verified";
+      const cleanGateNote = (note, d) => {
+        const cleaned = String(note || "")
+          .replace(/·?\s*\b0\s+TCS\b/gi, "")
+          .replace(/·?\s*\b0\s+struct(?:ure)?\s+rows?\b/gi, "")
+          .replace(/·?\s*\b0\s+BOQ\s+rows?\b/gi, "")
+          .replace(/^\s*·\s*|\s*·\s*$/g, "")
+          .trim();
+        if (d && d.type === "DRAWING" && Number(d.vectorPct ?? 100) >= 80 && (!cleaned || /digital pdf/i.test(cleaned))) {
+          return "CAD Linework · Manual Review";
+        }
+        return cleaned || "Digital document verified";
+      };
 
       const docBody = document.getElementById("docTableBody");
       docBody.innerHTML = !docs.length
@@ -2787,7 +2805,7 @@
               : d.gate === "NON_DIGITAL_SUBMISSION" ? `<span class="pill pill-err font-mono">Non-Digital PDF</span>`
               : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Action Req.</span>`;
             const dlAttr = (IS_LIVE_API && d.id) ? `data-download-doc="${Number(d.id)}" data-doc-name="${esc(d.name)}" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors" title="Click to download ${esc(d.name)}"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
-            return `<tr ${dlAttr}><td class="px-5 py-2.5"><div class="font-medium text-[var(--fg)] flex items-center gap-1.5"><span>${esc(d.name)}</span>${(IS_LIVE_API && d.id) ? `<span class="text-[10px] text-[var(--accent)]">↓</span>` : ""}</div><div class="text-[11px] text-[var(--fg-muted)] mt-0.5">${esc(d.type)} · ${esc(cleanGateNote(d.gateNote))}</div></td><td class="px-3 py-2.5 font-mono text-[var(--fg-secondary)]">${esc(d.fileFormat || "PDF")}</td><td class="px-3 py-2.5 font-mono tabular text-right text-[var(--fg-secondary)]">${esc(d.pages)}</td><td class="px-3 py-2.5 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-2.5">${gPill}</td><td class="px-5 py-2.5 font-mono text-right text-[var(--fg-muted)]">${esc(d.sha)}</td></tr>`;
+            return `<tr ${dlAttr}><td class="px-5 py-2.5"><div class="font-medium text-[var(--fg)] flex items-center gap-1.5"><span>${esc(d.name)}</span>${(IS_LIVE_API && d.id) ? `<span class="text-[10px] text-[var(--accent)]">↓</span>` : ""}</div><div class="text-[11px] text-[var(--fg-muted)] mt-0.5">${esc(d.type)} · ${esc(cleanGateNote(d.gateNote, d))}</div></td><td class="px-3 py-2.5 font-mono text-[var(--fg-secondary)]">${esc(d.fileFormat || "PDF")}</td><td class="px-3 py-2.5 font-mono tabular text-right text-[var(--fg-secondary)]">${esc(d.pages)}</td><td class="px-3 py-2.5 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-2.5">${gPill}</td><td class="px-5 py-2.5 font-mono text-right text-[var(--fg-muted)]">${esc(d.sha)}</td></tr>`;
           }).join("");
 
       renderGisLeafletMap();
@@ -2846,7 +2864,7 @@
           else if (hasMin) pill = `<span class="pill pill-info font-mono tabular">${count} minor</span>`;
           else pill = `<span class="pill pill-muted font-mono tabular">${count} advisory</span>`;
         }
-        return `<button data-jump-category="${esc(pair)}" class="card-interactive p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"><div class="flex items-center justify-between gap-2"><span class="text-[12.5px] font-semibold tracking-tight">${esc(pair)}</span>${pill}</div><div class="flex items-center justify-between text-[11.5px] text-[var(--fg-muted)]"><span>Filter observations</span><span>→</span></div></button>`;
+        return `<button data-jump-category="${esc(pair)}" class="card-interactive p-3 text-left flex flex-col justify-between gap-2 cursor-pointer"><div class="flex items-center justify-between gap-2"><span class="text-[12px] font-semibold tracking-tight">${esc(pair)}</span>${pill}</div><div class="flex items-center justify-between text-[11px] text-[var(--fg-muted)]"><span>Filter observations</span><span>→</span></div></button>`;
       }).join("");
     }
 
@@ -3016,8 +3034,15 @@
       pdfCache.clear();
     }
 
+    function cleanAnchorHighlight(str) {
+      return String(str || "")
+        .replace(/(?:\|\s*)?[^|\n:]+:\s*(?=\||$)/g, "")
+        .replace(/^\s*\|\s*|\s*\|\s*$/g, "")
+        .trim();
+    }
+
     function buildStructuredGrid(highlightText) {
-      const parts = String(highlightText || "").split("|").map(s => s.trim()).filter(Boolean);
+      const parts = cleanAnchorHighlight(highlightText).split("|").map(s => s.trim()).filter(Boolean);
       if (parts.length < 2) return "";
       const rows = parts.map(p => {
         const kv = p.split(":");
@@ -3085,7 +3110,7 @@
         ${doc.before ? `<p class="text-xs text-[var(--fg-muted)] leading-relaxed">${esc(doc.before)}</p>` : ""}
         <div class="bbox-box ${safeBboxClass} space-y-1.5 font-mono">
           <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded bg-[var(--surface)] text-[var(--fg)] border hairline">${esc(doc.tag || "VERIFIED EXCERPT")}</div>
-          <div class="text-xs font-medium text-[var(--fg)] leading-relaxed break-words">${esc(doc.highlight || "")}</div>
+          <div class="text-xs font-medium text-[var(--fg)] leading-relaxed break-words">${esc(cleanAnchorHighlight(doc.highlight || ""))}</div>
         </div>
         ${doc.after ? `<p class="text-xs text-[var(--fg-muted)] leading-relaxed">${esc(doc.after)}</p>` : ""}
       </div>`;
@@ -3136,7 +3161,7 @@
           stageViewport.appendChild(stage);
           const caption = document.createElement("div");
           caption.className = "p-2.5 rounded-lg bg-[var(--surface)] border hairline text-[11px] font-mono text-[var(--fg-secondary)]";
-          caption.innerHTML = `<span class="font-semibold text-[var(--fg)]">${esc(doc.tag || "EXCERPT")}:</span> ${esc(doc.highlight || "")}`;
+          caption.innerHTML = `<span class="font-semibold text-[var(--fg)]">${esc(doc.tag || "EXCERPT")}:</span> ${esc(cleanAnchorHighlight(doc.highlight || ""))}`;
           wrap.appendChild(stageViewport); wrap.appendChild(caption);
           if (seq !== CANVAS_RENDER_SEQ[containerId]) return;
           container.innerHTML = ""; container.appendChild(wrap);
@@ -3522,7 +3547,7 @@
 
       const metrics = [
         { label: "Submission Gate", val: currentProject.gate1Status === "BLOCKED" ? "BLOCKED" : "PASS", dot: currentProject.gate1Status === "BLOCKED" ? "var(--err)" : "var(--ok)" },
-        { label: "Assets Indexed", val: String(t.canonicalEntities || 0), dot: "var(--accent)" },
+        { label: "Indexed Entities", val: `${t.canonicalEntities || 0} / ${totalD} files`, dot: "var(--accent)" },
         { label: "Schedule-D Rules", val: String(t.scheduleDDeviations || 0), dot: "var(--ok)" },
         { label: "Digital PDF Pass", val: `${vecPct}%`, dot: vecPct === 100 ? "var(--ok)" : "var(--err)" },
         { label: "Deterministic Proof", val: `${detPct}%`, dot: "var(--accent)" },

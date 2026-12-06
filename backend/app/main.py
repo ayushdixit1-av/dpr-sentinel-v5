@@ -57,7 +57,7 @@ app = FastAPI(
 )
 
 # CORS: Allow GitHub Pages frontend + local dev; configurable via ALLOWED_ORIGINS env var
-_raw_origins = (os.getenv("ALLOWED_ORIGINS") or "*").strip()
+_raw_origins = (os.getenv("ALLOWED_ORIGINS") or "https://ayushdixit1-av.github.io,http://localhost:8000,http://localhost:5173,http://127.0.0.1:8000").strip()
 _allowed_origins = ["*"] if _raw_origins == "*" else [o.strip() for o in _raw_origins.split(",") if o.strip()]
 
 app.add_middleware(
