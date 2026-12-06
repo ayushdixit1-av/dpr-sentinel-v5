@@ -694,6 +694,10 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
+          <span id="wakingApiPill" class="hidden pill pill-warn font-mono text-[10.5px] items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full pulse-dot" style="background:var(--warn)"></span>
+            <span>Waking cloud API…</span>
+          </span>
           <!-- Authenticated User Pill (Clickable Role & Permissions Popover) + Dedicated Log Out -->
           <div id="headerUserWrap" class="hidden items-center gap-2 relative">
             <button type="button" id="headerUserPill" title="View your role & permissions" class="hidden sm:inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-[var(--surface-subtle)] border hairline text-xs hover:border-[var(--border-strong)] transition-colors cursor-pointer">
@@ -774,7 +778,64 @@
           <!-- 4 Clickable Executive KPI Cards -->
           <div class="grid grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4" id="kpiCards"></div>
 
-          <!-- Primary Split: Submitted DPR Documents + Interactive Drag & Drop Upload -->
+          <!-- Above-the-Fold Command Grid: Leaflet GIS Map (60%) + Severity Donut & Category Summary (40%) -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+            <!-- Interactive Corridor Chainage Map + Live Geographic Leaflet KMZ Map -->
+            <div class="xl:col-span-7 card p-4 sm:p-5 space-y-3 flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-[13.5px] font-semibold tracking-tight">Corridor Chainage &amp; GIS Alignment Map</h2>
+                  <p class="text-xs text-[var(--fg-muted)] mt-0.5">Georeferenced findings along design chainage — hover or tap any pin to preview, click to inspect proof</p>
+                </div>
+                <div class="flex items-center gap-3 flex-wrap">
+                  <div id="gisMapModeToggle" class="hidden inline-flex items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border hairline text-[11px]">
+                    <button type="button" id="gisLayerStreetBtn" class="px-2 py-0.5 rounded-md font-medium bg-[var(--surface)] text-[var(--fg)] shadow-sm cursor-pointer">Street</button>
+                    <button type="button" id="gisLayerSatBtn" class="px-2 py-0.5 rounded-md font-medium text-[var(--fg-muted)] cursor-pointer">Satellite</button>
+                  </div>
+                  <div class="flex items-center gap-2.5 text-[11px] font-mono text-[var(--fg-muted)]">
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span>Critical</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span>Major</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>Minor</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--fg-muted)"></span>Advisory</span>
+                  </div>
+                </div>
+              </div>
+              <div id="gisLeafletWrap" class="hidden rounded-xl overflow-hidden border hairline">
+                <div id="gisLeafletMap" style="height:240px;width:100%;z-index:1;"></div>
+              </div>
+              <div id="overviewCorridorStrip" class="w-full overflow-x-auto"></div>
+              <div id="corridorHoverReadout" class="px-3.5 py-2 rounded-lg bg-[var(--bg)] border hairline flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
+                <div id="corridorHoverText" class="flex flex-wrap items-center gap-2 min-w-0 flex-1">Hover or tap any corridor pin above to preview the finding and jump straight to its source evidence.</div>
+                <span id="corridorPinStats" class="font-mono text-[11px] shrink-0"></span>
+              </div>
+            </div>
+
+            <!-- Right 40%: Severity Donut Ring + Cross-Document Verification Summary -->
+            <div class="xl:col-span-5 flex flex-col gap-4">
+              <div class="card p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-[13.5px] font-semibold tracking-tight">Severity &amp; Proof Breakdown</h2>
+                    <p class="text-xs text-[var(--fg-muted)] mt-0.5">Click any severity row to filter Scrutiny Findings</p>
+                  </div>
+                </div>
+                <div id="overviewSeverityDonut" class="flex items-center gap-4 py-0.5"></div>
+              </div>
+
+              <div class="card p-4 sm:p-5 space-y-3 flex-1 flex flex-col justify-between">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <h2 class="text-[13.5px] font-semibold tracking-tight">Cross-Document Verification</h2>
+                    <p class="text-xs text-[var(--fg-muted)] mt-0.5">Click any category to filter</p>
+                  </div>
+                  <span class="text-[10.5px] font-mono text-[var(--fg-muted)]">Zero-LLM Math</span>
+                </div>
+                <div id="reconPairsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Split: Submitted DPR Documents + Interactive Drag & Drop Upload -->
           <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
             <div class="xl:col-span-2 card overflow-hidden flex flex-col">
               <div class="px-5 py-4 border-b hairline flex flex-wrap items-center justify-between gap-2">
@@ -857,92 +918,49 @@
               <button id="uploadDocBtn" class="btn-primary w-full py-2.5 px-4 text-xs">Upload &amp; Run Verification</button>
             </div>
           </div>
-
-          <!-- Interactive Corridor Chainage Map + Live Geographic Leaflet KMZ Map -->
-          <div class="card p-4 sm:p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">Corridor Chainage &amp; GIS Alignment Map</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Georeferenced findings along design chainage — hover or tap any pin to preview, click to inspect proof</p>
-              </div>
-              <div class="flex items-center gap-3 flex-wrap">
-                <div id="gisMapModeToggle" class="hidden inline-flex items-center p-0.5 rounded-lg bg-[var(--surface-subtle)] border hairline text-[11px]">
-                  <button type="button" id="gisLayerStreetBtn" class="px-2 py-0.5 rounded-md font-medium bg-[var(--surface)] text-[var(--fg)] shadow-sm cursor-pointer">Street</button>
-                  <button type="button" id="gisLayerSatBtn" class="px-2 py-0.5 rounded-md font-medium text-[var(--fg-muted)] cursor-pointer">Satellite</button>
-                </div>
-                <div class="flex items-center gap-2.5 text-[11px] font-mono text-[var(--fg-muted)]">
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span>Critical</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span>Major</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span>Minor</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full" style="background:var(--fg-muted)"></span>Advisory</span>
-                </div>
-              </div>
-            </div>
-            <div id="gisLeafletWrap" class="hidden rounded-xl overflow-hidden border hairline">
-              <div id="gisLeafletMap" style="height:260px;width:100%;z-index:1;"></div>
-            </div>
-            <div id="overviewCorridorStrip" class="w-full overflow-x-auto"></div>
-            <div id="corridorHoverReadout" class="px-3.5 py-2 rounded-lg bg-[var(--bg)] border hairline flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
-              <div id="corridorHoverText" class="flex flex-wrap items-center gap-2 min-w-0 flex-1">Hover or tap any corridor pin above to preview the finding and jump straight to its source evidence.</div>
-              <span id="corridorPinStats" class="font-mono text-[11px] shrink-0"></span>
-            </div>
-          </div>
-
-          <!-- Severity Donut Ring + Cross-Document Verification Summary -->
-          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
-            <div class="card p-5 space-y-3.5 flex flex-col justify-between">
-              <div>
-                <h2 class="text-[13.5px] font-semibold tracking-tight">Severity &amp; Proof Breakdown</h2>
-                <p class="text-xs text-[var(--fg-muted)] mt-0.5">Click any severity row to filter Scrutiny Findings</p>
-              </div>
-              <div id="overviewSeverityDonut" class="flex items-center gap-5 py-1"></div>
-            </div>
-
-            <div class="xl:col-span-2 space-y-3">
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <h2 class="text-[13.5px] font-semibold tracking-tight">Cross-Document Verification Summary</h2>
-                  <p class="text-xs text-[var(--fg-muted)] mt-0.5">Click any category to filter the Scrutiny Findings register</p>
-                </div>
-                <span class="text-[11px] font-mono text-[var(--fg-muted)]">Deterministic Rules · Zero-LLM Math</span>
-              </div>
-              <div id="reconPairsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-            </div>
-          </div>
         </section>
 
         <!-- ==================== TAB 2: SCRUTINY FINDINGS ==================== -->
         <section id="tab-findings" class="tab-panel panel-enter hidden space-y-4">
-          <div class="card p-3.5 flex flex-wrap items-center gap-2.5">
-            <div class="relative flex-1 min-w-[220px]">
-              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
-              <input id="findingSearch" type="text" placeholder="Search chainage, structure ID, IRC clause, or observation…" class="input-clean w-full text-xs pl-9 pr-3 py-2" />
+          <div class="card p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative flex-1 min-w-[220px]">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+                <input id="findingSearch" type="text" placeholder="Search chainage, structure ID, IRC clause, or observation…" class="input-clean w-full text-xs pl-9 pr-3 py-2" />
+              </div>
+              <select id="filterSeverity" class="input-clean text-xs px-3 py-2 cursor-pointer">
+                <option value="ALL">All Severities</option>
+                <option value="CRITICAL">Critical</option>
+                <option value="MAJOR">Major</option>
+                <option value="MINOR">Minor</option>
+                <option value="ADVISORY">Advisory</option>
+              </select>
+              <select id="filterCategory" class="input-clean text-xs px-3 py-2 cursor-pointer">
+                <option value="ALL">All Categories</option>
+              </select>
+              <select id="filterClass" class="input-clean text-xs px-3 py-2 cursor-pointer">
+                <option value="ALL">All Proof Levels</option>
+                <option value="CONFIRMED">Verified Proof</option>
+                <option value="POTENTIAL">Needs Visual Check</option>
+                <option value="UNABLE_TO_VALIDATE">Missing Evidence</option>
+              </select>
+              <select id="filterDecision" class="input-clean text-xs px-3 py-2 cursor-pointer">
+                <option value="ALL">All Review States</option>
+                <option value="PENDING">Pending Review</option>
+                <option value="NEEDS_RE_REVIEW">Needs Re-Review</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+                <option value="MODIFIED">Modified</option>
+              </select>
+              <button id="clearFiltersBtn" class="hidden btn-ghost h-8 px-2.5 text-xs">Reset</button>
             </div>
-            <select id="filterSeverity" class="input-clean text-xs px-3 py-2 cursor-pointer">
-              <option value="ALL">All Severities</option>
-              <option value="CRITICAL">Critical</option>
-              <option value="MAJOR">Major</option>
-              <option value="MINOR">Minor</option>
-              <option value="ADVISORY">Advisory</option>
-            </select>
-            <select id="filterCategory" class="input-clean text-xs px-3 py-2 cursor-pointer">
-              <option value="ALL">All Categories</option>
-            </select>
-            <select id="filterClass" class="input-clean text-xs px-3 py-2 cursor-pointer">
-              <option value="ALL">All Proof Levels</option>
-              <option value="CONFIRMED">Verified Proof</option>
-              <option value="POTENTIAL">Needs Visual Check</option>
-              <option value="UNABLE_TO_VALIDATE">Missing Evidence</option>
-            </select>
-            <select id="filterDecision" class="input-clean text-xs px-3 py-2 cursor-pointer">
-              <option value="ALL">All Review States</option>
-              <option value="PENDING">Pending Review</option>
-              <option value="NEEDS_RE_REVIEW">Needs Re-Review</option>
-              <option value="APPROVED">Approved</option>
-              <option value="REJECTED">Rejected</option>
-              <option value="MODIFIED">Modified</option>
-            </select>
-            <button id="clearFiltersBtn" class="hidden btn-ghost h-8 px-2.5 text-xs">Reset</button>
+            <div id="findingQuickChips" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <button type="button" data-quick-finding="ALL" class="pill pill-info font-mono cursor-pointer hover:opacity-85">All</button>
+              <button type="button" data-quick-finding="CRITICAL" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Critical</button>
+              <button type="button" data-quick-finding="AI_ASSISTED" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">AI-Assisted</button>
+              <button type="button" data-quick-finding="COST_IMPACT" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Cost Impact (₹)</button>
+              <button type="button" data-quick-finding="NEEDS_RE_REVIEW" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Needs Re-Review</button>
+            </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--fg-muted)]">
@@ -985,6 +1003,7 @@
                 <button id="zoomOutBtn" title="Zoom Out PDF" class="btn-ghost h-8 px-2.5 text-xs font-mono">−</button>
                 <span id="pdfZoomLabel" class="text-[11px] font-mono text-[var(--fg-muted)] px-1 tabular">120%</span>
                 <button id="zoomInBtn" title="Zoom In PDF" class="btn-ghost h-8 px-2.5 text-xs font-mono">+</button>
+                <button id="focusCropBtn" title="Zoom to 175% &amp; Focus Highlighted Evidence Box" class="btn-ghost h-8 px-2.5 text-[11px] font-mono">Focus Crop (175%)</button>
               </div>
               <button id="prevFindingBtn" class="btn-ghost h-8 px-3 text-xs">← Prev</button>
               <button id="nextFindingBtn" class="btn-ghost h-8 px-3 text-xs">Next →</button>
@@ -1083,20 +1102,29 @@
         <section id="tab-boq" class="tab-panel panel-enter hidden space-y-5">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="boqSummaryCards"></div>
           <div id="boqWaterfallCard" class="card p-4 space-y-2.5"></div>
-          <div class="card p-3.5 flex flex-wrap items-center gap-2.5">
-            <div class="relative flex-1 min-w-[210px]">
-              <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
-              <input id="boqSearchInput" type="text" placeholder="Search BOQ item no, description, category, or SoR band…" class="input-clean w-full text-xs pl-9 pr-3 py-2" />
+          <div class="card p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative flex-1 min-w-[210px]">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
+                <input id="boqSearchInput" type="text" placeholder="Search BOQ item no, description, category, or SoR band…" class="input-clean w-full text-xs pl-9 pr-3 py-2" />
+              </div>
+              <select id="boqStatusFilter" class="input-clean text-xs px-3 py-2 cursor-pointer">
+                <option value="ALL">All BOQ Rows</option>
+                <option value="FLAGGED">Flagged Issues Only</option>
+                <option value="ERR_MATH">Math / Formula Errors</option>
+                <option value="ERR_DUP">Duplicates</option>
+                <option value="WARN_SOR">Out of SoR Band / Outlier</option>
+                <option value="OK">Compliant Only</option>
+              </select>
+              <span id="boqFilterCount" class="text-xs font-mono text-[var(--fg-muted)] px-1">0 items</span>
             </div>
-            <select id="boqStatusFilter" class="input-clean text-xs px-3 py-2 cursor-pointer">
-              <option value="ALL">All BOQ Rows</option>
-              <option value="FLAGGED">Flagged Issues Only</option>
-              <option value="ERR_MATH">Math / Formula Errors</option>
-              <option value="ERR_DUP">Duplicates</option>
-              <option value="WARN_SOR">Out of SoR Band / Outlier</option>
-              <option value="OK">Compliant Only</option>
-            </select>
-            <span id="boqFilterCount" class="text-xs font-mono text-[var(--fg-muted)] px-1">0 items</span>
+            <div id="boqQuickChips" class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <button type="button" data-quick-boq="ALL" class="pill pill-info font-mono cursor-pointer hover:opacity-85">All</button>
+              <button type="button" data-quick-boq="FLAGGED" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Flagged BOQ Only</button>
+              <button type="button" data-quick-boq="ERR_MATH" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Math / Formula</button>
+              <button type="button" data-quick-boq="ERR_DUP" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Duplicates</button>
+              <button type="button" data-quick-boq="WARN_SOR" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Outliers / SoR</button>
+            </div>
           </div>
           <div class="card overflow-hidden">
             <div class="px-5 py-4 border-b hairline flex flex-wrap items-center justify-between gap-2">
@@ -1135,7 +1163,10 @@
                 <h2 class="text-[13.5px] font-semibold tracking-tight">Revision Status &amp; Re-Review Tracker</h2>
                 <p class="text-xs text-[var(--fg-muted)] mt-0.5">Automatically preserves officer sign-offs across revisions and flags items whose underlying evidence changed</p>
               </div>
-              <div id="revDiffBadges" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="simulateRevR2Btn" class="btn-ghost h-7 px-2.5 text-[11px] font-mono">Test Rev R2 Evidence Mutation</button>
+                <div id="revDiffBadges" class="flex flex-wrap gap-1.5"></div>
+              </div>
             </div>
             <div id="revisionDiffList" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
           </div>
@@ -1497,18 +1528,34 @@
       codePack: "IRC:SP:84-2019", morth: "MoRTH 5th Rev", stateCode: "IN", sorYear: 2025, circularCutoff: "2025-03-31",
       terrainClass: "plain_rolling", revision: "Rev R1", mode: "EPC", isSample: true, isPrivate: false, gate1Status: "BLOCKED",
       corridorBounds: { minM: 0, maxM: 45200, minLabel: "Km 0+000", maxLabel: "Km 45+200", lengthKm: 45.2 },
-      telemetry: { severityCounts: { CRITICAL: 1, MAJOR: 0, MINOR: 0, ADVISORY: 0 }, classificationCounts: { CONFIRMED: 1, POTENTIAL: 0, UNABLE_TO_VALIDATE: 0 }, decisionCounts: { PENDING: 1, APPROVED: 0, REJECTED: 0, MODIFIED: 0, NEEDS_RE_REVIEW: 0 }, aiTaintedFindings: 0, canonicalEntities: 5, scheduleDDeviations: 0, totalDocuments: 5, vectorCompliantDocs: 5 },
-      revisionDiff: { openCriticalMajor: [{ id: "FND-101", entity: "Structure BC-14 · Km 14+200", severity: "CRITICAL", note: "Structural span mismatch 2 x 4.0 m vs 2 x 3.0 m", decision: "PENDING" }], needsReReview: [], signedOff: [] },
+      gisTrack: [
+        { lat: 21.1458, lon: 79.0882, chainage_m: 0 },
+        { lat: 21.1820, lon: 79.0950, chainage_m: 7500 },
+        { lat: 21.2195, lon: 79.1042, chainage_m: 14200 },
+        { lat: 21.2640, lon: 79.1180, chainage_m: 22400 },
+        { lat: 21.3055, lon: 79.1310, chainage_m: 31800 },
+        { lat: 21.3480, lon: 79.1465, chainage_m: 39500 },
+        { lat: 21.3845, lon: 79.1590, chainage_m: 45200 }
+      ],
+      telemetry: { severityCounts: { CRITICAL: 2, MAJOR: 3, MINOR: 1, ADVISORY: 0 }, classificationCounts: { CONFIRMED: 4, POTENTIAL: 1, UNABLE_TO_VALIDATE: 1 }, decisionCounts: { PENDING: 5, APPROVED: 1, REJECTED: 0, MODIFIED: 0, NEEDS_RE_REVIEW: 0 }, aiTaintedFindings: 1, canonicalEntities: 14, scheduleDDeviations: 1, totalDocuments: 5, vectorCompliantDocs: 5 },
+      revisionDiff: {
+        openCriticalMajor: [
+          { id: "FND-101", entity: "Structure BC-14 · Km 14+200", severity: "CRITICAL", note: "Structural span mismatch 2 x 4.0 m vs 2 x 3.0 m", decision: "PENDING" },
+          { id: "FND-106", entity: "BOQ Item 4.08 · DBM Grading II", severity: "CRITICAL", note: "Arithmetic overstatement +₹1,00,00,000", decision: "PENDING" }
+        ],
+        needsReReview: [],
+        signedOff: [{ id: "FND-105", entity: "Curve C-12 · Km 22+400", severity: "MINOR", note: "Superelevation transition verified", decision: "APPROVED" }]
+      },
       documents: [
         { id: null, docCode: "DOC-01", name: "Main_DPR_Report_Vol1_R1.pdf", fileFormat: "PDF", type: "DPR", version: "v1.2", pages: 2, vectorPct: 100, gate: "PASS", gateNote: "Digital PDF (100% vector text)", ocr: "99.4%", sha: "a84f2c…91d0" },
         { id: null, docCode: "DOC-02", name: "Schedule_B_Scope_of_Project_R1.pdf", fileFormat: "PDF", type: "SCHEDULE", version: "v1.1", pages: 1, vectorPct: 100, gate: "PASS", gateNote: "Digital PDF (100% vector text)", ocr: "99.4%", sha: "7c19be…40a2" },
         { id: null, docCode: "DOC-03", name: "GAD_Drawings_Culverts_Bridges.pdf", fileFormat: "PDF", type: "DRAWING", version: "v1.0", pages: 3, vectorPct: 100, gate: "WARN", gateNote: "Page 3 low-DPI scan (<200 DPI)", ocr: "82.1%", sha: "e30d11…5b7f" },
-        { id: null, docCode: "DOC-04", name: "Bill_of_Quantities_Cost_Est_R1.pdf", fileFormat: "PDF", type: "BOQ", version: "v1.2", pages: 1, vectorPct: 100, gate: "PASS", gateNote: "All BOQ items parsed cleanly", ocr: "99.4%", sha: "44b89c…2e11" },
+        { id: null, docCode: "DOC-04", name: "Bill_of_Quantities_Cost_Est_R1.pdf", fileFormat: "PDF", type: "BOQ", version: "v1.2", pages: 1, vectorPct: 100, gate: "PASS", gateNote: "8 BOQ items parsed cleanly", ocr: "99.4%", sha: "44b89c…2e11" },
         { id: null, docCode: "DOC-05", name: "Schedule_C_Project_Facilities.pdf", fileFormat: "PDF", type: "SCHEDULE", version: "v1.0", pages: 1, vectorPct: 100, gate: "PASS", gateNote: "Digital PDF (100% vector text)", ocr: "99.4%", sha: "9f03aa…77c8" }
       ],
       findings: [
         {
-          id: "FND-101", fingerprint: "demo101fp", evidenceHash: "demo101ev", aiTainted: false,
+          id: "FND-101", fingerprint: "demo101fp88a1", evidenceHash: "demo101ev44c2", aiTainted: false,
           entityId: "BC-14", entityLabel: "Structure BC-14 · Km 14+200", category: "DPR ↔ Schedule",
           severity: "CRITICAL", classification: "CONFIRMED", confidence: 99, decision: "PENDING",
           chainageM: 14200, chainageLabel: "Km 14+200", codeClause: "IRC:SP:84-2019 Cl. 7.3 · Structural Span Consistency",
@@ -1518,12 +1565,82 @@
           leftDoc: { title: "Main_DPR_Report_Vol1_R1.pdf", meta: "Page 1 · BBox [51, 148, 420, 14]", conf: "Digital 99.4%", tag: "SOURCE A · DPR VOL-I", header: "CHAPTER 4: HYDROLOGY & CROSS-DRAINAGE", before: "Adequate ventway proposed.", highlight: "Sl. 14 | Structure ID: BC-14 | Ch. 14+200 km | Proposed Span: 2 x 4.0 m x 3.0 m", after: "Conforms to MoRTH Section 2500.", bboxClass: "bbox-primary" },
           rightDoc: { title: "Schedule_B_Scope_of_Project_R1.pdf", meta: "Page 1 · BBox [51, 118, 412, 14]", conf: "Digital 99.4%", tag: "SOURCE B · CONFLICT (−25%)", header: "SCHEDULE-B: CULVERT SCHEDULE", before: "New box culverts to 4-lane width.", highlight: "Sl. 14 | Ch. 14+200 | BC-14 | Span Arrangement: 2 x 3.0 m x 3.0 m", after: "Subject to Authority Engineer approval.", bboxClass: "bbox-err" },
           norm: { entityMatch: "Exact Structure ID (BC-14) + Chainage (Km 14+200)", leftRaw: "2 x 4.0 m → 8.0 m", rightRaw: "2 x 3.0 m → 6.0 m", delta: "−2.0 m (−25.0%)", rule: "Cross-Doc Tolerance: 0%", sufficiency: "2/2 PDF anchors verified" }
+        },
+        {
+          id: "FND-106", fingerprint: "demo106fp91b4", evidenceHash: "demo106ev19d7", aiTainted: false,
+          entityId: "BOQ-4.08", entityLabel: "BOQ Item 4.08 · DBM Grading II VG-30", category: "BOQ Validation",
+          severity: "CRITICAL", classification: "CONFIRMED", confidence: 100, decision: "PENDING",
+          chainageM: 7500, chainageLabel: "Km 7+500", codeClause: "MoRTH BOQ Verification · Rule BOQ-MATH-01",
+          suggestedAction: "Correct BOQ Item 4.08 Amount cell from ₹15,48,32,500 to ₹14,48,32,500 (+₹1,00,00,000 arithmetic variance).",
+          groupedCount: 1, childItems: [],
+          summary: "BOQ arithmetic error in Item 4.08: 18,450 × ₹7,850 = ₹14,48,32,500, but stated as ₹15,48,32,500 (+₹1,00,00,000).",
+          leftDoc: { title: "Bill_of_Quantities_Cost_Est_R1.pdf", meta: "Page 1 · Row 4.08", conf: "Deterministic 100%", tag: "BOQ ROW · ARITHMETIC ERROR", header: "BILL OF QUANTITIES — PAVEMENT WORKS", before: "Item 4.06 WMM verified.", highlight: "4.08 | Dense Bituminous Macadam (DBM) | Qty: 18,450 Cum | Rate: ₹7,850 | Stated: ₹15,48,32,500", after: "Blocks Gate-1 submission.", bboxClass: "bbox-err" },
+          rightDoc: { title: "Deterministic BOQ Calculator", meta: "Rule BOQ-MATH-01", conf: "100%", tag: "ARITHMETIC PROOF", header: "ZERO-LLM VERIFICATION", before: "18,450 × 7,850", highlight: "Verified = ₹14,48,32,500 | Variance = +₹1,00,00,000", after: "Tolerance <= ₹1.00", bboxClass: "bbox-primary" },
+          norm: { entityMatch: "BOQ Line Item 4.08", leftRaw: "₹15,48,32,500", rightRaw: "₹14,48,32,500", delta: "+₹1,00,00,000 (+6.9%)", rule: "BOQ-MATH-01", sufficiency: "2/2 deterministic proof" }
+        },
+        {
+          id: "FND-102", fingerprint: "demo102fp33c9", evidenceHash: "demo102ev77e1", aiTainted: false,
+          entityId: "MCW-W", entityLabel: "Main Carriageway Width · Km 31+800", category: "DPR ↔ Drawing",
+          severity: "MAJOR", classification: "CONFIRMED", confidence: 97, decision: "PENDING",
+          chainageM: 31800, chainageLabel: "Km 31+800", codeClause: "IRC:SP:84-2019 Cl. 2.6 · Cross-Sectional Width",
+          suggestedAction: "Align Paved Shoulder width in GAD Typical Cross Section (1.5 m) with DPR Vol-I (2.5 m) before GFC release.",
+          groupedCount: 1, childItems: [],
+          summary: "Paved shoulder width mismatch: DPR specifies 2.5 m vs. Drawing TCS-04 shows 1.5 m (−40.0%).",
+          leftDoc: { title: "Main_DPR_Report_Vol1_R1.pdf", meta: "Page 2 · Cl. 2.6", conf: "Digital 99.4%", tag: "DPR VOL-I", header: "TYPICAL CROSS SECTION SUMMARY", before: "4-Lane Divided Carriageway.", highlight: "Carriageway: 2 x 7.0 m | Paved Shoulder: 2.5 m | Earthen Shoulder: 1.5 m", after: "IRC:SP:84-2019 compliant.", bboxClass: "bbox-primary" },
+          rightDoc: { title: "GAD_Drawings_Culverts_Bridges.pdf", meta: "Page 1 · TCS-04", conf: "Digital 96.2%", tag: "DRAWING CONFLICT", header: "DRAWING TCS-04", before: "MCW 7.0 m", highlight: "Paved Shoulder: 1.5 m (Typ.) | Earthen Shoulder: 1.5 m", after: "Requires revision.", bboxClass: "bbox-warn" },
+          norm: { entityMatch: "TCS-04 Paved Shoulder", leftRaw: "2.5 m", rightRaw: "1.5 m", delta: "−1.0 m (−40.0%)", rule: "Cross-Section Width Check", sufficiency: "2/2 anchors verified" }
+        },
+        {
+          id: "FND-103", fingerprint: "demo103fp51a0", evidenceHash: "demo103ev22b8", aiTainted: true,
+          entityId: "MJB-02", entityLabel: "Major Bridge MJB-02 · Km 39+500", category: "BOQ ↔ Drawing",
+          severity: "MAJOR", classification: "POTENTIAL", confidence: 82, decision: "PENDING",
+          chainageM: 39500, chainageLabel: "Km 39+500", codeClause: "MoRTH Section 1700 · Concrete Quantity vs GAD",
+          suggestedAction: "Visually inspect scanned GAD Page 3 for MJB-02 pier cap concrete quantity vs BOQ Item 6.02 (₹1,14,00,000 exposure).",
+          groupedCount: 1, childItems: [],
+          summary: "Potential M35 concrete quantity variance on MJB-02: BOQ states 4,200 Cum vs. GAD Page 3 estimate 3,000 Cum (+₹1,14,00,000).",
+          leftDoc: { title: "Bill_of_Quantities_Cost_Est_R1.pdf", meta: "Page 1 · Row 6.02", conf: "Digital 99.4%", tag: "BOQ LEDGER", header: "STRUCTURAL CONCRETE M35", before: "Substructure & Pier Cap", highlight: "6.02 | RCC M35 Concrete | Qty: 4,200 Cum | Rate: ₹9,500 | Stated: ₹3,99,00,000", after: "Linked to MJB-02", bboxClass: "bbox-warn" },
+          rightDoc: { title: "GAD_Drawings_Culverts_Bridges.pdf", meta: "Page 3 · Low-DPI Scan", conf: "AI-Assisted 82.1%", tag: "VISUAL CHECK REQ.", header: "GAD MJB-02", before: "Low-DPI scanned sheet", highlight: "Estimated M35 Volume from GAD: ~3,000 Cum (+40% variance)", after: "Dual-Gate AI Taint Cap active", bboxClass: "bbox-warn" },
+          norm: { entityMatch: "MJB-02 Concrete M35", leftRaw: "4,200 Cum", rightRaw: "3,000 Cum", delta: "+1,200 Cum (+₹1,14,00,000)", rule: "BOQ ↔ Drawing (±5%)", sufficiency: "AI-Assisted · Visual Check Required" }
+        },
+        {
+          id: "FND-104", fingerprint: "demo104fp62d3", evidenceHash: "demo104ev90f4", aiTainted: false,
+          entityId: "TOLL-01", entityLabel: "Toll Plaza TOLL-01 · Missing Annex-IV", category: "Schedule ↔ Schedule",
+          severity: "MAJOR", classification: "UNABLE_TO_VALIDATE", confidence: 64, decision: "PENDING",
+          chainageM: 45200, chainageLabel: "Km 45+200", codeClause: "Stage 5 Evidence Sufficiency Gate · Toll Plaza Scope",
+          suggestedAction: "Upload Schedule C Annex-IV (MLFF Lane Configuration) to complete Toll Plaza scope verification.",
+          groupedCount: 1, childItems: [],
+          summary: "Schedule_B_Scope_of_Project_R1.pdf references Toll Plaza Annex-IV, which is absent from Schedule_C_Project_Facilities.pdf.",
+          leftDoc: { title: "Schedule_B_Scope_of_Project_R1.pdf", meta: "Page 1 · Cl. 8.1", conf: "Digital 99.4%", tag: "SCHEDULE B REF", header: "PROJECT FACILITIES", before: "Toll Plaza at Km 45+200", highlight: "Refer Annex-IV of Schedule C for 12-lane MLFF Toll Plaza layout.", after: "Mandatory annexure.", bboxClass: "bbox-primary" },
+          rightDoc: { title: "Schedule_C_Project_Facilities.pdf", meta: "Counterpart Missing", conf: "Missing Evidence", tag: "UNABLE TO VALIDATE", header: "EVIDENCE SUFFICIENCY GATE", before: "Scanned all pages", highlight: "UNABLE_TO_VALIDATE: Annex-IV not found in submitted revision.", after: "Upload Annex-IV.", bboxClass: "bbox-warn" },
+          norm: { entityMatch: "Entity TOLL-01 — Orphan Reference", leftRaw: "Annex-IV Referenced", rightRaw: "Not Found", delta: "Missing counterpart annexure", rule: "Stage 5 Sufficiency Gate", sufficiency: "1/2 anchors → UNABLE_TO_VALIDATE" }
+        },
+        {
+          id: "FND-105", fingerprint: "demo105fp19e5", evidenceHash: "demo105ev55a9", aiTainted: false,
+          entityId: "CRV-12", entityLabel: "Curve C-12 · Km 22+400", category: "IRC/MoRTH Compliance",
+          severity: "MINOR", classification: "CONFIRMED", confidence: 98, decision: "APPROVED",
+          chainageM: 22400, chainageLabel: "Km 22+400", codeClause: "IRC:SP:84-2019 Cl. 2.9 · Horizontal Curve Radius",
+          suggestedAction: "Design speed 100 km/h transition length verified by NHAI Reviewer.",
+          groupedCount: 1, childItems: [],
+          summary: "Horizontal curve C-12 radius 420 m meets minimum 400 m requirement for 100 km/h plain/rolling terrain.",
+          leftDoc: { title: "Main_DPR_Report_Vol1_R1.pdf", meta: "Page 2 · Alignment Table", conf: "Digital 99.4%", tag: "ALIGNMENT DATA", header: "HORIZONTAL CURVE SCHEDULE", before: "Design Speed: 100 km/h", highlight: "Curve C-12 | Ch. 22+400 | Radius: 420.0 m | Superelevation: 5.0%", after: "Verified.", bboxClass: "bbox-primary" },
+          rightDoc: { title: "IRC:SP:84-2019 Rule Engine", meta: "Cl. 2.9 Plain/Rolling", conf: "100%", tag: "COMPLIANT", header: "GEOMETRIC DESIGN CHECK", before: "Min Radius = 400 m", highlight: "Provided Radius = 420 m (>= 400 m) — Transition advisory only.", after: "Signed Off", bboxClass: "bbox-primary" },
+          norm: { entityMatch: "Curve C-12 (Km 22+400)", leftRaw: "420 m", rightRaw: ">= 400 m", delta: "+20 m margin (+5.0%)", rule: "IRC:SP:84-2019 Cl. 2.9", sufficiency: "2/2 verified" }
         }
       ],
       boqItems: [
-        { item: "4.08", desc: "Dense Bituminous Macadam (DBM) Grading II VG-30", workCategory: "PAVEMENT", unit: "Cum", qty: 18450, rate: 7850, stated: 154832500, computed: 144832500, sorBandStatus: "IN_BAND (MORTH_505_DBM)", status: "ERR_MATH", note: "Math +₹1.00 Cr", findingId: "FND-101" }
+        { item: "2.01", desc: "Clearing and Grubbing Road Land (Heavy Jungle)", workCategory: "EARTHWORK", unit: "Ha", qty: 45, rate: 58000, stated: 2610000, computed: 2610000, sorBandStatus: "IN_BAND (MORTH_201_CLEARING)", status: "OK", note: "Verified", findingId: "" },
+        { item: "3.04", desc: "Embankment Construction with Approved Borrow Soil", workCategory: "EARTHWORK", unit: "Cum", qty: 125000, rate: 280, stated: 35000000, computed: 35000000, sorBandStatus: "IN_BAND (MORTH_305_EMBANKMENT)", status: "OK", note: "Verified", findingId: "" },
+        { item: "4.01", desc: "Granular Sub-Base (GSB) Grading I", workCategory: "PAVEMENT", unit: "Cum", qty: 32000, rate: 1950, stated: 62400000, computed: 62400000, sorBandStatus: "IN_BAND (MORTH_401_GSB)", status: "OK", note: "Verified", findingId: "" },
+        { item: "4.06", desc: "Wet Mix Macadam (WMM) Base Course", workCategory: "PAVEMENT", unit: "Cum", qty: 28500, rate: 2250, stated: 64125000, computed: 64125000, sorBandStatus: "IN_BAND (MORTH_406_WMM)", status: "OK", note: "Verified", findingId: "" },
+        { item: "4.08", desc: "Dense Bituminous Macadam (DBM) Grading II VG-30", workCategory: "PAVEMENT", unit: "Cum", qty: 18450, rate: 7850, stated: 154832500, computed: 144832500, sorBandStatus: "IN_BAND (MORTH_505_DBM)", status: "ERR_MATH", note: "Math +₹1.00 Cr", findingId: "FND-106" },
+        { item: "5.02", desc: "Bituminous Concrete (BC) Grading II", workCategory: "PAVEMENT", unit: "Cum", qty: 9200, rate: 9850, stated: 90620000, computed: 90620000, sorBandStatus: "IN_BAND (MORTH_507_BC)", status: "OK", note: "Verified", findingId: "" },
+        { item: "6.02", desc: "RCC M35 Concrete for Major Bridge MJB-02", workCategory: "STRUCTURES", unit: "Cum", qty: 4200, rate: 9500, stated: 39900000, computed: 39900000, sorBandStatus: "IN_BAND (MORTH_1700_CONCRETE_M35)", status: "WARN_QTY", note: "+40% vs GAD", findingId: "FND-103" },
+        { item: "8.11", desc: "W-Beam Metal Crash Barrier (MoRTH Cl. 811)", workCategory: "SAFETY", unit: "Rm", qty: 12000, rate: 6900, stated: 82800000, computed: 82800000, sorBandStatus: "OUT_OF_BAND (MORTH_811_CRASH_BARRIER)", status: "WARN_SOR", note: "+11% vs SoR", findingId: "" }
       ],
-      auditLog: [{ time: "2026-12-05 16:00", user: "System", role: "SYSTEM", findingId: "DEMO", action: "INGESTED", note: "Public synthetic sandbox active.", prevHash: "GENESIS", eventHash: "demo000001" }]
+      auditLog: [
+        { time: "2026-12-06 09:15", user: "System", role: "SYSTEM", findingId: "DEMO", action: "INGESTED", note: "Public NH-44 synthetic sandbox initialized (5 documents, 6 findings).", prevHash: "GENESIS", eventHash: "demo000001" },
+        { time: "2026-12-06 09:22", user: "A. Sharma", role: "REVIEWER", findingId: "FND-105", action: "APPROVED", note: "Curve C-12 radius 420 m verified against IRC:SP:84-2019 Cl. 2.9.", prevHash: "demo000001", eventHash: "9c41f8e2b0" }
+      ]
     }];
 
     let projectList = [];
@@ -1575,18 +1692,22 @@
       if (IS_LIVE_API) return true;
       const eDot = document.getElementById("entryConnDot");
       const eLbl = document.getElementById("entryConnLabel");
+      const wakePill = document.getElementById("wakingApiPill");
+      if (wakePill) { wakePill.classList.remove("hidden"); wakePill.classList.add("inline-flex"); }
       for (let attempt = 1; attempt <= 3; attempt++) {
         if (eDot) eDot.style.background = "#fbbf24";
         if (eLbl) eLbl.textContent = attempt === 1 ? "Connecting Live API…" : `Waking API server (${attempt}/3)…`;
         try {
           await apiFetch("/api/health", { timeoutMs: 16000 });
           IS_LIVE_API = true;
+          if (wakePill) { wakePill.classList.add("hidden"); wakePill.classList.remove("inline-flex"); }
           updateConnectionUI();
           return true;
         } catch (_) {
           if (attempt < 3) await new Promise(r => setTimeout(r, 1200));
         }
       }
+      if (wakePill) { wakePill.classList.add("hidden"); wakePill.classList.remove("inline-flex"); }
       IS_LIVE_API = false;
       updateConnectionUI();
       return false;
@@ -2581,6 +2702,8 @@
       const isConsultant = CURRENT_USER && CURRENT_USER.role === "CONSULTANT";
 
       const banner = document.getElementById("gate1Banner");
+      banner.classList.remove("border-l-4", "border-l-[var(--err)]", "border-l-[var(--ok)]");
+      banner.classList.add("border-l-4", g1Blocked ? "border-l-[var(--err)]" : "border-l-[var(--ok)]");
       if (g1Blocked) {
         banner.innerHTML = `
           <div class="flex items-start sm:items-center gap-3 min-w-0">
@@ -2614,40 +2737,47 @@
       const entities = (p.telemetry || {}).canonicalEntities || 0;
 
       document.getElementById("kpiCards").innerHTML = `
-        <button data-jump-severity="CRITICAL" class="card-interactive p-4 text-left space-y-2 cursor-pointer">
+        <button data-jump-severity="CRITICAL" class="card-interactive border-l-4 border-l-[var(--err)] p-3.5 sm:p-4 text-left space-y-1.5 cursor-pointer">
           <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Critical Findings</span><span class="w-2 h-2 rounded-full" style="background:var(--err)"></span></div>
           <div class="text-2xl font-semibold tracking-tight tabular">${sev.CRITICAL}</div>
-          <div class="text-[11.5px] text-[var(--fg-muted)]">${confCrit} Confirmed · ${Math.max(0, sev.CRITICAL - confCrit)} Visual Check</div>
+          <div class="text-[11px] text-[var(--fg-muted)]">${confCrit} Confirmed · ${Math.max(0, sev.CRITICAL - confCrit)} Visual Check</div>
         </button>
-        <button data-jump-severity="MAJOR" class="card-interactive p-4 text-left space-y-2 cursor-pointer">
+        <button data-jump-severity="MAJOR" class="card-interactive border-l-4 border-l-[var(--warn)] p-3.5 sm:p-4 text-left space-y-1.5 cursor-pointer">
           <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Major Observations</span><span class="w-2 h-2 rounded-full" style="background:var(--warn)"></span></div>
           <div class="text-2xl font-semibold tracking-tight tabular">${sev.MAJOR}</div>
-          <div class="text-[11.5px] text-[var(--fg-muted)]">Alignment, Schedule &amp; IRC checks</div>
+          <div class="text-[11px] text-[var(--fg-muted)]">Alignment, Schedule &amp; IRC checks</div>
         </button>
-        <button data-jump-tab="findings" class="card-interactive p-4 text-left space-y-2 cursor-pointer">
+        <button data-jump-tab="findings" class="card-interactive border-l-4 border-l-[var(--accent)] p-3.5 sm:p-4 text-left space-y-1.5 cursor-pointer">
           <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>Minor &amp; Advisory</span><span class="w-2 h-2 rounded-full" style="background:var(--accent)"></span></div>
           <div class="text-2xl font-semibold tracking-tight tabular">${sev.MINOR + sev.ADVISORY}</div>
-          <div class="text-[11.5px] text-[var(--fg-muted)]">${(p.telemetry || {}).scheduleDDeviations || 0} Schedule-D rules active</div>
+          <div class="text-[11px] text-[var(--fg-muted)]">${(p.telemetry || {}).scheduleDDeviations || 0} Schedule-D rules active</div>
         </button>
-        <button data-jump-tab="${leakage > 0 ? "boq" : "benchmarks"}" class="card-interactive p-4 text-left space-y-2 cursor-pointer">
+        <button data-jump-tab="${leakage > 0 ? "boq" : "benchmarks"}" class="card-interactive border-l-4 border-l-[var(--ok)] p-3.5 sm:p-4 text-left space-y-1.5 cursor-pointer">
           <div class="flex items-center justify-between text-xs text-[var(--fg-muted)]"><span>${leakage > 0 ? "BOQ Cost Exposure" : "Corridor Assets Indexed"}</span><span class="w-2 h-2 rounded-full" style="background:var(--ok)"></span></div>
           <div class="text-2xl font-semibold tracking-tight tabular font-mono">${leakage > 0 ? esc(fmtINR(leakage)) : esc(String(entities))}</div>
-          <div class="text-[11.5px] text-[var(--fg-muted)]">${leakage > 0 ? "Arithmetic &amp; duplicate variance" : `${docs.length} source files verified`}</div>
+          <div class="text-[11px] text-[var(--fg-muted)]">${leakage > 0 ? "Arithmetic &amp; duplicate variance" : `${docs.length} source files verified`}</div>
         </button>
       `;
 
       document.getElementById("docSummaryCount").textContent = `${docs.length} file${docs.length === 1 ? "" : "s"}`;
 
+      const cleanGateNote = (note) => String(note || "")
+        .replace(/·?\s*\b0\s+TCS\b/gi, "")
+        .replace(/·?\s*\b0\s+struct(?:ure)?\s+rows?\b/gi, "")
+        .replace(/·?\s*\b0\s+BOQ\s+rows?\b/gi, "")
+        .replace(/^\s*·\s*|\s*·\s*$/g, "")
+        .trim() || "Digital document verified";
+
       const docBody = document.getElementById("docTableBody");
       docBody.innerHTML = !docs.length
-        ? `<tr><td colspan="6" class="px-5 py-10 text-center text-[var(--fg-muted)]">No files uploaded in this package yet. Drop <strong>.pdf</strong>, <strong>.xlsx</strong>, <strong>.kmz</strong>, or <strong>.zip</strong> files on the right to begin verification.</td></tr>`
+        ? `<tr><td colspan="6" class="px-5 py-8 text-center text-[var(--fg-muted)]">No files uploaded in this package yet. Drop <strong>.pdf</strong>, <strong>.xlsx</strong>, <strong>.kmz</strong>, or <strong>.zip</strong> files on the right to begin verification.</td></tr>`
         : docs.map(d => {
             const gPill = d.gate === "PASS" ? `<span class="pill pill-ok"><span class="pill-dot" style="background:var(--ok)"></span>Compliant</span>`
               : d.gate === "WARN" ? `<span class="pill pill-warn"><span class="pill-dot" style="background:var(--warn)"></span>Warning</span>`
               : d.gate === "NON_DIGITAL_SUBMISSION" ? `<span class="pill pill-err font-mono">Non-Digital PDF</span>`
               : `<span class="pill pill-err"><span class="pill-dot" style="background:var(--err)"></span>Action Req.</span>`;
             const dlAttr = (IS_LIVE_API && d.id) ? `data-download-doc="${Number(d.id)}" data-doc-name="${esc(d.name)}" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors" title="Click to download ${esc(d.name)}"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
-            return `<tr ${dlAttr}><td class="px-5 py-3"><div class="font-medium text-[var(--fg)] flex items-center gap-1.5"><span>${esc(d.name)}</span>${(IS_LIVE_API && d.id) ? `<span class="text-[10px] text-[var(--accent)]">↓</span>` : ""}</div><div class="text-[11px] text-[var(--fg-muted)] mt-0.5">${esc(d.type)} · ${esc(d.gateNote)}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-secondary)]">${esc(d.fileFormat || "PDF")}</td><td class="px-3 py-3 font-mono tabular text-right text-[var(--fg-secondary)]">${esc(d.pages)}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-3">${gPill}</td><td class="px-5 py-3 font-mono text-right text-[var(--fg-muted)]">${esc(d.sha)}</td></tr>`;
+            return `<tr ${dlAttr}><td class="px-5 py-2.5"><div class="font-medium text-[var(--fg)] flex items-center gap-1.5"><span>${esc(d.name)}</span>${(IS_LIVE_API && d.id) ? `<span class="text-[10px] text-[var(--accent)]">↓</span>` : ""}</div><div class="text-[11px] text-[var(--fg-muted)] mt-0.5">${esc(d.type)} · ${esc(cleanGateNote(d.gateNote))}</div></td><td class="px-3 py-2.5 font-mono text-[var(--fg-secondary)]">${esc(d.fileFormat || "PDF")}</td><td class="px-3 py-2.5 font-mono tabular text-right text-[var(--fg-secondary)]">${esc(d.pages)}</td><td class="px-3 py-2.5 font-mono tabular text-right">${Number(d.vectorPct ?? 100).toFixed(0)}%</td><td class="px-3 py-2.5">${gPill}</td><td class="px-5 py-2.5 font-mono text-right text-[var(--fg-muted)]">${esc(d.sha)}</td></tr>`;
           }).join("");
 
       renderGisLeafletMap();
@@ -2740,6 +2870,13 @@
       switchTab("findings");
     };
 
+    let activeFindingQuickChip = "ALL";
+    function extractCostImpactBadge(f) {
+      const text = `${f.summary || ""} ${(f.norm || {}).delta || ""} ${f.suggestedAction || ""}`;
+      const m = text.match(/[+-]?₹\s?[\d,]+(?:\.\d+)?(?:\s?(?:Cr|Lakh|L))?/);
+      return m ? m[0].trim() : "";
+    }
+
     function renderFindings() {
       const findings = currentProject.findings || [];
       const q = document.getElementById("findingSearch").value.trim().toLowerCase();
@@ -2748,7 +2885,13 @@
       const cls = document.getElementById("filterClass").value;
       const dec = document.getElementById("filterDecision").value;
 
-      const hasFilters = Boolean(q || sev !== "ALL" || cat !== "ALL" || cls !== "ALL" || dec !== "ALL");
+      document.querySelectorAll("#findingQuickChips [data-quick-finding]").forEach(btn => {
+        const active = btn.dataset.quickFinding === activeFindingQuickChip;
+        btn.classList.toggle("pill-info", active);
+        btn.classList.toggle("pill-muted", !active);
+      });
+
+      const hasFilters = Boolean(q || sev !== "ALL" || cat !== "ALL" || cls !== "ALL" || dec !== "ALL" || activeFindingQuickChip !== "ALL");
       document.getElementById("clearFiltersBtn").classList.toggle("hidden", !hasFilters);
 
       const filtered = findings.filter(f => {
@@ -2756,6 +2899,10 @@
         if (cat !== "ALL" && f.category !== cat) return false;
         if (cls !== "ALL" && f.classification !== cls) return false;
         if (dec !== "ALL" && f.decision !== dec) return false;
+        if (activeFindingQuickChip === "CRITICAL" && (f.severity || "") !== "CRITICAL") return false;
+        if (activeFindingQuickChip === "AI_ASSISTED" && !f.aiTainted) return false;
+        if (activeFindingQuickChip === "COST_IMPACT" && !extractCostImpactBadge(f)) return false;
+        if (activeFindingQuickChip === "NEEDS_RE_REVIEW" && f.decision !== "NEEDS_RE_REVIEW") return false;
         if (q && !(f.id + " " + f.entityLabel + " " + f.summary + " " + f.category + " " + (f.codeClause || "") + " " + (f.chainageLabel || "")).toLowerCase().includes(q)) return false;
         return true;
       });
@@ -2765,21 +2912,39 @@
       const tbody = document.getElementById("findingsTableBody");
       tbody.innerHTML = !filtered.length
         ? `<tr><td colspan="6" class="px-5 py-10 text-center text-[var(--fg-muted)]">No observations match the active filter criteria.</td></tr>`
-        : filtered.map(f => `<tr class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors" data-open-finding="${esc(f.id)}">
-            <td class="px-5 py-3.5">
-              <div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-semibold text-[var(--fg)]">${esc(f.id)}</span>${f.groupedCount > 1 ? `<span class="pill pill-muted font-mono text-[10px]">${Number(f.groupedCount)} grouped</span>` : ""}</div>
-              <div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${esc(f.entityLabel)}</div>
-              ${f.chainageLabel ? `<div class="text-[10.5px] font-mono text-[var(--accent)] mt-0.5">${esc(f.chainageLabel)}</div>` : ""}
-            </td>
-            <td class="px-3 py-3.5 whitespace-nowrap">${severityPill(f.severity)}</td>
-            <td class="px-3 py-3.5 max-w-md"><div class="text-[var(--fg-secondary)] leading-relaxed">${esc(f.summary)}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)] mt-1">${esc(f.codeClause || f.category)}</div></td>
-            <td class="px-3 py-3.5 whitespace-nowrap space-y-1"><div>${classPill(f.classification)}</div>${f.aiTainted ? `<div><span class="pill pill-warn text-[10px]">AI-Assisted</span></div>` : ""}</td>
-            <td class="px-3 py-3.5 whitespace-nowrap">${decisionPill(f.decision)}</td>
-            <td class="px-5 py-3.5 text-right whitespace-nowrap"><span class="text-xs font-medium text-[var(--accent)] hover:underline whitespace-nowrap">Inspect →</span></td>
-          </tr>`).join("");
+        : filtered.map(f => {
+            const costBadge = extractCostImpactBadge(f);
+            const leftBorder = f.severity === "CRITICAL" ? "border-l-2 border-l-[var(--err)]" : f.severity === "MAJOR" ? "border-l-2 border-l-[var(--warn)]" : "border-l-2 border-l-transparent";
+            return `<tr class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors ${leftBorder}" data-open-finding="${esc(f.id)}">
+              <td class="px-5 py-2.5">
+                <div class="flex items-center gap-1.5 flex-wrap"><span class="font-mono font-semibold text-[var(--fg)]">${esc(f.id)}</span>${f.groupedCount > 1 ? `<span class="pill pill-muted font-mono text-[10px]">${Number(f.groupedCount)} grouped</span>` : ""}</div>
+                <div class="text-[11.5px] text-[var(--fg-muted)] mt-0.5">${esc(f.entityLabel)}</div>
+                ${f.chainageLabel ? `<div class="text-[10.5px] font-mono text-[var(--accent)] mt-0.5">${esc(f.chainageLabel)}</div>` : ""}
+              </td>
+              <td class="px-3 py-2.5 whitespace-nowrap">${severityPill(f.severity)}</td>
+              <td class="px-3 py-2.5 max-w-md">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-[var(--fg-secondary)] leading-snug">${esc(f.summary)}</div>
+                  ${costBadge ? `<span class="pill pill-err font-mono text-[10px] shrink-0">${esc(costBadge)}</span>` : ""}
+                </div>
+                <div class="text-[10.5px] font-mono text-[var(--fg-muted)] mt-1">${esc(f.codeClause || f.category)}</div>
+              </td>
+              <td class="px-3 py-2.5 whitespace-nowrap space-y-1"><div>${classPill(f.classification)}</div>${f.aiTainted ? `<div><span class="pill pill-warn text-[10px]">AI-Assisted</span></div>` : ""}</td>
+              <td class="px-3 py-2.5 whitespace-nowrap">${decisionPill(f.decision)}</td>
+              <td class="px-5 py-2.5 text-right whitespace-nowrap"><span class="text-xs font-medium text-[var(--accent)] hover:underline whitespace-nowrap">Inspect →</span></td>
+            </tr>`;
+          }).join("");
     }
 
+    document.getElementById("findingQuickChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-quick-finding]");
+      if (!btn) return;
+      activeFindingQuickChip = btn.dataset.quickFinding;
+      renderFindings();
+    });
+
     document.getElementById("clearFiltersBtn").addEventListener("click", () => {
+      activeFindingQuickChip = "ALL";
       document.getElementById("findingSearch").value = "";
       document.getElementById("filterSeverity").value = "ALL";
       document.getElementById("filterCategory").value = "ALL";
@@ -2896,7 +3061,7 @@
           const wrap = document.createElement("div");
           wrap.className = "space-y-2.5";
           const stageViewport = document.createElement("div");
-          stageViewport.className = "w-full overflow-auto rounded-lg border hairline bg-white shadow-sm";
+          stageViewport.className = "w-full max-h-[420px] overflow-auto rounded-lg border hairline bg-white shadow-sm";
           const stage = document.createElement("div");
           stage.className = "relative block";
           stage.style.width = `${Math.max(80, Math.round((PDF_ZOOM / 1.2) * 100))}%`;
@@ -2920,6 +3085,10 @@
           if (seq !== CANVAS_RENDER_SEQ[containerId]) return;
           container.innerHTML = ""; container.appendChild(wrap);
           await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+          if (doc.bbox_pct && typeof doc.bbox_pct.y === "number" && stageViewport.scrollHeight > stageViewport.clientHeight) {
+            const targetTop = Math.max(0, (Number(doc.bbox_pct.y) / 100) * stageViewport.scrollHeight - stageViewport.clientHeight * 0.25);
+            stageViewport.scrollTo({ top: targetTop, behavior: "smooth" });
+          }
           return;
         } catch (_) {
           if (seq === CANVAS_RENDER_SEQ[containerId]) container.innerHTML = fallbackHtml;
@@ -2939,23 +3108,49 @@
       document.getElementById("pdfZoomLabel").textContent = `${Math.round(PDF_ZOOM * 100)}%`;
       if (activeTab === "evidence") renderEvidenceViewer();
     });
+    document.getElementById("focusCropBtn").addEventListener("click", () => {
+      PDF_ZOOM = Math.abs(PDF_ZOOM - 1.75) < 0.05 ? 1.2 : 1.75;
+      document.getElementById("pdfZoomLabel").textContent = `${Math.round(PDF_ZOOM * 100)}%`;
+      document.getElementById("focusCropBtn").textContent = Math.abs(PDF_ZOOM - 1.75) < 0.05 ? "Reset Zoom (120%)" : "Focus Crop (175%)";
+      if (activeTab === "evidence") renderEvidenceViewer();
+    });
+
+    function prefetchAdjacentFindings(findings, currentId) {
+      if (!IS_LIVE_API || !window.pdfjsLib || !findings.length) return;
+      const idx = findings.findIndex(item => item.id === currentId);
+      if (idx < 0) return;
+      [idx - 1, idx + 1].forEach(nIdx => {
+        if (nIdx < 0 || nIdx >= findings.length) return;
+        const nf = findings[nIdx];
+        [nf.leftDoc, nf.rightDoc].forEach(d => {
+          if (!d || !d.document_id || !(d.title || "").toLowerCase().endsWith(".pdf")) return;
+          const url = `${API_BASE}/api/documents/${d.document_id}/file`;
+          if (pdfCache.has(url)) return;
+          pdfjsLib.getDocument({ url, httpHeaders: AUTH_TOKEN ? { Authorization: `Bearer ${AUTH_TOKEN}` } : {} }).promise
+            .then(doc => { if (!pdfCache.has(url)) pdfCache.set(url, doc); })
+            .catch(() => {});
+        });
+      });
+    }
 
     function renderEvidenceGraph(f) {
-      const nodes = [
-        { x: 165, y: 90, label: f.id, sub: (f.severity || "MAJOR") },
-        { x: 52, y: 26, label: "Source A", sub: ((f.leftDoc||{}).title || "").slice(0,12) },
-        { x: 278, y: 26, label: "Source B", sub: ((f.rightDoc||{}).title || "").slice(0,12) },
-        { x: 52, y: 152, label: (f.entityId || "").slice(0,12), sub: f.chainageLabel || "Corridor" },
-        { x: 165, y: 164, label: f.decision, sub: (f.fingerprint || "").slice(0,8) },
-        { x: 278, y: 152, label: f.aiTainted ? "AI-Assisted" : "Rule Proof", sub: f.confidence + "% conf" }
+      const stages = [
+        { label: "Source A", sub: ((f.leftDoc || {}).title || "Doc A").slice(0, 14), color: "var(--accent)", bg: "var(--accent-soft)" },
+        { label: f.aiTainted ? "AI-Assisted" : "Rule Engine", sub: `${f.confidence || 99}% conf`, color: f.aiTainted ? "var(--warn)" : "var(--ok)", bg: f.aiTainted ? "var(--warn-soft)" : "var(--ok-soft)" },
+        { label: f.id, sub: f.severity || "MAJOR", color: f.severity === "CRITICAL" ? "var(--err)" : f.severity === "MAJOR" ? "var(--warn)" : "var(--accent)", bg: f.severity === "CRITICAL" ? "var(--err-soft)" : f.severity === "MAJOR" ? "var(--warn-soft)" : "var(--accent-soft)" },
+        { label: "Source B", sub: ((f.rightDoc || {}).title || "Doc B").slice(0, 14), color: "var(--err)", bg: "var(--err-soft)" },
+        { label: f.decision || "PENDING", sub: `FP ${(f.fingerprint || "00000000").slice(0, 8)}`, color: f.decision === "APPROVED" ? "var(--ok)" : "var(--fg)", bg: "var(--surface-subtle)" }
       ];
-      const edges = [`M 165 90 Q 110 55 52 26`, `M 165 90 Q 220 55 278 26`, `M 165 90 Q 110 125 52 152`, `M 165 90 L 165 164`, `M 165 90 Q 220 125 278 152`];
-      const edgeSvg = edges.map(d => `<path d="${d}" fill="none" stroke="var(--border-strong)" stroke-width="1.3" stroke-dasharray="3 3"/>`).join("");
-      const nodeSvg = nodes.map((n, idx) => idx === 0
-        ? `<g><circle cx="${n.x}" cy="${n.y}" r="31" fill="var(--cta-bg)" /><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--cta-fg)" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${esc(n.label)}</text><text x="${n.x}" y="${n.y + 11}" text-anchor="middle" fill="var(--cta-fg)" opacity="0.78" font-size="8.5">${esc(n.sub)}</text></g>`
-        : `<g><rect x="${n.x - 46}" y="${n.y - 17}" width="92" height="34" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1"/><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" fill="var(--fg)" font-size="10" font-weight="600">${esc(n.label)}</text><text x="${n.x}" y="${n.y + 10}" text-anchor="middle" fill="var(--fg-muted)" font-size="8.5" font-family="JetBrains Mono, monospace">${esc(n.sub)}</text></g>`
-      ).join("");
-      document.getElementById("evidenceGraphContainer").innerHTML = `<svg viewBox="0 0 330 190" class="w-full h-auto">${edgeSvg}${nodeSvg}</svg>`;
+      document.getElementById("evidenceGraphContainer").innerHTML = `
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 py-2">
+          ${stages.map((st, idx) => `
+            <div class="flex-1 min-w-0 p-2.5 rounded-lg border hairline flex flex-col gap-0.5" style="background:${st.bg};border-left:3px solid ${st.color};">
+              <span class="text-[10.5px] font-semibold truncate" style="color:${st.color};">${esc(st.label)}</span>
+              <span class="text-[9.5px] font-mono text-[var(--fg-secondary)] truncate">${esc(st.sub)}</span>
+            </div>
+            ${idx < stages.length - 1 ? `<span class="hidden sm:inline text-xs font-mono text-[var(--fg-muted)] shrink-0">→</span>` : ""}
+          `).join("")}
+        </div>`;
     }
 
     function renderEvidenceViewer() {
@@ -3026,6 +3221,7 @@
       document.getElementById("rightDocMeta").textContent = (f.rightDoc || {}).meta || "";
       document.getElementById("rightDocConf").textContent = (f.rightDoc || {}).conf || "Verified";
       renderDocCanvas("rightDocCanvas", f.rightDoc || {});
+      prefetchAdjacentFindings(findings, activeFindingId);
 
       const childCard = document.getElementById("evChildItemsCard");
       const children = f.childItems || [];
@@ -3057,7 +3253,7 @@
           </div>
         </div>
         ${n.scheduleDContext ? `<div class="p-2.5 rounded-lg pill-info text-[11px] leading-relaxed"><strong>Approved Schedule-D Context:</strong> ${esc(n.scheduleDContext)}</div>` : ""}
-        <details class="pt-1 text-[11px] text-[var(--fg-muted)]">
+        <details open class="pt-1 text-[11px] text-[var(--fg-muted)]">
           <summary class="cursor-pointer font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)]">Technical Provenance &amp; Audit Hashes</summary>
           <div class="mt-2 p-2.5 rounded-lg bg-[var(--bg)] border hairline font-mono space-y-1 text-[10.5px]">
             <div><strong>Rule:</strong> ${esc(n.rule || "—")}</div>
@@ -3072,6 +3268,21 @@
     }
 
     // ==================== BOQ, AUDIT & TELEMETRY ====================
+    function formatSorBandPill(raw) {
+      const s = String(raw || "").trim();
+      if (!s || s === "—" || s === "NOT_CHECKED") return `<span class="text-[11px] text-[var(--fg-muted)]">—</span>`;
+      const m = s.match(/^(IN_BAND|OUT_OF_BAND|OUTLIER)\s*\(([^)]+)\)/i);
+      if (m) {
+        const status = m[1].toUpperCase();
+        const codeParts = m[2].split("_");
+        const secLabel = codeParts.length >= 2 && codeParts[0] === "MORTH" ? `MoRTH ${codeParts[1]}` : m[2].slice(0, 14);
+        if (status === "IN_BAND") return `<span class="pill pill-ok font-mono text-[10px]">${esc(secLabel)} · In Band</span>`;
+        if (status === "OUT_OF_BAND") return `<span class="pill pill-warn font-mono text-[10px]">${esc(secLabel)} · Out of Band</span>`;
+        return `<span class="pill pill-err font-mono text-[10px]">${esc(secLabel)} · Outlier</span>`;
+      }
+      return `<span class="pill pill-muted font-mono text-[10px]">${esc(s)}</span>`;
+    }
+
     function renderBoq() {
       const boqs = currentProject.boqItems || [];
       document.getElementById("boqSorPinBadge").textContent = `Schedule of Rates: ${currentProject.stateCode || "IN"}:${currentProject.sorYear || 2025}`;
@@ -3114,6 +3325,11 @@
       }
       const bSearch = (document.getElementById("boqSearchInput")?.value || "").trim().toLowerCase();
       const bStatus = document.getElementById("boqStatusFilter")?.value || "ALL";
+      document.querySelectorAll("#boqQuickChips [data-quick-boq]").forEach(btn => {
+        const active = btn.dataset.quickBoq === bStatus;
+        btn.classList.toggle("pill-info", active);
+        btn.classList.toggle("pill-muted", !active);
+      });
       const filteredBoqs = boqs.filter(it => {
         if (bStatus === "FLAGGED" && it.status === "OK") return false;
         if (bStatus === "ERR_MATH" && !String(it.status || "").includes("MATH") && !it.isHardcodedOverride) return false;
@@ -3133,9 +3349,48 @@
             const comp = Math.round((it.qty || 0) * (it.rate || 0));
             const pill = it.status === "OK" ? `<span class="pill pill-ok">${esc(it.note)}</span>` : String(it.status || "").startsWith("WARN") ? `<span class="pill pill-warn">${esc(it.note)}</span>` : `<span class="pill pill-err">${esc(it.note)}</span>`;
             const clickAttr = it.findingId ? `data-open-finding="${esc(it.findingId)}" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
-            return `<tr ${clickAttr}><td class="px-5 py-3 font-mono font-semibold">${esc(it.item)}</td><td class="px-3 py-3"><div class="text-[var(--fg-secondary)]">${esc(it.desc)}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)]">${esc(it.workCategory || "GENERAL")}${it.isHardcodedOverride ? " · HARDCODED AMOUNT" : ""}${it.tfidfDupeOf ? ` · SIMILAR TO ${esc(it.tfidfDupeOf)}` : ""}</div></td><td class="px-3 py-3 font-mono text-[var(--fg-muted)]">${esc(it.unit)}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.qty).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${Number(it.rate).toLocaleString("en-IN")}</td><td class="px-3 py-3 font-mono tabular text-right">${esc(fmtINR(it.stated))}</td><td class="px-3 py-3 font-mono tabular text-right font-medium">${esc(fmtINR(comp))}</td><td class="px-3 py-3 font-mono text-[10.5px] text-[var(--fg-muted)]">${esc(it.sorBandStatus || "—")}</td><td class="px-5 py-3 text-right">${pill}</td></tr>`;
+            return `<tr ${clickAttr}><td class="px-5 py-2.5 font-mono font-semibold">${esc(it.item)}</td><td class="px-3 py-2.5"><div class="text-[var(--fg-secondary)]">${esc(it.desc)}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)]">${esc(it.workCategory || "GENERAL")}${it.isHardcodedOverride ? " · HARDCODED AMOUNT" : ""}${it.tfidfDupeOf ? ` · SIMILAR TO ${esc(it.tfidfDupeOf)}` : ""}</div></td><td class="px-3 py-2.5 font-mono text-[var(--fg-muted)]">${esc(it.unit)}</td><td class="px-3 py-2.5 font-mono tabular text-right">${Number(it.qty).toLocaleString("en-IN")}</td><td class="px-3 py-2.5 font-mono tabular text-right">${Number(it.rate).toLocaleString("en-IN")}</td><td class="px-3 py-2.5 font-mono tabular text-right">${esc(fmtINR(it.stated))}</td><td class="px-3 py-2.5 font-mono tabular text-right font-medium">${esc(fmtINR(comp))}</td><td class="px-3 py-2.5 whitespace-nowrap">${formatSorBandPill(it.sorBandStatus)}</td><td class="px-5 py-2.5 text-right whitespace-nowrap">${pill}</td></tr>`;
           }).join("");
     }
+
+    document.getElementById("boqQuickChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-quick-boq]");
+      if (!btn) return;
+      document.getElementById("boqStatusFilter").value = btn.dataset.quickBoq;
+      renderBoq();
+    });
+
+    document.getElementById("simulateRevR2Btn").addEventListener("click", () => {
+      const p = currentProject;
+      const findings = p.findings || [];
+      if (!findings.length) return showToast("No findings available to simulate Rev R2 mutation");
+      const target = findings.find(f => f.decision === "APPROVED") || findings[0];
+      const oldHash = target.evidenceHash || "demo0000ev";
+      const newHash = "r2mut" + Math.random().toString(16).slice(2, 10);
+      target.evidenceHash = newHash;
+      target.decision = "NEEDS_RE_REVIEW";
+      p.revision = "Rev R2 (Simulated)";
+      p.revisionDiff = p.revisionDiff || { openCriticalMajor: [], needsReReview: [], signedOff: [] };
+      p.revisionDiff.signedOff = (p.revisionDiff.signedOff || []).filter(i => i.id !== target.id);
+      if (!p.revisionDiff.needsReReview.some(i => i.id === target.id)) {
+        p.revisionDiff.needsReReview.unshift({ id: target.id, entity: target.entityLabel, severity: target.severity, note: `Evidence hash changed (${oldHash.slice(0, 8)} → ${newHash.slice(0, 8)})`, decision: "NEEDS_RE_REVIEW" });
+      }
+      const prevEvtHash = (p.auditLog && p.auditLog.length) ? p.auditLog[0].eventHash : "GENESIS";
+      const nextEvtHash = "sha256" + Math.random().toString(16).slice(2, 8);
+      p.auditLog = p.auditLog || [];
+      p.auditLog.unshift({
+        time: new Date().toISOString().replace("T", " ").slice(0, 16),
+        user: "Rev-R2 Watchdog",
+        role: "SYSTEM",
+        findingId: target.id,
+        action: "NEEDS_RE_REVIEW",
+        note: `Simulated Rev R2 evidence_hash mutation (${oldHash.slice(0, 8)} → ${newHash.slice(0, 8)}). Auto-flagged for officer re-review.`,
+        prevHash: prevEvtHash,
+        eventHash: nextEvtHash
+      });
+      renderAll();
+      showToast(`Rev R2 mutation: ${target.id} flagged NEEDS_RE_REVIEW (SHA-256 chain updated)`);
+    });
 
     function renderAudit() {
       const rd = currentProject.revisionDiff || { openCriticalMajor: [], needsReReview: [], signedOff: [] };

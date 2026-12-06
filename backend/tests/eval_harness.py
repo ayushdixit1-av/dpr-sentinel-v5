@@ -30,6 +30,8 @@ DEFAULT_SYNTHETIC_EXPECTED_CATEGORIES: Set[str] = {
     "DPR ↔ Drawing",
     "BOQ ↔ Drawing",
     "Schedule ↔ Schedule",
+    "IRC/MoRTH Compliance",
+    "BOQ Validation",
 }
 
 
