@@ -140,7 +140,7 @@ On server startup (`seed_demo_users()` in `backend/app/main.py`), one verified d
 
 ---
 
-## 🚀 4. Local & Sovereign NIC MeghRaj On-Premise Deployment
+## 4. Local &amp; Sovereign NIC MeghRaj On-Premise Deployment
 
 ### Run Locally (Development)
 ```bash
@@ -149,14 +149,47 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Run Automated Regression Tests (`pytest`)
+### Run Automated Regression Tests &amp; Evaluation Harness
 ```bash
-cd backend
-pytest tests/test_v55_architecture.py -v
+pytest backend/tests/test_v55_architecture.py -v
+python backend/tests/eval_harness.py
 ```
 
-### Deploy 100% Sovereign On-Premise (NIC MeghRaj / AWS Mumbai)
+### Deploy 100% Sovereign On-Premise (`docker-compose.yml`)
 ```bash
 docker compose up -d --build
 ```
-Starts local **PostgreSQL 16**, **MinIO S3 ObjectStore**, **FastAPI Verification Engine**, and **Nginx Static Intranet UI** with zero external data egress.
+Launches **PostgreSQL 16** (`dpr_sentinel`), **MinIO S3 ObjectStore** (`9000`/`9001`), **FastAPI Verification Engine** (`8000`), and **Nginx Static Intranet UI** (`8080`) with zero external data egress.
+
+---
+
+## 5. Repository Structure &amp; Module Inventory
+
+```text
+dpr-sentinel-v5/
+├── index.html                        # Dual-Gate SPA Workbench (Leaflet GIS, PDF.js BBox, Chart.js, SheetJS)
+├── docker-compose.yml                # Sovereign Postgres 16 + MinIO + FastAPI + Nginx stack
+├── render.yaml                       # Production cloud deployment blueprint
+├── docs/assets/                      # Brand shield emblem & compact UI preview captures
+└── backend/
+    ├── Dockerfile
+    ├── requirements.txt
+    ├── app/
+    │   ├── main.py                   # FastAPI routes, RBAC enforcement, startup demo seeding, exports
+    │   ├── pipeline.py               # 5-stage deterministic verification & canonical graph linker
+    │   ├── extractors.py             # PyMuPDF, pdfplumber, OpenPyXL formula trap, KMZ, MAD & TF-IDF
+    │   ├── auth.py                   # HS256 JWT, bcrypt, invite secret gate, Brevo OTP reset
+    │   ├── models.py                 # 11-table Canonical Evidence Graph + Auth ORM models
+    │   ├── db.py                     # SQLAlchemy engine & idempotent migrations
+    │   ├── sample_generator.py       # Synthetic NH-44 multi-modal anomaly generator
+    │   └── rules/                    # Pinned IRC:SP:84-2019, IRC:SP:87-2019 & MoRTH SoR JSON bands
+    └── tests/
+        ├── test_v55_architecture.py  # Architecture, RBAC, MAD guard & hash-chain regression suite
+        └── eval_harness.py           # Ground-truth precision/recall benchmark runner
+```
+
+---
+
+## 6. Hackathon Submission &amp; Confidentiality Notice
+
+Built for **NHAI Innovation Hackathon 8.0** (`v5.5 / Architecture v2.2`). All synthetic benchmark assets (`NH-44`) are self-contained inside `backend/app/sample_generator.py` for open verification, while proprietary highway tender corridors execute strictly within isolated environments with cryptographic SHA-256 audit provenance.
