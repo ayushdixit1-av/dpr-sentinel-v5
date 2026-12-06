@@ -801,7 +801,7 @@
                 </div>
               </div>
               <div id="gisLeafletWrap" class="hidden rounded-xl overflow-hidden border hairline">
-                <div id="gisLeafletMap" style="height:240px;width:100%;z-index:1;"></div>
+                <div id="gisLeafletMap" style="height:215px;width:100%;z-index:1;"></div>
               </div>
               <div id="overviewCorridorStrip" class="w-full overflow-x-auto"></div>
               <div id="corridorHoverReadout" class="px-3.5 py-2 rounded-lg bg-[var(--bg)] border hairline flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
@@ -928,7 +928,7 @@
                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
                 <input id="findingSearch" type="text" placeholder="Search chainage, structure ID, IRC clause, or observation…" class="input-clean w-full text-xs pl-9 pr-3 py-2" />
               </div>
-              <select id="filterSeverity" class="input-clean text-xs px-3 py-2 cursor-pointer">
+              <select id="filterSeverity" class="hidden input-clean text-xs px-3 py-2 cursor-pointer">
                 <option value="ALL">All Severities</option>
                 <option value="CRITICAL">Critical</option>
                 <option value="MAJOR">Major</option>
@@ -957,6 +957,7 @@
             <div id="findingQuickChips" class="flex flex-wrap items-center gap-1.5 pt-0.5">
               <button type="button" data-quick-finding="ALL" class="pill pill-info font-mono cursor-pointer hover:opacity-85">All</button>
               <button type="button" data-quick-finding="CRITICAL" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Critical</button>
+              <button type="button" data-quick-finding="MAJOR" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Major</button>
               <button type="button" data-quick-finding="AI_ASSISTED" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">AI-Assisted</button>
               <button type="button" data-quick-finding="COST_IMPACT" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Cost Impact (₹)</button>
               <button type="button" data-quick-finding="NEEDS_RE_REVIEW" class="pill pill-muted font-mono cursor-pointer hover:opacity-85">Needs Re-Review</button>
@@ -1053,19 +1054,20 @@
             <div id="evChildItemsBody" class="max-h-52 overflow-y-auto text-[11.5px] font-mono space-y-1"></div>
           </div>
 
-          <!-- Bottom 3-Column Appraisal Panel -->
-          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <!-- Full-Width Evidence Linkage Provenance Pipeline -->
+          <div class="card p-4 sm:p-5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Evidence Linkage &amp; Provenance Pipeline</h3>
+              <span id="evGraphGateBadge" class="pill pill-ok font-mono">Verified</span>
+            </div>
+            <div id="evidenceGraphContainer" class="w-full"></div>
+          </div>
+
+          <!-- Bottom 2-Column Appraisal Panel -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
             <div class="card p-5 space-y-3.5">
               <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Comparison &amp; Variance Proof</h3>
               <div id="evNormDetails" class="space-y-3 text-xs"></div>
-            </div>
-
-            <div class="card p-5 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-muted)]">Evidence Linkage</h3>
-                <span id="evGraphGateBadge" class="pill pill-ok font-mono">Verified</span>
-              </div>
-              <div id="evidenceGraphContainer" class="w-full overflow-x-auto pt-1"></div>
             </div>
 
             <!-- Officer Sign-Off Box -->
@@ -1108,7 +1110,7 @@
                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fg-muted)]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.4" y2="16.4"/></svg>
                 <input id="boqSearchInput" type="text" placeholder="Search BOQ item no, description, category, or SoR band…" class="input-clean w-full text-xs pl-9 pr-3 py-2" />
               </div>
-              <select id="boqStatusFilter" class="input-clean text-xs px-3 py-2 cursor-pointer">
+              <select id="boqStatusFilter" class="hidden input-clean text-xs px-3 py-2 cursor-pointer">
                 <option value="ALL">All BOQ Rows</option>
                 <option value="FLAGGED">Flagged Issues Only</option>
                 <option value="ERR_MATH">Math / Formula Errors</option>
@@ -1275,7 +1277,7 @@
   </div>
 
   <!-- Global Floating Toast (top-right below sticky header so it never covers Corridor Map) -->
-  <div id="toast" class="hidden fixed top-16 right-5 z-50 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] text-xs font-medium flex items-center gap-2.5 max-w-md" style="box-shadow:var(--shadow-float);">
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] text-xs font-medium flex items-center gap-2.5 max-w-md" style="box-shadow:var(--shadow-float);">
     <span class="w-2 h-2 rounded-full shrink-0" style="background:var(--ok)"></span>
     <span id="toastMsg">Saved</span>
   </div>
@@ -2853,6 +2855,7 @@
     window.jumpToCategory = function(cat) {
       syncFindingCategoryOptions();
       const sel = document.getElementById("filterCategory");
+      activeFindingQuickChip = "ALL";
       document.getElementById("filterSeverity").value = "ALL";
       document.getElementById("filterClass").value = "ALL";
       document.getElementById("filterDecision").value = "ALL";
@@ -2867,14 +2870,35 @@
       document.getElementById("filterDecision").value = "ALL";
       document.getElementById("findingSearch").value = "";
       document.getElementById("filterSeverity").value = sev;
+      activeFindingQuickChip = (sev === "CRITICAL" || sev === "MAJOR") ? sev : "ALL";
       switchTab("findings");
     };
 
+    function normalizeInrText(str) {
+      return String(str || "").replace(/([+-]?)\s*₹\s*([\d,]+(?:\.\d+)?)/g, (_, sign, numStr) => {
+        const val = Number(numStr.replace(/,/g, ""));
+        if (!Number.isFinite(val)) return `${sign}₹${numStr}`;
+        return `${sign}₹${val.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+      });
+    }
+
     let activeFindingQuickChip = "ALL";
     function extractCostImpactBadge(f) {
-      const text = `${f.summary || ""} ${(f.norm || {}).delta || ""} ${f.suggestedAction || ""}`;
-      const m = text.match(/[+-]?₹\s?[\d,]+(?:\.\d+)?(?:\s?(?:Cr|Lakh|L))?/);
-      return m ? m[0].trim() : "";
+      const deltaText = String((f.norm || {}).delta || "");
+      const deltaMatch = deltaText.match(/[+-]?₹\s*[\d,]+(?:\.\d+)?(?:\s?(?:Cr|Lakh|L))?/);
+      if (deltaMatch) return normalizeInrText(deltaMatch[0].trim());
+      const text = `${f.summary || ""} ${f.suggestedAction || ""}`;
+      const matches = [...text.matchAll(/([+-]?)\s*₹\s*([\d,]+(?:\.\d+)?)(\s?(?:Cr|Lakh|L))?/g)];
+      if (!matches.length) return "";
+      let best = matches[0];
+      let bestVal = -1;
+      for (const m of matches) {
+        let v = Number(m[2].replace(/,/g, "")) || 0;
+        if (m[3] && /cr/i.test(m[3])) v *= 1e7;
+        else if (m[3] && /lakh|\bL\b/i.test(m[3])) v *= 1e5;
+        if (v > bestVal) { bestVal = v; best = m; }
+      }
+      return normalizeInrText(`${best[1] || ""}₹${best[2]}${best[3] || ""}`.trim());
     }
 
     function renderFindings() {
@@ -2900,6 +2924,7 @@
         if (cls !== "ALL" && f.classification !== cls) return false;
         if (dec !== "ALL" && f.decision !== dec) return false;
         if (activeFindingQuickChip === "CRITICAL" && (f.severity || "") !== "CRITICAL") return false;
+        if (activeFindingQuickChip === "MAJOR" && (f.severity || "") !== "MAJOR") return false;
         if (activeFindingQuickChip === "AI_ASSISTED" && !f.aiTainted) return false;
         if (activeFindingQuickChip === "COST_IMPACT" && !extractCostImpactBadge(f)) return false;
         if (activeFindingQuickChip === "NEEDS_RE_REVIEW" && f.decision !== "NEEDS_RE_REVIEW") return false;
@@ -2924,7 +2949,7 @@
               <td class="px-3 py-2.5 whitespace-nowrap">${severityPill(f.severity)}</td>
               <td class="px-3 py-2.5 max-w-md">
                 <div class="flex items-start justify-between gap-2">
-                  <div class="text-[var(--fg-secondary)] leading-snug">${esc(f.summary)}</div>
+                  <div class="text-[var(--fg-secondary)] leading-snug">${esc(normalizeInrText(f.summary))}</div>
                   ${costBadge ? `<span class="pill pill-err font-mono text-[10px] shrink-0">${esc(costBadge)}</span>` : ""}
                 </div>
                 <div class="text-[10.5px] font-mono text-[var(--fg-muted)] mt-1">${esc(f.codeClause || f.category)}</div>
@@ -2940,6 +2965,7 @@
       const btn = e.target.closest("[data-quick-finding]");
       if (!btn) return;
       activeFindingQuickChip = btn.dataset.quickFinding;
+      document.getElementById("filterSeverity").value = "ALL";
       renderFindings();
     });
 
@@ -2968,7 +2994,7 @@
       const rows = parts.map(p => {
         const kv = p.split(":");
         if (kv.length >= 2) {
-          return `<div class="flex items-center justify-between gap-3 py-1 border-b hairline last:border-b-0 text-[11px]"><span class="text-[var(--fg-muted)]">${esc(kv[0].trim())}</span><span class="font-mono font-semibold text-[var(--fg)] text-right">${esc(kv.slice(1).join(":").trim())}</span></div>`;
+          return `<div class="flex items-start justify-between gap-3 py-1 border-b hairline last:border-b-0 text-[11px]"><span class="text-[var(--fg-muted)] shrink-0">${esc(kv[0].trim())}</span><span class="font-mono font-semibold text-[var(--fg)] text-right break-words min-w-0">${esc(kv.slice(1).join(":").trim())}</span></div>`;
         }
         return `<div class="py-1 border-b hairline last:border-b-0 text-[11px] font-mono text-[var(--fg)]">${esc(p)}</div>`;
       }).join("");
@@ -3085,9 +3111,15 @@
           if (seq !== CANVAS_RENDER_SEQ[containerId]) return;
           container.innerHTML = ""; container.appendChild(wrap);
           await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
-          if (doc.bbox_pct && typeof doc.bbox_pct.y === "number" && stageViewport.scrollHeight > stageViewport.clientHeight) {
-            const targetTop = Math.max(0, (Number(doc.bbox_pct.y) / 100) * stageViewport.scrollHeight - stageViewport.clientHeight * 0.25);
-            stageViewport.scrollTo({ top: targetTop, behavior: "smooth" });
+          if (doc.bbox_pct && typeof doc.bbox_pct.y === "number") {
+            const targetTop = stageViewport.scrollHeight > stageViewport.clientHeight
+              ? Math.max(0, (Number(doc.bbox_pct.y) / 100) * stageViewport.scrollHeight - stageViewport.clientHeight * 0.25)
+              : 0;
+            const centerXPct = Number(doc.bbox_pct.x || 0) + Number(doc.bbox_pct.w || 0) * 0.5;
+            const targetLeft = stageViewport.scrollWidth > stageViewport.clientWidth
+              ? Math.max(0, (centerXPct / 100) * stageViewport.scrollWidth - stageViewport.clientWidth * 0.5)
+              : 0;
+            stageViewport.scrollTo({ top: targetTop, left: targetLeft, behavior: "smooth" });
           }
           return;
         } catch (_) {
@@ -3142,13 +3174,15 @@
         { label: f.decision || "PENDING", sub: `FP ${(f.fingerprint || "00000000").slice(0, 8)}`, color: f.decision === "APPROVED" ? "var(--ok)" : "var(--fg)", bg: "var(--surface-subtle)" }
       ];
       document.getElementById("evidenceGraphContainer").innerHTML = `
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 py-2">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 py-1">
           ${stages.map((st, idx) => `
-            <div class="flex-1 min-w-0 p-2.5 rounded-lg border hairline flex flex-col gap-0.5" style="background:${st.bg};border-left:3px solid ${st.color};">
-              <span class="text-[10.5px] font-semibold truncate" style="color:${st.color};">${esc(st.label)}</span>
-              <span class="text-[9.5px] font-mono text-[var(--fg-secondary)] truncate">${esc(st.sub)}</span>
+            <div class="min-w-0 p-2.5 rounded-lg border hairline flex items-center justify-between gap-2" style="background:${st.bg};border-left:3px solid ${st.color};">
+              <div class="min-w-0 flex-1">
+                <div class="text-[11px] font-semibold truncate" style="color:${st.color};">${esc(st.label)}</div>
+                <div class="text-[10px] font-mono text-[var(--fg-secondary)] truncate mt-0.5">${esc(st.sub)}</div>
+              </div>
+              ${idx < stages.length - 1 ? `<span class="hidden sm:inline text-xs font-mono text-[var(--fg-muted)] shrink-0">→</span>` : ""}
             </div>
-            ${idx < stages.length - 1 ? `<span class="hidden sm:inline text-xs font-mono text-[var(--fg-muted)] shrink-0">→</span>` : ""}
           `).join("")}
         </div>`;
     }
@@ -3271,6 +3305,9 @@
     function formatSorBandPill(raw) {
       const s = String(raw || "").trim();
       if (!s || s === "—" || s === "NOT_CHECKED") return `<span class="text-[11px] text-[var(--fg-muted)]">—</span>`;
+      if (/^(NO_BAND_MATCH|NOT_APPLICABLE|UNMATCHED)/i.test(s)) {
+        return `<span class="pill pill-muted font-mono text-[10px]">Custom / Non-SoR</span>`;
+      }
       const m = s.match(/^(IN_BAND|OUT_OF_BAND|OUTLIER)\s*\(([^)]+)\)/i);
       if (m) {
         const status = m[1].toUpperCase();
@@ -3372,6 +3409,7 @@
       p.revision = "Rev R2 (Simulated)";
       p.revisionDiff = p.revisionDiff || { openCriticalMajor: [], needsReReview: [], signedOff: [] };
       p.revisionDiff.signedOff = (p.revisionDiff.signedOff || []).filter(i => i.id !== target.id);
+      p.revisionDiff.openCriticalMajor = (p.revisionDiff.openCriticalMajor || []).filter(i => i.id !== target.id);
       if (!p.revisionDiff.needsReReview.some(i => i.id === target.id)) {
         p.revisionDiff.needsReReview.unshift({ id: target.id, entity: target.entityLabel, severity: target.severity, note: `Evidence hash changed (${oldHash.slice(0, 8)} → ${newHash.slice(0, 8)})`, decision: "NEEDS_RE_REVIEW" });
       }
