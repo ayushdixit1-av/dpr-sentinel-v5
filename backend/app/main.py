@@ -84,9 +84,38 @@ def _get_rss_mb() -> float:
         return 0.0
 
 
+DEMO_SEED_USERS = [
+    ("admin.demo@dprsentinel.in", "HQ Admin (Demo)", "ADMIN", "NhaiDemo@2026"),
+    ("lead.demo@dprsentinel.in", "Lead Engineer (Demo)", "LEAD_ENGINEER", "NhaiDemo@2026"),
+    ("reviewer.demo@dprsentinel.in", "DPR Reviewer (Demo)", "REVIEWER", "NhaiDemo@2026"),
+    ("consultant.demo@dprsentinel.in", "DPR Consultant (Demo)", "CONSULTANT", "NhaiDemo@2026"),
+    ("viewer.demo@dprsentinel.in", "Read-Only Viewer (Demo)", "VIEWER", "NhaiDemo@2026"),
+]
+
+
+def seed_demo_users() -> None:
+    db = SessionLocal()
+    try:
+        for email, full_name, role, pwd in DEMO_SEED_USERS:
+            if not db.query(User).filter(User.email == email).first():
+                db.add(User(
+                    email=email,
+                    full_name=full_name,
+                    password_hash=hash_password(pwd),
+                    role=role,
+                    is_verified=True,
+                ))
+        db.commit()
+    except Exception:
+        db.rollback()
+    finally:
+        db.close()
+
+
 @app.on_event("startup")
 def on_startup():
     run_idempotent_migrations(engine)
+    seed_demo_users()
 
 
 # ==================== SCHEMAS ====================
