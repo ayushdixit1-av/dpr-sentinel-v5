@@ -1,25 +1,53 @@
-# 🛡️ DPR Sentinel v5.5 — Dual-Gate Hybrid Neuro-Symbolic DPR Verification Platform
+<table>
+  <tr>
+    <td width="88" align="center" valign="middle">
+      <img src="docs/assets/dpr-sentinel-shield.jpg" alt="DPR Sentinel Shield Logo" width="74" />
+    </td>
+    <td valign="middle">
+      <h1 style="margin:0; border:none;">DPR Sentinel v5.5 — Neuro-Symbolic Highway DPR Appraisal Platform</h1>
+      <p style="margin:6px 0 0 0;">
+        <strong>Submission Track:</strong> NHAI Innovation Hackathon 8.0 &mdash; <em>AI-Based Platform for Review of DPR &amp; Technical Schedules</em><br/>
+        <strong>Architecture Spec:</strong> v2.2 &nbsp;|&nbsp; <strong>Verification Paradigm:</strong> Deterministic Zero-LLM Engineering Math + Bounded Vision ROI
+      </p>
+    </td>
+  </tr>
+</table>
 
-[![Live Frontend](https://img.shields.io/badge/Frontend-GitHub%20Pages-09090b?style=for-the-badge&logo=github)](https://ayushdixit1-av.github.io/dpr-sentinel-v5/)
-[![Live Backend](https://img.shields.io/badge/Backend-Render%20FastAPI-2563eb?style=for-the-badge&logo=fastapi)](https://dpr-sentinel-v5-api.onrender.com/api/health)
-[![Swagger Docs](https://img.shields.io/badge/API%20Docs-OpenAPI%203.1-059669?style=for-the-badge&logo=swagger)](https://dpr-sentinel-v5-api.onrender.com/docs)
-[![Database](https://img.shields.io/badge/Database-Neon%20PostgreSQL-00e599?style=for-the-badge&logo=postgresql)](https://neon.tech/)
+<p align="left">
+  <a href="https://ayushdixit1-av.github.io/dpr-sentinel-v5/"><img src="https://img.shields.io/badge/Frontend-GitHub%20Pages-09090b?style=for-the-badge&logo=github" alt="Live Frontend"/></a>
+  <a href="https://dpr-sentinel-v5-api.onrender.com/api/health"><img src="https://img.shields.io/badge/Backend-Render%20FastAPI-2563eb?style=for-the-badge&logo=fastapi" alt="Live Backend"/></a>
+  <a href="https://dpr-sentinel-v5-api.onrender.com/docs"><img src="https://img.shields.io/badge/API%20Docs-OpenAPI%203.1-059669?style=for-the-badge&logo=swagger" alt="Swagger Docs"/></a>
+  <a href="https://neon.tech/"><img src="https://img.shields.io/badge/Database-Neon%20PostgreSQL-00e599?style=for-the-badge&logo=postgresql" alt="Database"/></a>
+</p>
 
-**Dual-Gate Pre-Submission & NHAI Appraisal Workbench · Multi-Modal Reconciliation (PDF / Civil 3D Excel / GIS KMZ / CAD) · Declarative IRC/MoRTH/SoR Rule Packs · Hard AI Taint Propagation Gate · Locked 5-Role Register/Login RBAC**
-
-> Built for **NHAI Innovation Hackathon 8.0** (Architecture Spec **v2.2**).  
-> **Confidentiality Posture:** Zero official NH-753B sample files are published to this public repository. The public live sandbox runs exclusively on synthetic NH-44 packages; confidential DPR packages run strictly inside authenticated private workspaces or on-premise via `docker-compose.yml`.
+> **Confidentiality Posture:** Public repositories and the guest sandbox contain **synthetic NH-44 corridor deliverables** alongside a sanitized NH-753B benchmark telemetry indicator. No proprietary raw NH-753B DPR documents or third-party user records are published in this tree; sovereign field deployments run air-gapped via [`docker-compose.yml`](docker-compose.yml).
 
 ---
 
-## 🌐 Live Deployment Links
+## Executive Abstract & Problem Framing
 
-| Service | Live URL | Description |
+Under NHAI Innovation Hackathon 8.0, Technical Appraisal Committees and Project Implementation Units (PIUs) face the mandate of scrutinizing complex **Detailed Project Reports (DPRs)** spanning 500&ndash;2,000+ pages alongside interdependent **Technical Schedules (A, B, C, and D)**, **Civil 3D curve &amp; vertical profile spreadsheets**, **GIS alignment files (`.kmz`/`.kml`)**, **engineering drawings (GADs)**, and multi-crore **Bills of Quantities (BOQs)**. Manual cross-checking at scale suffers from inspection fatigue, while standalone generative LLMs or generic RAG wrappers hallucinate floating-point arithmetic, truncate multi-sheet schedules, and lack verifiable page bounding-box traceability.
+
+**DPR Sentinel v5.5** resolves this reliability gap with a **Dual-Gate Hybrid Neuro-Symbolic Architecture**: **100% of numeric calculations, chainage interval math, IRC/MoRTH threshold checks, Excel error detection, and BOQ audits execute deterministically in Python** anchored to exact PDF bounding boxes (`[x0, y0, x1, y1]`) and file SHA-256 checksums. Optional multimodal Vision AI is strictly sandboxed to low-DPI/scanned drawing regions and hard-capped as `POTENTIAL / NEEDS_MANUAL_VERIFICATION` until an NHAI officer signs off.
+
+### Verified Engineering Claims & Benchmark Outcomes
+
+| Benchmark / Capability | Measured Result | Engineering Proof |
 | :--- | :--- | :--- |
-| **Web Workbench (Frontend)** | https://ayushdixit1-av.github.io/dpr-sentinel-v5/ | Minimalist Dual-Gate SPA with Interactive Corridor Chainage Heatbar, `PDF.js` HTTP-206 Bounding-Box Viewer, 4-Tier NHAI Severities, and Live PostgreSQL Telemetry |
-| **REST API (Backend)** | https://dpr-sentinel-v5-api.onrender.com | FastAPI Python service running the v2.2 Neuro-Symbolic Pipeline, `Semaphore(1)` Async Queue (`HTTP 202`), and Locked 5-Role Register/Login OTP RBAC |
-| **Health Endpoint** | https://dpr-sentinel-v5-api.onrender.com/api/health | Live service, Neon PostgreSQL, Brevo OTP, and Gemini Vision status |
-| **Interactive Swagger Docs** | https://dpr-sentinel-v5-api.onrender.com/docs | OpenAPI 3.1 explorer for every endpoint |
+| **Synthetic Ground Truth (`NH-44`)** | **6/6 Anomaly Categories Caught · ₹1,91,76,000 Exposure** | Deterministic detection of span mismatch (`BC-14`), clearance gap (`VUP-02`), shoulder width violation (`1.25 m < 1.50 m`), Item `4.08` math error (`+₹1.00 Cr`), Item `7.09` duplicate (`₹91.76L`), and missing Schedule-B annexure (`Precision = 1.00`). |
+| **Unseen Real DPR Stress Test (`NH-753B`)** | **10 Documents in `65.72s` · 25 Findings · Gate-1 `BLOCKED`** | Trapped `2.00 m` 3-way end-station drift (`Km 172+900`), `57` TCS gaps/overlaps across `271` intervals, **`1,373` live Excel formula errors** (`#N/A`, `#DIV/0!`, `#REF!`), `12` short tangents (`0.167 m` min), `4` gradient violations (`>3.3%`), &amp; Schedule-D `80 km/h` advisories (`7` curves). |
+| **Governance &amp; Anti-Gaming** | **5-Role RBAC + SHA-256 Hash-Chained Audit Log** | Enforces digital vector quality gates, preserves approved R1 findings on unmodified R2 evidence hashes, and blocks `CONSULTANT` self-sign-off at API level. |
+
+---
+
+## Live Deployment Portals
+
+| Service | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| **Web Workbench (SPA)** | https://ayushdixit1-av.github.io/dpr-sentinel-v5/ | Dual-Gate UI with Leaflet corridor map, PDF.js bounding-box Evidence Inspector, BOQ waterfall, and NHAI brief exports |
+| **REST API Engine** | https://dpr-sentinel-v5-api.onrender.com | FastAPI neuro-symbolic verification backend with `5`-role JWT/OTP RBAC &amp; PostgreSQL evidence graph |
+| **System Health Check** | https://dpr-sentinel-v5-api.onrender.com/api/health | Live status reporting database connectivity, auth flows, Brevo SMTP, and Gemini Vision secret readiness |
+| **OpenAPI 3.1 Docs** | https://dpr-sentinel-v5-api.onrender.com/docs | Interactive schema &amp; request tester for all endpoints |
 
 ---
 
