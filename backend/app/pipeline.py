@@ -1232,7 +1232,10 @@ def run_project_pipeline(db: Session, project: Project, actor: str = "DPR Sentin
     # Pre-compute Stratified MAD (H2: strictly N >= 8 per (unit, work_category))
     mad_cfg = irc_pack.get("stratified_mad", {"min_group_size": 8, "z_threshold": 3.5})
     mad_z_map = compute_stratified_mad(
-        [r for _, r in all_boq_pairs if (r.get("qty") or 0) > 0],
+        [
+            r for _, r in all_boq_pairs
+            if (r.get("qty") or 0) > 0 and not (str(r.get("unit") or "").strip().upper() == "LS" and (r.get("rate") or 0) > 1e7)
+        ],
         min_group_size=int(mad_cfg.get("min_group_size", 8)),
         z_threshold=float(mad_cfg.get("z_threshold", 3.5)),
     )

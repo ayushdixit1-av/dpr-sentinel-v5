@@ -474,8 +474,8 @@
         <div id="authInlineError" class="hidden p-3 rounded-xl pill-err text-xs leading-relaxed flex flex-col gap-2"></div>
 
         <!-- Step 1: Log In (Email+Password), Register (Name+Email+Password+Role), OR Forgot Password Step 1 (Email for OTP) -->
-        <div id="authStep1" class="space-y-4">
-          <div class="space-y-3.5">
+        <div id="authStep1" class="space-y-2.5">
+          <div class="space-y-2.5">
             <div id="registerNameWrap" class="hidden space-y-1.5">
               <label for="authNameInput" class="block text-xs font-medium text-[var(--fg-secondary)]">Full Name</label>
               <input id="authNameInput" type="text" autocomplete="name" placeholder="e.g., Ayush Dixit" class="input-clean w-full text-sm px-3.5 py-2.5" />
@@ -519,7 +519,7 @@
               <input id="authConfirmPasswordInput" type="password" autocomplete="new-password" placeholder="Re-enter your password" class="input-clean w-full text-sm px-3.5 py-2.5" />
             </div>
 
-            <div id="registerRoleWrap" class="hidden space-y-2">
+            <div id="registerRoleWrap" class="hidden space-y-1.5">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-medium text-[var(--fg-secondary)]">Workspace Role</label>
                 <span class="text-[10.5px] font-mono text-[var(--fg-muted)]">Assigned on registration</span>
@@ -1676,20 +1676,20 @@
       ]
     },
     {
-      id: "demo-nh753b-sanitized", slug: "nh753b-benchmark", name: "NH-753B Sagbara–Netrang Benchmark (56.0 km · 25 Findings)",
-      codePack: "IRC:SP:73-2018", morth: "MoRTH 5th Rev", stateCode: "GJ", sorYear: 2025, circularCutoff: "2025-03-31",
+      id: "demo-nh753b-sanitized", slug: "nh753b-benchmark", name: "NH-753B Sagbara–Netrang Benchmark (56.2 km · 4 Grouped Rules / 25+ Checks)",
+      codePack: "IRC:SP:84-2019", morth: "MoRTH 5th Rev", stateCode: "GJ", sorYear: 2025, circularCutoff: "2025-03-31",
       terrainClass: "plain_rolling", revision: "Benchmark", mode: "EPC", isSample: true, isPrivate: false, gate1Status: "BLOCKED",
-      corridorBounds: { minM: 82000, maxM: 138000, minLabel: "Km 82+000", maxLabel: "Km 138+000", lengthKm: 56.0 },
+      corridorBounds: { minM: 116670, maxM: 172900, minLabel: "Km 116+670", maxLabel: "Km 172+900", lengthKm: 56.23 },
       gisTrack: [
-        { lat: 21.5410, lon: 73.7920, chainage_m: 82000 },
-        { lat: 21.5780, lon: 73.7150, chainage_m: 92000 },
-        { lat: 21.6120, lon: 73.6340, chainage_m: 102000 },
-        { lat: 21.6480, lon: 73.5490, chainage_m: 112000 },
-        { lat: 21.6820, lon: 73.4620, chainage_m: 122000 },
-        { lat: 21.7140, lon: 73.3810, chainage_m: 130000 },
-        { lat: 21.7450, lon: 73.3040, chainage_m: 138000 }
+        { lat: 21.5410, lon: 73.7920, chainage_m: 116670 },
+        { lat: 21.5780, lon: 73.7150, chainage_m: 126000 },
+        { lat: 21.6120, lon: 73.6340, chainage_m: 136000 },
+        { lat: 21.6480, lon: 73.5490, chainage_m: 146000 },
+        { lat: 21.6820, lon: 73.4620, chainage_m: 156000 },
+        { lat: 21.7140, lon: 73.3810, chainage_m: 165000 },
+        { lat: 21.7450, lon: 73.3040, chainage_m: 172900 }
       ],
-      telemetry: { severityCounts: { CRITICAL: 4, MAJOR: 11, MINOR: 7, ADVISORY: 3 }, classificationCounts: { CONFIRMED: 23, POTENTIAL: 1, UNABLE_TO_VALIDATE: 1 }, decisionCounts: { PENDING: 25, APPROVED: 0, REJECTED: 0, MODIFIED: 0, NEEDS_RE_REVIEW: 0 }, aiTaintedFindings: 1, canonicalEntities: 84, scheduleDDeviations: 2, totalDocuments: 10, vectorCompliantDocs: 10 },
+      telemetry: { severityCounts: { CRITICAL: 2, MAJOR: 1, MINOR: 0, ADVISORY: 1 }, classificationCounts: { CONFIRMED: 4, POTENTIAL: 0, UNABLE_TO_VALIDATE: 0 }, decisionCounts: { PENDING: 4, APPROVED: 0, REJECTED: 0, MODIFIED: 0, NEEDS_RE_REVIEW: 0 }, aiTaintedFindings: 0, canonicalEntities: 84, scheduleDDeviations: 2, totalDocuments: 10, vectorCompliantDocs: 10 },
       revisionDiff: {
         openCriticalMajor: [
           { id: "FND-201", entity: "3-Way Corridor Length Drift · 2.00 m", severity: "CRITICAL", note: "GIS KMZ vs Civil 3D Excel vs Schedule B", decision: "PENDING" },
@@ -1710,19 +1710,19 @@
           id: "FND-201", fingerprint: "bm753b201a", evidenceHash: "bm753bev201", aiTainted: false,
           entityId: "CORR-LEN", entityLabel: "3-Way Corridor Length · Km 82–138", category: "3-Way GIS ↔ Excel ↔ Schedule",
           severity: "CRITICAL", classification: "CONFIRMED", confidence: 100, decision: "PENDING",
-          chainageM: 82000, chainageLabel: "Km 82+000", codeClause: "IRC:SP:73-2018 · 3-Way Alignment Consistency",
+          chainageM: 116670, chainageLabel: "Km 116+670", codeClause: "IRC:SP:84-2019 · 3-Way Alignment Consistency",
           suggestedAction: "Reconcile 2.00 m centerline length discrepancy between KMZ (56,002.0 m), Civil 3D Excel (56,000.0 m), and Schedule B (56.000 km).",
           groupedCount: 1, childItems: [],
           summary: "3-Way corridor length drift of +2.00 m detected across GIS KMZ, Civil 3D Alignment Report, and Schedule B.",
-          leftDoc: { title: "Corridor_Centerline_56km.kmz", meta: "KMZ Centerline", conf: "Geodesic 100%", tag: "GIS KMZ", header: "3-WAY CORRIDOR LENGTH", before: "Sagbara–Netrang Corridor", highlight: "Geodesic Length: 56,002.00 m | Chainage: Km 82+000 to Km 138+000", after: "Matched against Civil 3D & Schedule B", bboxClass: "bbox-err" },
+          leftDoc: { title: "Corridor_Centerline_56km.kmz", meta: "KMZ Centerline", conf: "Geodesic 100%", tag: "GIS KMZ", header: "3-WAY CORRIDOR LENGTH", before: "Sagbara–Netrang 4-Laning Corridor", highlight: "Geodesic Length: 56,002.00 m | Chainage: Km 116+670 to Km 172+900", after: "Matched against Civil 3D & Schedule B", bboxClass: "bbox-err" },
           rightDoc: { title: "Civil3D_Alignment_Curve_Report.xlsx", meta: "Alignment Summary", conf: "100%", tag: "CIVIL 3D EXCEL", header: "DESIGN CENTERLINE", before: "End Station − Start Station", highlight: "Design Length: 56,000.00 m | Delta vs KMZ: −2.00 m", after: "Schedule B states 56.000 km", bboxClass: "bbox-primary" },
-          norm: { entityMatch: "Corridor Centerline (56 km)", leftRaw: "56,002.00 m", rightRaw: "56,000.00 m", delta: "+2.00 m drift", rule: "3-Way GIS ↔ Excel ↔ Schedule", sufficiency: "3/3 sources verified" }
+          norm: { entityMatch: "Corridor Centerline (56.2 km)", leftRaw: "56,002.00 m", rightRaw: "56,000.00 m", delta: "+2.00 m drift", rule: "3-Way GIS ↔ Excel ↔ Schedule", sufficiency: "3/3 sources verified" }
         },
         {
           id: "FND-202", fingerprint: "bm753b202b", evidenceHash: "bm753bev202", aiTainted: false,
           entityId: "BOQ-ABS", entityLabel: "Cost Abstract · 1,321 Formula Overrides", category: "BOQ Validation",
           severity: "CRITICAL", classification: "CONFIRMED", confidence: 100, decision: "PENDING",
-          chainageM: 102000, chainageLabel: "Km 102+000", codeClause: "Dual-Pass Excel Formula Audit · Rule BOQ-FORMULA-01",
+          chainageM: 136000, chainageLabel: "Km 136+000", codeClause: "Dual-Pass Excel Formula Audit · Rule BOQ-FORMULA-01",
           suggestedAction: "Replace 1,321 hardcoded literal Amount cells with dynamic =Qty*Rate formulas across Cost Abstract sheets.",
           groupedCount: 1321, childItems: [],
           summary: "Detected 1,321 static hardcoded numeric overrides in Cost Abstract sheets where sibling rows use dynamic formulas (+₹1,42,50,000 variance).",
@@ -1734,19 +1734,19 @@
           id: "FND-203", fingerprint: "bm753b203c", evidenceHash: "bm753bev203", aiTainted: false,
           entityId: "CURVE-52", entityLabel: "Horizontal Curves · 52 Radii Checks", category: "IRC/MoRTH Compliance",
           severity: "MAJOR", classification: "CONFIRMED", confidence: 99, decision: "PENDING",
-          chainageM: 112000, chainageLabel: "Km 112+000", codeClause: "IRC:SP:73-2018 Cl. 2.9 · Curve Radius & Micro-Tangents",
-          suggestedAction: "Review 52 horizontal curve radii and 0.167 m micro-tangents in Civil 3D alignment against IRC:SP:73-2018.",
+          chainageM: 146000, chainageLabel: "Km 146+000", codeClause: "IRC:SP:84-2019 Cl. 2.9 · Curve Radius & Micro-Tangents",
+          suggestedAction: "Review 52 horizontal curve radii and 0.167 m micro-tangents in Civil 3D alignment against IRC:SP:84-2019.",
           groupedCount: 52, childItems: [],
           summary: "Flagged 52 horizontal curve / micro-tangent geometric checks (min tangent 0.167 m; max downgrade -3.302%) in Civil 3D alignment.",
-          leftDoc: { title: "Civil3D_Alignment_Curve_Report.xlsx", meta: "Horizontal Geometry · 52 rows", conf: "100%", tag: "CIVIL 3D CURVES", header: "HORIZONTAL & VERTICAL GEOMETRY", before: "Design Speed 80/100 km/h", highlight: "Min Tangent: 0.167 m | Vertical Gradient: −3.302%", after: "Requires IRC Cl. 2.9 review", bboxClass: "bbox-warn" },
-          rightDoc: { title: "IRC:SP:73-2018 Rule Engine", meta: "Cl. 2.9 Geometric Design", conf: "100%", tag: "STANDARD CHECK", header: "IRC:SP:73-2018", before: "2-Lane + Paved Shoulder", highlight: "Micro-tangent < 15 m & grade > 3.3% flagged for Schedule-D check", after: "Deterministic", bboxClass: "bbox-primary" },
-          norm: { entityMatch: "52 Alignment Curves", leftRaw: "0.167 m tangent / -3.302%", rightRaw: "IRC:SP:73-2018 limits", delta: "52 grouped checks", rule: "IRC:SP:73-2018 Cl. 2.9", sufficiency: "Excel HCR/VCR verified" }
+          leftDoc: { title: "Civil3D_Alignment_Curve_Report.xlsx", meta: "Horizontal Geometry · 52 rows", conf: "100%", tag: "CIVIL 3D CURVES", header: "HORIZONTAL & VERTICAL GEOMETRY", before: "Design Speed 100 km/h", highlight: "Min Tangent: 0.167 m | Vertical Gradient: −3.302%", after: "Requires IRC Cl. 2.9 review", bboxClass: "bbox-warn" },
+          rightDoc: { title: "IRC:SP:84-2019 Rule Engine", meta: "Cl. 2.9 Geometric Design", conf: "100%", tag: "STANDARD CHECK", header: "IRC:SP:84-2019", before: "4-Lane Divided Carriageway", highlight: "Micro-tangent < 15 m & grade > 3.3% flagged for Schedule-D check", after: "Deterministic", bboxClass: "bbox-primary" },
+          norm: { entityMatch: "52 Alignment Curves", leftRaw: "0.167 m tangent / -3.302%", rightRaw: "IRC:SP:84-2019 limits", delta: "52 grouped checks", rule: "IRC:SP:84-2019 Cl. 2.9", sufficiency: "Excel HCR/VCR verified" }
         },
         {
           id: "FND-204", fingerprint: "bm753b204d", evidenceHash: "bm753bev204", aiTainted: false,
           entityId: "SCHED-D-11", entityLabel: "Schedule-D Cl. 11 · Approved Deviation", category: "Schedule-D Deviation Governance",
           severity: "ADVISORY", classification: "CONFIRMED", confidence: 99, decision: "PENDING",
-          chainageM: 122000, chainageLabel: "Km 122+000", codeClause: "Schedule-D Dual-Path Deviation Override",
+          chainageM: 156000, chainageLabel: "Km 156+000", codeClause: "Schedule-D Dual-Path Deviation Override",
           suggestedAction: "Documented in Schedule-D p.11; retain as Advisory for Authority Engineer confirmation.",
           groupedCount: 1, childItems: [],
           summary: "Schedule-D p.11 approved deviation override active for built-up stretch cross-section; downgraded from MAJOR to ADVISORY.",
@@ -3522,8 +3522,13 @@
     function renderBoq() {
       const boqs = currentProject.boqItems || [];
       document.getElementById("boqSorPinBadge").textContent = `Schedule of Rates: ${currentProject.stateCode || "IN"}:${currentProject.sorYear || 2025}`;
+      const hasItemizedBoq = boqs.some(b => String(b.unit || "").toUpperCase() !== "LS");
       let statedTotal = 0, computedTotal = 0;
-      boqs.forEach(it => { statedTotal += it.stated || 0; computedTotal += Math.round((it.qty || 0) * (it.rate || 0)); });
+      boqs.forEach(it => {
+        if (hasItemizedBoq && String(it.unit || "").toUpperCase() === "LS" && (it.rate || 0) > 1e7) return;
+        statedTotal += it.stated || 0;
+        computedTotal += Math.round((it.qty || 0) * (it.rate || 0));
+      });
       const dupItems = boqs.filter(i => i.status === "ERR_DUP");
       const dupTotal = dupItems.length >= 2 ? dupItems[dupItems.length - 1].stated : 0;
       const netVerified = computedTotal - dupTotal;
