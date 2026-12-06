@@ -801,7 +801,7 @@
                 </div>
               </div>
               <div id="gisLeafletWrap" class="hidden rounded-xl overflow-hidden border hairline">
-                <div id="gisLeafletMap" style="height:215px;width:100%;z-index:1;"></div>
+                <div id="gisLeafletMap" style="height:195px;width:100%;z-index:1;"></div>
               </div>
               <div id="overviewCorridorStrip" class="w-full overflow-x-auto"></div>
               <div id="corridorHoverReadout" class="px-3.5 py-2 rounded-lg bg-[var(--bg)] border hairline flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--fg-muted)]">
@@ -2647,7 +2647,9 @@
       document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
       document.getElementById("pageTitle").textContent = TAB_META[tab][0];
       document.getElementById("pageSubtitle").textContent = TAB_META[tab][1];
-      if (tab === "evidence") {
+      if (tab === "overview") {
+        setTimeout(() => { if (typeof GIS_LEAFLET_MAP !== "undefined" && GIS_LEAFLET_MAP) GIS_LEAFLET_MAP.invalidateSize(); }, 80);
+      } else if (tab === "evidence") {
         renderEvidenceViewer();
       } else if (tab === "findings") {
         renderFindings();
@@ -2655,6 +2657,12 @@
         loadAdminUsers();
       }
     }
+
+    window.addEventListener("resize", () => {
+      if (activeTab === "overview" && typeof GIS_LEAFLET_MAP !== "undefined" && GIS_LEAFLET_MAP) {
+        GIS_LEAFLET_MAP.invalidateSize();
+      }
+    });
 
     document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.addEventListener("keydown", (e) => {
@@ -2875,19 +2883,39 @@
     };
 
     function normalizeInrText(str) {
-      return String(str || "").replace(/([+-]?)\s*₹\s*([\d,]+(?:\.\d+)?)/g, (_, sign, numStr) => {
-        const val = Number(numStr.replace(/,/g, ""));
-        if (!Number.isFinite(val)) return `${sign}₹${numStr}`;
-        return `${sign}₹${val.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
-      });
+      return String(str || "")
+        .replace(/([+-]?)\s*₹\s*([\d,]+(?:\.\d+)?)/g, (_, sign, numStr) => {
+          const val = Number(numStr.replace(/,/g, ""));
+          if (!Number.isFinite(val)) return `${sign}₹${numStr}`;
+          return `${sign}₹${val.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+        })
+        .replace(/([+-]?)\s*([\d,]+(?:\.\d+)?)\s+INR\b/g, (_, sign, numStr) => {
+          const val = Number(numStr.replace(/,/g, ""));
+          if (!Number.isFinite(val)) return `${sign}${numStr} INR`;
+          return `${sign}₹${val.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+        })
+        .replace(/\bMath\s*([+-])\s*([\d,]+(?:\.\d+)?)/g, (_, sign, numStr) => {
+          const val = Number(numStr.replace(/,/g, ""));
+          if (!Number.isFinite(val)) return `Math ${sign}${numStr}`;
+          return `Math ${sign}₹${val.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+        });
     }
 
     let activeFindingQuickChip = "ALL";
     function extractCostImpactBadge(f) {
       const deltaText = String((f.norm || {}).delta || "");
-      const deltaMatch = deltaText.match(/[+-]?₹\s*[\d,]+(?:\.\d+)?(?:\s?(?:Cr|Lakh|L))?/);
-      if (deltaMatch) return normalizeInrText(deltaMatch[0].trim());
-      const text = `${f.summary || ""} ${f.suggestedAction || ""}`;
+      const deltaInr = deltaText.match(/([+-]?)\s*₹\s*([\d,]+(?:\.\d+)?)(\s?(?:Cr|Lakh|L))?/) || deltaText.match(/([+-]?)\s*([\d,]+(?:\.\d+)?)\s*INR\b/);
+      if (deltaInr) return normalizeInrText(deltaInr[0].trim());
+
+      const sumText = `${f.summary || ""}`;
+      const varMatch = sumText.match(/\(([+-]\s*₹?\s*[\d,]+(?:\.\d+)?(?:\s?(?:INR|Cr|Lakh|L))?)\)/) || sumText.match(/variance\s*[=:]\s*([+-]?₹?\s*[\d,]+(?:\.\d+)?)/i);
+      if (varMatch) {
+        let raw = varMatch[1].trim();
+        if (!raw.includes("₹") && !/INR/i.test(raw)) raw = raw.replace(/^([+-]?)\s*/, "$1₹");
+        return normalizeInrText(raw);
+      }
+
+      const text = `${sumText} ${f.suggestedAction || ""}`;
       const matches = [...text.matchAll(/([+-]?)\s*₹\s*([\d,]+(?:\.\d+)?)(\s?(?:Cr|Lakh|L))?/g)];
       if (!matches.length) return "";
       let best = matches[0];
@@ -2994,10 +3022,12 @@
       const rows = parts.map(p => {
         const kv = p.split(":");
         if (kv.length >= 2) {
-          return `<div class="flex items-start justify-between gap-3 py-1 border-b hairline last:border-b-0 text-[11px]"><span class="text-[var(--fg-muted)] shrink-0">${esc(kv[0].trim())}</span><span class="font-mono font-semibold text-[var(--fg)] text-right break-words min-w-0">${esc(kv.slice(1).join(":").trim())}</span></div>`;
+          const val = kv.slice(1).join(":").trim();
+          if (!val) return "";
+          return `<div class="flex items-start justify-between gap-3 py-1 border-b hairline last:border-b-0 text-[11px]"><span class="text-[var(--fg-muted)] shrink-0">${esc(kv[0].trim())}</span><span class="font-mono font-semibold text-[var(--fg)] text-right break-words min-w-0">${esc(val)}</span></div>`;
         }
-        return `<div class="py-1 border-b hairline last:border-b-0 text-[11px] font-mono text-[var(--fg)]">${esc(p)}</div>`;
-      }).join("");
+        return `<div class="py-1 border-b hairline last:border-b-0 text-[11px] font-mono text-[var(--fg)] break-words">${esc(p)}</div>`;
+      }).filter(Boolean).join("");
       return `<div class="rounded-lg bg-[var(--surface)] border hairline px-3 py-1.5">${rows}</div>`;
     }
 
@@ -3141,9 +3171,15 @@
       if (activeTab === "evidence") renderEvidenceViewer();
     });
     document.getElementById("focusCropBtn").addEventListener("click", () => {
-      PDF_ZOOM = Math.abs(PDF_ZOOM - 1.75) < 0.05 ? 1.2 : 1.75;
-      document.getElementById("pdfZoomLabel").textContent = `${Math.round(PDF_ZOOM * 100)}%`;
-      document.getElementById("focusCropBtn").textContent = Math.abs(PDF_ZOOM - 1.75) < 0.05 ? "Reset Zoom (120%)" : "Focus Crop (175%)";
+      const findings = currentProject.findings || [];
+      const f = findings.find(item => item.id === activeFindingId) || {};
+      const w = Math.max(40, Number(f.leftDoc?.bbox_pct?.w || 0), Number(f.rightDoc?.bbox_pct?.w || 0));
+      const adaptiveZoom = Number(Math.max(1.35, Math.min(1.75, 88 / w)).toFixed(2));
+      const isFocused = PDF_ZOOM > 1.25;
+      PDF_ZOOM = isFocused ? 1.2 : adaptiveZoom;
+      const pct = Math.round(PDF_ZOOM * 100);
+      document.getElementById("pdfZoomLabel").textContent = `${pct}%`;
+      document.getElementById("focusCropBtn").textContent = isFocused ? `Focus Crop (${Math.round(adaptiveZoom * 100)}%)` : "Reset Zoom (120%)";
       if (activeTab === "evidence") renderEvidenceViewer();
     });
 
@@ -3165,18 +3201,32 @@
       });
     }
 
+    function shortDocLabel(doc) {
+      const t = String((doc || {}).title || "Document");
+      const pg = (doc || {}).page_no ? ` · p.${doc.page_no}` : "";
+      if (/main[_-]?dpr|draft[_-]?dpr/i.test(t)) return `DPR Vol-I${pg}`;
+      if (/schedule[_-]?b/i.test(t)) return `Schedule B${pg}`;
+      if (/schedule[_-]?c/i.test(t)) return `Schedule C${pg}`;
+      if (/schedule[_-]?d/i.test(t)) return `Schedule D${pg}`;
+      if (/boq|bill[_-]?of[_-]?quant|cost/i.test(t)) return `BOQ Ledger${pg}`;
+      if (/gad|drawing|tcs/i.test(t)) return `GAD Drawings${pg}`;
+      if (/\.xlsx|\.csv/i.test(t)) return `Excel Report`;
+      if (/\.kmz|\.kml/i.test(t)) return `GIS KMZ`;
+      return t.length > 18 ? `${t.slice(0, 15)}…` : t;
+    }
+
     function renderEvidenceGraph(f) {
       const stages = [
-        { label: "Source A", sub: ((f.leftDoc || {}).title || "Doc A").slice(0, 14), color: "var(--accent)", bg: "var(--accent-soft)" },
-        { label: f.aiTainted ? "AI-Assisted" : "Rule Engine", sub: `${f.confidence || 99}% conf`, color: f.aiTainted ? "var(--warn)" : "var(--ok)", bg: f.aiTainted ? "var(--warn-soft)" : "var(--ok-soft)" },
-        { label: f.id, sub: f.severity || "MAJOR", color: f.severity === "CRITICAL" ? "var(--err)" : f.severity === "MAJOR" ? "var(--warn)" : "var(--accent)", bg: f.severity === "CRITICAL" ? "var(--err-soft)" : f.severity === "MAJOR" ? "var(--warn-soft)" : "var(--accent-soft)" },
-        { label: "Source B", sub: ((f.rightDoc || {}).title || "Doc B").slice(0, 14), color: "var(--err)", bg: "var(--err-soft)" },
-        { label: f.decision || "PENDING", sub: `FP ${(f.fingerprint || "00000000").slice(0, 8)}`, color: f.decision === "APPROVED" ? "var(--ok)" : "var(--fg)", bg: "var(--surface-subtle)" }
+        { label: "Source A", sub: shortDocLabel(f.leftDoc), title: (f.leftDoc || {}).title || "Source A", color: "var(--accent)", bg: "var(--accent-soft)" },
+        { label: f.aiTainted ? "AI-Assisted" : "Rule Engine", sub: `${f.confidence || 99}% conf`, title: (f.norm || {}).rule || "Deterministic Rule Engine", color: f.aiTainted ? "var(--warn)" : "var(--ok)", bg: f.aiTainted ? "var(--warn-soft)" : "var(--ok-soft)" },
+        { label: f.id, sub: f.severity || "MAJOR", title: f.entityLabel || f.id, color: f.severity === "CRITICAL" ? "var(--err)" : f.severity === "MAJOR" ? "var(--warn)" : "var(--accent)", bg: f.severity === "CRITICAL" ? "var(--err-soft)" : f.severity === "MAJOR" ? "var(--warn-soft)" : "var(--accent-soft)" },
+        { label: "Source B", sub: shortDocLabel(f.rightDoc), title: (f.rightDoc || {}).title || "Source B", color: "var(--err)", bg: "var(--err-soft)" },
+        { label: f.decision || "PENDING", sub: `FP ${(f.fingerprint || "00000000").slice(0, 8)}`, title: `Finding Fingerprint: ${f.fingerprint || "—"}`, color: f.decision === "APPROVED" ? "var(--ok)" : "var(--fg)", bg: "var(--surface-subtle)" }
       ];
       document.getElementById("evidenceGraphContainer").innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 py-1">
           ${stages.map((st, idx) => `
-            <div class="min-w-0 p-2.5 rounded-lg border hairline flex items-center justify-between gap-2" style="background:${st.bg};border-left:3px solid ${st.color};">
+            <div title="${esc(st.title)}" class="min-w-0 p-2.5 rounded-lg border hairline flex items-center justify-between gap-2" style="background:${st.bg};border-left:3px solid ${st.color};">
               <div class="min-w-0 flex-1">
                 <div class="text-[11px] font-semibold truncate" style="color:${st.color};">${esc(st.label)}</div>
                 <div class="text-[10px] font-mono text-[var(--fg-secondary)] truncate mt-0.5">${esc(st.sub)}</div>
@@ -3384,7 +3434,8 @@
         ? `<tr><td colspan="9" class="px-5 py-10 text-center text-[var(--fg-muted)]">${boqs.length ? "No BOQ rows match the active filter." : "No PDF or Excel BOQ uploaded in this package yet."}</td></tr>`
         : filteredBoqs.map(it => {
             const comp = Math.round((it.qty || 0) * (it.rate || 0));
-            const pill = it.status === "OK" ? `<span class="pill pill-ok">${esc(it.note)}</span>` : String(it.status || "").startsWith("WARN") ? `<span class="pill pill-warn">${esc(it.note)}</span>` : `<span class="pill pill-err">${esc(it.note)}</span>`;
+            const noteText = normalizeInrText(it.note);
+            const pill = it.status === "OK" ? `<span class="pill pill-ok">${esc(noteText)}</span>` : String(it.status || "").startsWith("WARN") ? `<span class="pill pill-warn">${esc(noteText)}</span>` : `<span class="pill pill-err">${esc(noteText)}</span>`;
             const clickAttr = it.findingId ? `data-open-finding="${esc(it.findingId)}" class="hover:bg-[var(--surface-hover)] cursor-pointer transition-colors"` : `class="hover:bg-[var(--surface-hover)] transition-colors"`;
             return `<tr ${clickAttr}><td class="px-5 py-2.5 font-mono font-semibold">${esc(it.item)}</td><td class="px-3 py-2.5"><div class="text-[var(--fg-secondary)]">${esc(it.desc)}</div><div class="text-[10.5px] font-mono text-[var(--fg-muted)]">${esc(it.workCategory || "GENERAL")}${it.isHardcodedOverride ? " · HARDCODED AMOUNT" : ""}${it.tfidfDupeOf ? ` · SIMILAR TO ${esc(it.tfidfDupeOf)}` : ""}</div></td><td class="px-3 py-2.5 font-mono text-[var(--fg-muted)]">${esc(it.unit)}</td><td class="px-3 py-2.5 font-mono tabular text-right">${Number(it.qty).toLocaleString("en-IN")}</td><td class="px-3 py-2.5 font-mono tabular text-right">${Number(it.rate).toLocaleString("en-IN")}</td><td class="px-3 py-2.5 font-mono tabular text-right">${esc(fmtINR(it.stated))}</td><td class="px-3 py-2.5 font-mono tabular text-right font-medium">${esc(fmtINR(comp))}</td><td class="px-3 py-2.5 whitespace-nowrap">${formatSorBandPill(it.sorBandStatus)}</td><td class="px-5 py-2.5 text-right whitespace-nowrap">${pill}</td></tr>`;
           }).join("");
