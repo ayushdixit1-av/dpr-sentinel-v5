@@ -68,7 +68,7 @@ Under NHAI Innovation Hackathon 8.0, Technical Appraisal Committees and Project 
 
 ---
 
-## 🏗️ 1. Dual-Gate Hybrid Neuro-Symbolic Architecture (v2.2)
+## 1. Dual-Gate Hybrid Neuro-Symbolic Architecture (v2.2)
 
 ```mermaid
 flowchart TB
@@ -78,20 +78,20 @@ flowchart TB
     end
 
     subgraph Edge["Layer 2 — Hardened FastAPI Gateway & Async Queue"]
-        AUTH["Locked 5-Role Register/Login RBAC<br/>Admin · Lead · Reviewer · Consultant · Viewer<br/>Brevo Email OTP + HS256 JWT (Zero Recovery Hole)"]
-        Q["HTTP 202 Async Queue + Semaphore(1) RAM Guard<br/>Neon Idempotent Auto-Migrator · gc.collect()"]
+        AUTH["5-Role Register/Login RBAC + Startup Seed Users<br/>Admin · Lead · Reviewer · Consultant · Viewer<br/>ADMIN_INVITE_SECRET Gate · Brevo OTP Reset · HS256 JWT"]
+        Q["HTTP 202 Async Queue + Semaphore(1) RAM Guard<br/>PostgreSQL Idempotent Auto-Migrator · gc.collect()"]
         OBJ["ObjectStore Abstraction (HTTP 206 Byte-Range)<br/>MinIO/S3 Prod · DB Blob Fallback (<15 MB PoC)"]
     end
 
     subgraph Engine["Layer 3 — Hybrid Neuro-Symbolic Engine (Zero-LLM Engineering Math)"]
-        EXT["Multi-Modal Extractors<br/>• H7 Vector-First Gate (>=80% digital text)<br/>• PyMuPDF C++ find_tables() + Cross-Page Stitcher<br/>• Dual-Pass Streaming Excel (openpyxl read_only=True)<br/>• GIS KMZ/KML + Selective ROI Gemini Vision (ai_tainted=True)"]
-        DOM["Highway Domain Core<br/>• Track/Side Spatial Graph & Station Equations<br/>• Dual-Path Schedule-D Override (Tables + Demand Prose)<br/>• Pinned JSON IRC/MoRTH/SoR + TF-IDF & Stratified MAD (N>=8)"]
-        GATE["H1 Hard AI Taint Cap & Fingerprint Gate<br/>• ai_tainted=True -> Hard-Capped at POTENTIAL<br/>• SHA-256 Finding Fingerprints + evidence_hash NEEDS_RE_REVIEW<br/>• Anti-Fatigue Parent Rollup + 4-Tier NHAI Severity"]
+        EXT["Stage 1–2A: Multi-Modal Extractors<br/>• H7 Vector-First Gate (>=80% digital text)<br/>• PyMuPDF BBox + pdfplumber (incl. 3-Col Table 10-1)<br/>• Dual-Pass Streaming Excel + Live Formula Error Audit<br/>• GIS KMZ/KML + Selective ROI Gemini Vision (ai_tainted=True)"]
+        DOM["Stage 2B–3: Statutory Highway Rule Core<br/>• Track/Side Spatial Graph & Station Equations<br/>• Dual-Path Schedule-D Override (Tables + Demand Prose)<br/>• Pinned IRC:SP:84 / SP:87 / MoRTH SoR + Stratified MAD (N>=8) + TF-IDF"]
+        GATE["Stage 4–5: Dual-Proof & Fingerprint Gate<br/>• ai_tainted=True -> Hard-Capped at POTENTIAL<br/>• SHA-256 Finding Fingerprints + evidence_hash NEEDS_RE_REVIEW<br/>• Anti-Fatigue Parent Rollup + 4-Tier NHAI Severity"]
         EXT --> DOM --> GATE
     end
 
-    subgraph Data["Layer 4 — Sovereign Persistence (Neon PoC → NIC MeghRaj Prod)"]
-        PG[("PostgreSQL Normalized Evidence Graph<br/>projects · documents · ingestion_jobs · canonical_entities<br/>chainage_segments · schedule_deviations · findings · boq_items<br/>SHA-256 Hash-Chained audit_events")]
+    subgraph Data["Layer 4 — Sovereign Persistence (PostgreSQL 11-Table Evidence Graph)"]
+        PG[("projects · documents · document_blobs · ingestion_jobs<br/>canonical_entities · chainage_segments · entity_links<br/>schedule_deviations · findings · boq_items · SHA-256 audit_events")]
     end
 
     Client <--> Edge
@@ -100,9 +100,18 @@ flowchart TB
     Edge <--> PG
 ```
 
+### Statutory Rulebooks & Verification Stages
+
+| Verification Module | Rule Pack / Source | Key Checks Enforced Deterministically |
+| :--- | :--- | :--- |
+| **Geometric & Cross-Section Compliance** | `backend/app/rules/irc_sp84_2019.json` &amp; `irc_sp87_2019.json` | 4-Lane &amp; 6-Lane horizontal short tangents (`< 3.0 m`), plain/rolling ruling gradient (`<= 3.3%` Cl. 2.9.5), paved shoulder width (`>= 1.50 m` Cl. 2.6.1), VUP vertical clearance (`>= 5.50 m` Cl. 2.10). |
+| **BOQ Arithmetic &amp; Cost Intelligence** | `backend/app/rules/morth_sor_bands.json` | Line math (`Qty * Rate`), live Excel `#REF!` / `#DIV/0!` / `#N/A` formula trap, 3-col DPR Table 10-1 cost parser (excluding lump-sum abstracts `> Rs.1 Cr`), MoRTH 5th Rev SoR rate bands, Stratified MAD (`k=3.5, N>=8`), &amp; TF-IDF duplicate billing (`cosine >= 0.85`). |
+| **Cross-Document &amp; Schedule Reconciliation** | `pipeline.py` &amp; `extractors.py` | 3-Way GIS KMZ &harr; Excel Curve Reports &harr; Schedule-B corridor end-station matching, TCS interval continuity (`MCW` / `SR`), Schedule-C annexure presence, and empty placeholder page trapping. |
+| **Schedule-D Deviation Governance** | `schedule_deviations` table | Parses contractual speed/radius exceptions so sanctioned relaxation stretches (e.g., `80 km/h` curves) emit `ADVISORY | CONFIRMED` rather than false critical blockers. |
+
 ---
 
-## 🛡️ 2. Eight-Point Adversarial Hardening Register (H1–H8)
+## 2. Eight-Point Adversarial Hardening Register (H1–H8)
 
 | ID | Hardening Mechanism | How It Works in Live Code |
 | :--- | :--- | :--- |
